@@ -58,17 +58,18 @@
   (12, "hand", "body", "designed", "485 g gripper", "desk"),
   (13, "duet", "body", "concept", "two lymbs, any table", "shop"),
   (14, "Rose", "body", "concept", "humanoid: mini, full, mega", "road"),
-  (15, "moth", "body", "concept", "street-perception drone", "city"),
-  (16, "seed", "body", "concept", "a duet, packed to go", "moon"),
-  (17, "pack", "power", "concept", "one battery, every body", "road"),
-  (18, "kore", "power", "concept", "one compute module", "road"),
-  (19, "nerv", "power", "concept", "bus, hub and BMS boards", "road"),
-  (20, "Ipse", "mind", "exists", "developmental mind", "road"),
-  (21, "frog", "mind", "exists", "free coding agent for local models", "desk"),
-  (22, "kyte", "mind", "concept", "inference for frog, on tang", "desk"),
-  (23, "loom", "silicon", "concept", "hardware description", "home"),
-  (24, "rune", "silicon", "concept", "maskless lithography", "home"),
-  (25, "chyp", "silicon", "concept", "inference chip", "home"),
+  (15, "quad", "body", "concept", "four legs, a lymb for a head", "road"),
+  (16, "moth", "body", "concept", "street-perception drone", "city"),
+  (17, "seed", "body", "concept", "a duet, packed to go", "moon"),
+  (18, "pack", "power", "concept", "one battery, every body", "road"),
+  (19, "kore", "power", "concept", "one compute module", "road"),
+  (20, "nerv", "power", "concept", "bus, hub and BMS boards", "road"),
+  (21, "Ipse", "mind", "exists", "developmental mind", "road"),
+  (22, "frog", "mind", "exists", "free coding agent for local models", "desk"),
+  (23, "kyte", "mind", "concept", "inference for frog, on tang", "desk"),
+  (24, "loom", "silicon", "concept", "hardware description", "home"),
+  (25, "rune", "silicon", "concept", "maskless lithography", "home"),
+  (26, "chyp", "silicon", "concept", "inference chip", "home"),
 )
 // product names colored wherever they appear in running text
 #let brand-names = elements.filter(e => e.at(1) not in ("hand",)).map(e => (lower(e.at(1)), e.at(2)))
@@ -1439,10 +1440,10 @@ The stack is a tree rooted at one language, loon. Every project in it, software 
     let fams = (
       ("make", ((1, 2, 3, 4),)),
       ("world", ((5, 6, 7, 8),)),
-      ("body", ((9, 10, 11), (12, 13, 14), (15, 16))),
-      ("power", ((17, 18, 19),)),
-      ("mind", ((20, 21, 22),)),
-      ("silicon", ((23, 24, 25),)),
+      ("body", ((9, 10, 11), (12, 13, 14), (15, 16, 17))),
+      ("power", ((18, 19, 20),)),
+      ("mind", ((21, 22, 23),)),
+      ("silicon", ((24, 25, 26),)),
     )
     // word joiners keep the name-coloring rule off the card's own text
     let wj(t) = t.clusters().join("\u{2060}")
@@ -2206,6 +2207,19 @@ Rose is the humanoid we will build. The name is the thesis: past tense of rise, 
 
 One finding already shapes rana. Sized to jump, Rose mega is limited by speed, not torque. At peak current every rana delivers the same \~1.3 kW of mechanical power, set by the 48 V bus and a 30 A current limit, so a bigger rana buys torque, not power. A higher-voltage leg drive or series elastics, not a larger motor, is the lever for jumping.
 
+== Quad <sec:quad>
+
+The quad replaces the rover @mr2026decisions. A wheeled rover cannot be made or mended far from a factory, and on Mars wheels are what get stuck. Legs are built from the parts a duet already makes. A quad is four legs of lymb actuators and one lymb where a dog's head would be: the arm carries the gripper and the camera, so the body needs no head of its own. It has twelve leg joints and no hands to balance, so it costs less than a humanoid, learns to walk sooner in phyz, and runs on the same bus, kore and Ipse seams as Rose.
+
+It comes in the three sizes, as Rose and the lymb do. *Quad mini* is dog size and is the first body we own that walks, at Road. *Quad full*, pony size, does the street work the rover was meant for (@sec:city). *Quad mega*, horse size, is the vehicle: it carries cargo, duets and packs, over curbs, stairs and regolith. It is a horse, not a car; a car would be a whole new program of suspension, drivetrain and steering, and a horse reuses the mega actuator. It carries no people until carrying cargo has earned it.
+
+Rose keeps the work that is shaped for people: doors, tables, and tools at a person's height. Whether a quad's leg reuses the lymb's geometry or only its actuators is open; legs need more peak torque and take impacts an arm does not. Only mockups exist (@fig:quad).
+
+#figure(
+  image("images-dark/quad_lineup_iso.png", width: 100%),
+  caption: [#lead[Quad mini, full and mega] (mockup), with a person for scale. One leg design scaled to each size; a lymb with gripper and camera is the head; the mega carries a cargo deck. Proportions only, not engineered.],
+) <fig:quad>
+
 == Ipse
 #figure(
   grid(columns: 3, gutter: 1.5em, align: bottom,
@@ -2254,6 +2268,8 @@ Litter pickup would put robots on every block every week. Most litter goes uncol
 Lakewood is a first-ring suburb of Cleveland with 49,517 residents in 5.5 square miles of land @census2024lakewood, about 9,000 people per square mile. It is among the most densely populated cities in Ohio, with more than 180 miles of sidewalk @lakewood2024sidewalks. Our earlier paper used it as the reference case for sidewalk snow clearing @muni2025whitepaper. It is small enough to model whole as a city twin, and its streets are dense enough that a few robots would see a lot of pavement.
 
 How the K1 picks up litter is not settled. The concept under design is a *reacher*, the grabber of @sec:tools: a tube with gripper v2 jaws on the K1's wrist, so it picks from standing, and a dock that is a bin, a charger and a public wifi point at once. Its open checks are the K1's tool-changer plate, an arm load check, a grasp set with a success rate per item, and behavior around people: yield, stop, and never reach toward a person.
+
+After the K1, the street body is quad full (@sec:quad): a lymb on four legs reaches litter as well as a humanoid does, for less.
 
 Outdoor grasping, year-round, would give two things the lab cannot. It would produce the duty cycles that will size rana. And it would put the Ipse body on a street, where the gap would be measured on real pavement.
 
@@ -2341,7 +2357,7 @@ moth is also the cheapest check that the standards of @sec:power are body-agnost
 
 *What is hard.* The lunar night lasts about two weeks, so power must be stored or the seed must sleep. Dust is abrasive and clings to everything. Vacuum removes convection, so every kore and motor cools by conduction alone. Regolith is stock, but it is mostly oxides of silicon, iron, aluminum, calcium and magnesium, and turning it into metal and glass is a process we have never run. And every kilogram of the seed is paid for at launch.
 
-*What it builds on.* The seed is Shop's duet in a box, and its tests are Shop's receipts. What changes is the stock, regolith instead of bar and sheet, and the help, a person 1.3 light-seconds away instead of across the room.
+*What it builds on.* The seed is Shop's duet in a box, and its tests are Shop's receipts. What changes is the stock, regolith instead of bar and sheet, and the help, a person 1.3 light-seconds away instead of across the room. Its vehicle is a quad mega (@sec:quad), made and mended from the same actuators as the duet.
 
 *What we learn.* The bought fraction off Earth, and how often a seed needs a human hand. Before it flies, each hard problem gets a measured gap on Earth: vacuum and thermal cycling, abrasive dust in simulant, and radiation on a kore. A single lymb flown as a hosted payload would be the first number off Earth.
 
@@ -2457,6 +2473,7 @@ Most of what this paper describes is *proposed*, not operational. @tab:status se
     [Pack, kore, nerv], pips(1), [Mockups @mr2026battery @mr2026compute],
     [Litter reacher], pips(1), [The K1 has not grasped litter],
     [Lakewood pilot], pips(1), [No agreement],
+    [Quad], pips(1), [Mockup only],
     [moth], pips(1), [Not designed],
     [Actuator dyno], pips(1), [Does not exist],
     [Seed], pips(1), [Concept only],
