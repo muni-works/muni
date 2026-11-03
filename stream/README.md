@@ -1,0 +1,48 @@
+# stream
+
+Broadcast graphics for streaming lab work, in Pilot Light. Sized for phones: most viewers watch a 1080p stream ~390pt wide, so no readable text is under 28px. OBS owns the video; these are browser sources.
+
+```
+wide cam ─┐
+screen ───┼─► OBS ─► stream + local recordings
+overlay ──┘    ▲
+kino ──────────┘ cuts scenes, and feeds the overlay markers over ws
+```
+
+## Run
+
+```bash
+python3 -m http.server 8765 -d stream          # serve the overlay
+GARAGE_URI=rtsp://... python3 stream/obs/make_scenes.py --canvas 3840x2160 > stream/obs/muni-lab.json   # match Settings → Video → base canvas
+```
+
+OBS → Scene Collection → Import → `stream/obs/muni-lab.json`, then pick the display in `screen` and the microphone in `mic`. The room camera comes from `GARAGE_URI` (RTSP); its burned-in timestamp and label are cropped off. Add `http://localhost:8765/control.html` as a custom browser dock for the task list, title and notes.
+
+Scenes are named after kino feed ids (`cam-wide`, `screen-main`) plus `starting`, `brb`, `end`. Each carries the overlay locked to that scene with `?scene=`, so an OBS cut is a graphics cut.
+
+```bash
+GARAGE_URI=rtsp://... stream/live.sh          # serve overlay + kino live --obs, watching this repo
+stream/live.sh ~/Developer/rose      # or watch other repos
+```
+
+Graphics and cuts run themselves. kino gets three inputs from `live.sh`:
+
+- **git** (`git_markers.py`): the branch is "Now", each commit is a note.
+- **garage motion** (`room_motion.py`, `GARAGE_URI_SUB` or `GARAGE_URI`): moving around the room favours the wide; sitting at the desk lets the screen win. No motion yet shows "starting"; 3 min without motion shows "be right back"; motion brings back the wide.
+- **screen changes** (`screen_novelty.py`): thumbnails of the OBS `screen` source twice a second; a busy screen cuts to `screen-main`.
+
+The screen source is parked off-canvas in every scene so OBS keeps it updating. The desk zone is `--desk 0.27,0.10,0.48,0.55` on the garage frame. With the garage door open the camera is blind, so kino stays on "starting". The control dock is optional, for titles or a step list.
+
+## Overlay
+
+- `overlay.html?scene=wide|screen|starting|brb|end`: lock the layout. Unlocked, it follows the control panel and kino's cuts.
+- `?ws=ws://localhost:8766`: kino feed. Marker labels `"<commit|pass|fail|build|note>: <text> | <detail>"` become notes.
+- `?demo=1`, `?demo=cycle`: sample content.
+
+Frames in the screen scene: screen 1600×900 at (24,164), wide cam 248×140 at (1648,164). `make_scenes.py` places sources there; change both together.
+
+Preview without OBS: open `overlay.html?ws=ws://127.0.0.1:8766` and run `kino --overlay 127.0.0.1:8766 --realtime replay examples/lab-session.jsonl`.
+
+## Audio
+
+Voice comes from one microphone with RNNoise, a 4:1 compressor and a -1 dB limiter. The garage camera's audio is muted: 16 kHz and across the room.

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>muni stream overlay</title>
+<!--
+  OBS browser source, 1920x1080, transparent. Pilot Light, high-touch register.
+  ?scene=wide|screen|starting|brb|end   (default: follows control panel)
+  ?demo=1 | ?demo=cycle                 sample content (for previewing)
+  ?ws=ws://host:port                    optional live event feed (kino markers)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Pilot Light tokens, dark theme */
+:root {
+  --bg: #0b0907;
+  --surface: #15110d;
+  --raised: #1e1813;
+  --line: #2a2119;
+  --line-hi: #4a3a2a;
+  --tty-line: #5a4734;
+  --text: #e8e1d2;
+  --label: #a08d70;
+  --faint: #6b5a44;
+  --sel: #ff6a00;
+  --sel-ink: #000000;
+  --ok: #4fd88a;
+  --warn: #e9c84a;
+  --fault: #ff5a4a;
+  --info: #4cc8e0;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --edge: 64px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+body { font: 400 16px/1.4 var(--mono); color: var(--text); -webkit-font-smoothing: antialiased; }
+body.preview { background: #1a1612; }
+body.preview #live::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse at 35% 55%, #3b3024, #120f0c 70%);
+}
+
+.layer { position: absolute; inset: 0; transition: opacity 220ms var(--ease); }
+.hidden { opacity: 0; pointer-events: none; }
+.patch { background: var(--bg); }
+
+/* ── squiggle: the one flame ─────────────────────────────────────── */
+.squiggle { display: block; color: var(--sel); }
+
+/* Sized for phones: a 1080p stream lands ~390pt wide in portrait, so
+   1px here is ~0.2pt there. Nothing a viewer must read is under 28px;
+   anything they should read at a glance is 36px or more. */
+
+/* ── header: squiggle + live ─────────────────────────────────────── */
+.head {
+  position: absolute; top: 24px; left: var(--edge); right: var(--edge); height: 84px;
+  display: flex; justify-content: space-between; align-items: stretch; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 24px; padding: 0 26px; }
+.brand .squiggle { width: 150px; }
+.brand .where b { font: 600 38px/1 var(--sans); letter-spacing: -0.02em; }
+.brand .where span, #commitsWrap, #clock { display: none; }
+.readouts { display: flex; align-items: center; gap: 18px; padding: 0 26px; font: 500 32px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.on-air { display: inline-block; background: var(--text); color: var(--bg); padding: 6px 12px; font-weight: 600; }
+.nowchip { display: none; flex: 1; align-items: center; gap: 18px; padding: 0 26px; font: 500 34px/1 var(--sans); min-width: 0; }
+.nowchip b { font: 500 28px/1 var(--mono); color: var(--label); white-space: nowrap; }
+.nowchip span { background: var(--sel); color: var(--sel-ink); padding: 8px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── now pane: task, then the one step your hands are on ─────────── */
+.pane {
+  position: absolute; top: 148px; right: var(--edge); width: 700px;
+  background: var(--surface); border: 2px solid var(--label);
+  padding: 36px 0 24px;
+  transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+}
+.pane.off { opacity: 0; transform: translateY(4px); }
+.pane > .edge {
+  position: absolute; top: -18px; left: 20px; right: 20px;
+  display: flex; justify-content: space-between; font-size: 28px; line-height: 34px;
+}
+.pane > .edge b, .pane > .edge span { background: var(--surface); padding: 0 10px; }
+.pane > .edge b { font-weight: 600; }
+.pane > .edge span { color: var(--label); }
+.pane h2 { font: 600 46px/1.08 var(--sans); letter-spacing: -0.02em; padding: 0 30px 22px; }
+.pane ol { list-style: none; }
+.pane li { display: none; }
+.pane li.active { display: flex; gap: 16px; padding: 10px 30px; font: 500 38px/1.2 var(--sans); background: var(--sel); color: var(--sel-ink); }
+.pane li.active::before { content: "›"; font-family: var(--mono); }
+.rule { display: flex; height: 6px; margin: 22px 30px 0; }
+.rule i { background: var(--text); transition: flex-grow 140ms var(--ease); }
+.rule u { background: var(--tty-line); height: 2px; align-self: center; flex: 1; }
+
+/* ── title: headline, spec line, one sentence ────────────────────── */
+.title {
+  position: absolute; left: var(--edge); bottom: 120px; max-width: 1040px;
+  padding: 34px 40px 38px;
+  transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+}
+.title.off { opacity: 0; transform: translateY(4px); }
+.title h1 { font: 600 136px/0.9 var(--sans); letter-spacing: -0.05em; }
+.title .meta { font-size: 32px; color: var(--label); margin-top: 22px; }
+.title p { font: 400 40px/1.3 var(--sans); margin-top: 12px; }
+
+/* ── notifications: a plain sentence first, facts below ──────────── */
+.notes { position: absolute; right: var(--edge); bottom: 120px; width: 680px; display: flex; flex-direction: column; gap: 14px; }
+.note {
+  background: var(--surface); border: 2px solid var(--line-hi); padding: 22px 28px;
+  animation: note-in 140ms var(--ease) both;
+}
+.note .s { font: 500 38px/1.2 var(--sans); }
+.note .s em { display: inline-block; font: 600 26px/1 var(--mono); font-style: normal; margin-bottom: 10px; }
+.note .s span { display: block; }
+.note .f { font-size: 26px; color: var(--label); margin-top: 10px; }
+.note.pass em { color: var(--ok); }
+.note.fail em { background: var(--fault); color: var(--bg); padding: 6px 10px; }
+.note.build em, .note.commit em { color: var(--info); }
+.note.note em { color: var(--label); }
+@keyframes note-in { from { opacity: 0; transform: translateY(4px); } }
+
+/* ── ticker: items crawl right to left, looping seamlessly ───────── */
+.keyline {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 80px;
+  background: var(--bg); display: flex; align-items: center; overflow: hidden;
+  font: 400 32px/1 var(--sans);
+}
+.keyline b { position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; padding: 0 32px 0 var(--edge); background: var(--bg); font: 600 32px/1 var(--mono); }
+.crawl { display: flex; flex-shrink: 0; white-space: nowrap; animation: crawl var(--crawl-s, 40s) linear infinite; }
+.crawl span { padding-right: 28px; }
+.crawl i { font-style: normal; color: var(--label); padding-right: 28px; }
+@keyframes crawl { to { transform: translateX(-50%); } }
+
+/* ── screen scene: the screen gets everything it can ─────────────── */
+/* OBS sources sit inside the frames: screen 1600x900 @ (24,164); wide 248x140 @ (1648,164) */
+.frame { position: absolute; border: 2px solid var(--text); }
+.frame .bar {
+  position: absolute; left: -2px; right: -2px; top: -38px; height: 36px;
+  background: var(--text); color: var(--bg); font-size: 24px; line-height: 36px; padding: 0 12px;
+  display: flex; justify-content: space-between; white-space: nowrap; overflow: hidden;
+}
+.frame.screen { left: 22px; top: 162px; width: 1604px; height: 904px; }
+.frame.pip { left: 1646px; top: 162px; width: 252px; height: 144px; box-shadow: 8px 8px 0 var(--text); }
+body.preview .frame.screen { background: var(--bg); }
+body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b3024, #120f0c 80%); }
+.scene-screen { --edge: 24px; }
+.scene-screen .brand .squiggle { width: 120px; }
+.scene-screen .brand .where { display: none; }
+.scene-screen .nowchip { display: flex; }
+.scene-screen .pane, .scene-screen .keyline { display: none; }
+.scene-screen .title { left: 46px; bottom: 36px; padding: 26px 32px 30px; }
+.scene-screen .title h1 { font-size: 96px; }
+.scene-screen .notes { right: 24px; bottom: 14px; width: 272px; gap: 10px; }
+.scene-screen .note { padding: 14px 16px; }
+.scene-screen .note .s { font-size: 30px; }
+.scene-screen .note .f { display: none; }
+
+/* ── full cards: starting / brb / end ────────────────────────────── */
+.card { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
+.card canvas { position: absolute; right: 0; top: 0; width: 760px; height: 1080px; }
+.card .copy { position: absolute; left: 96px; top: 0; bottom: 120px; width: 1080px; display: flex; flex-direction: column; justify-content: center; }
+.card .meta { font-size: 32px; color: var(--label); }
+.card h1 { font: 600 168px/0.88 var(--sans); white-space: nowrap; letter-spacing: -0.05em; margin: 28px 0 40px; }
+.card p { font: 400 42px/1.25 var(--sans); }
+.card .count { margin-top: 44px; font: 500 96px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.card .count span { font: 400 34px/1 var(--sans); color: var(--label); margin-left: 20px; }
+.card footer { position: absolute; left: 96px; bottom: 64px; display: flex; align-items: center; gap: 32px; }
+.card footer .squiggle { width: 260px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="squiggle" viewBox="-22 -20 812 342">
+    <g fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 20 240 L 20 100 C 20 50, 80 50, 100 50 C 140 50, 160 70, 160 100"/>
+      <path d="M 160 240 L 160 100"/>
+      <path d="M 160 100 C 160 50, 220 50, 240 50 C 280 50, 300 70, 300 100 L 300 240 C 300 270, 330 280, 370 280 C 410 280, 440 270, 440 240 L 440 100"/>
+      <path d="M 440 100 C 440 50, 500 50, 520 50 C 560 50, 600 70, 600 100 L 600 240 C 600 270, 630 280, 670 280 C 710 280, 740 270, 740 240 L 740 100"/>
+    </g>
+    <circle cx="740" cy="30" r="28" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<div id="live" class="layer">
+  <div class="frame screen"><div class="bar"><span id="screenSrc">screen</span><span>1600 × 900</span></div></div>
+  <div class="frame pip"><div class="bar"><span>lab · wide</span></div></div>
+
+  <header class="head">
+    <div class="brand patch">
+      <svg class="squiggle" viewBox="-22 -20 812 342"><use href="#squiggle"/></svg>
+      <div class="where"><b id="show">Robot lab</b><span id="session">session 14</span></div>
+    </div>
+    <div class="nowchip patch" id="nowchip"><b id="nowchipN"></b><span id="nowchipT"></span></div>
+    <div class="readouts patch">
+      <div><span class="on-air">live</span> <span class="tc" id="tc">00:00:00</span></div>
+      <div id="commitsWrap"><b id="commits">0</b><span>commits</span></div>
+      <div id="clock">--:--</div>
+    </div>
+  </header>
+
+  <section class="pane off" id="now">
+    <div class="edge"><b>Now</b><span id="nowstep">0 of 0</span></div>
+    <h2 id="task"></h2>
+    <ol id="steps"></ol>
+    <div class="rule"><i id="ruleDone"></i><u></u></div>
+  </section>
+
+  <div class="title patch off" id="title">
+    <h1 id="titleH"></h1>
+    <div class="meta" id="titleMeta"></div>
+    <p id="titleP"></p>
+  </div>
+
+  <div class="notes" id="notes"></div>
+
+  <div class="keyline" id="keyline"><b>muni</b><div class="crawl" id="crawl"></div></div>
+</div>
+
+<div id="card" class="layer hidden">
+  <div class="card">
+    <canvas id="dither" width="240" height="270"></canvas>
+    <div class="copy">
+      <div class="meta" id="cardMeta"></div>
+      <h1 id="cardTitle"></h1>
+      <p id="cardBody"></p>
+      <div class="count" id="countWrap"><b id="count">05:00</b><span>until we start</span></div>
+    </div>
+    <footer>
+      <svg class="squiggle" viewBox="-22 -20 812 342"><use href="#squiggle"/></svg>
+    </footer>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+// ?scale=2 renders the 1920x1080 layout crisply on a 4K OBS canvas.
+if (params.get("scale")) document.documentElement.style.zoom = params.get("scale");
+const KEY = "muni-stream";
+const $ = (id) => document.getElementById(id);
+
+const DEFAULTS = {
+  scene: "wide",
+  show: "Robot lab",
+  session: "14",
+  startedAt: Date.now(),
+  task: "",
+  steps: [],          // [{text, done}]
+  l3: null,           // {title, sub (spec line), body (one sentence)}
+  ticker: ["Building municipal robots in the open.", "Source at github.com/muni-works/muni"],
+  countdownTo: null,
+  cardBody: "",
+  commits: 0,
+  screenSrc: "screen",
+};
+
+const CARDS = {
+  starting: { title: "Starting soon", count: true },
+  brb: { title: "Back shortly", count: false },
+  end: { title: "That's the shift", count: false },
+};
+
+let state = { ...DEFAULTS, ...load() };
+if (params.get("scene")) state.scene = params.get("scene");
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
+
+const pad = (n) => String(n).padStart(2, "0");
+const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+function render() {
+  const card = CARDS[state.scene];
+  $("live").classList.toggle("hidden", !!card);
+  $("card").classList.toggle("hidden", !card);
+  document.body.classList.toggle("scene-screen", state.scene === "screen");
+  document.querySelectorAll(".frame").forEach((f) => f.style.display = state.scene === "screen" ? "" : "none");
+
+  $("show").textContent = state.show;
+  $("session").textContent = `session ${state.session} · ${today()}`;
+  $("commits").textContent = state.commits;
+  $("commitsWrap").style.display = state.commits ? "" : "none";
+  $("screenSrc").textContent = state.screenSrc;
+
+  const steps = state.steps || [];
+  const firstOpen = steps.findIndex((s) => !s.done);
+  const done = steps.filter((s) => s.done).length;
+  $("now").classList.toggle("off", !state.task);
+  $("task").textContent = state.task;
+  $("nowstep").textContent = steps.length ? `${done} of ${steps.length}` : "";
+  document.querySelector(".rule").style.display = steps.length ? "" : "none";
+  // Without steps (the git worker only knows the task), the chip shows the task.
+  const chip = firstOpen >= 0 ? steps[firstOpen].text : state.task;
+  $("nowchip").style.visibility = chip ? "" : "hidden";
+  $("nowchipN").textContent = firstOpen >= 0 ? `${done + 1} of ${steps.length}` : "Now";
+  $("nowchipT").textContent = chip || "";
+  $("ruleDone").style.flex = steps.length ? `0 0 ${(done / steps.length) * 100}%` : "0 0 0";
+  $("steps").replaceChildren(...steps.map((s, i) => {
+    const li = document.createElement("li");
+    li.textContent = s.text;
+    li.className = s.done ? "done" : i === firstOpen ? "active" : "";
+    return li;
+  }));
+
+  const l3 = state.l3;
+  $("title").classList.toggle("off", !l3?.title);
+  if (l3) {
+    $("titleH").textContent = l3.title || "";
+    $("titleMeta").textContent = l3.sub || "";
+    $("titleP").textContent = l3.body || "";
+    $("titleMeta").style.display = l3.sub ? "" : "none";
+    $("titleP").style.display = l3.body ? "" : "none";
+  }
+
+  $("keyline").style.display = (state.ticker || []).length ? "" : "none";
+  showKeyItem();
+
+  if (card) {
+    $("cardMeta").textContent = `${state.show.toLowerCase()} · ${today()}`;
+    $("cardTitle").textContent = card.title;
+    $("cardBody").textContent = state.cardBody;
+    $("countWrap").style.display = card.count && state.countdownTo ? "" : "none";
+  }
+}
+
+// Two copies of the items so translating by -50% loops without a seam.
+// Fixed speed (px/s), so a longer ticker takes longer rather than rushing.
+const CRAWL_PX_S = 90;
+let crawlKey = "";
+function showKeyItem() {
+  const items = state.ticker || [];
+  const key = JSON.stringify(items);
+  if (key === crawlKey) return;
+  crawlKey = key;
+  const crawl = $("crawl");
+  const copy = () => items.flatMap((t) => {
+    const span = document.createElement("span"); span.textContent = t;
+    const dot = document.createElement("i"); dot.textContent = "·";
+    return [span, dot];
+  });
+  let set = copy();
+  crawl.replaceChildren(...set);
+  // Repeat until one copy is wider than the screen, then double it.
+  // Hidden (screen scene, cards) it measures 0: cap the loop, skip the crawl.
+  for (let i = 0; i < 12 && crawl.scrollWidth < 1920 && items.length; i++) crawl.append(...(set = copy()));
+  const one = crawl.scrollWidth;
+  if (!one) { crawlKey = ""; return; }
+  crawl.append(...[...crawl.childNodes].map((n) => n.cloneNode(true)));
+  crawl.style.setProperty("--crawl-s", `${one / CRAWL_PX_S}s`);
+}
+
+function tick() {
+  const ms = Date.now() - state.startedAt;
+  const s = Math.max(0, Math.floor(ms / 1000));
+  $("tc").textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  const now = new Date();
+  $("clock").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  if (state.countdownTo) {
+    const left = Math.max(0, Math.ceil((state.countdownTo - Date.now()) / 1000));
+    $("count").textContent = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
+  }
+}
+
+// events: {kind: commit|pass|fail|build|note, text, detail}
+const WORD = { commit: "committed", pass: "passed", fail: "failed", build: "building", note: "note" };
+function notify({ kind = "note", text = "", detail = "" }) {
+  if (kind === "commit") { state.commits++; render(); }
+  const el = document.createElement("div");
+  el.className = `note ${kind}`;
+  const s = document.createElement("div"); s.className = "s";
+  const em = document.createElement("em"); em.textContent = WORD[kind] || kind;
+  const t = document.createElement("span"); t.textContent = text;
+  s.append(em, t); el.append(s);
+  if (detail) { const f = document.createElement("div"); f.className = "f"; f.textContent = detail; el.append(f); }
+  $("notes").append(el);
+  while ($("notes").children.length > 2) $("notes").firstChild.remove();
+  setTimeout(() => el.remove(), 8000);
+}
+
+// Dithered place: 1-bit Bayer 4x4 at 4px cells, painted in text.
+function dither() {
+  const c = $("dither"), g = c.getContext("2d");
+  const W = c.width, H = c.height;
+  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const img = g.createImageData(W, H);
+  const seed = (x, y) => Math.sin(x * 12.9898 + y * 78.233) * 43758.5453 % 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    // a lake-shore field: horizon, contour bands, faded toward the copy
+    const nx = x / W, ny = y / H;
+    const shore = 0.55 + 0.08 * Math.sin(nx * 7 + 1) + 0.04 * Math.sin(nx * 19);
+    let v = ny > shore ? 0.1 + 0.08 * Math.sin(ny * 90 + nx * 6) : 0.22 + 0.2 * Math.sin(nx * 3 + ny * 9) * Math.cos(ny * 14 - nx * 4);
+    v += 0.03 * Math.abs(seed(x, y));
+    v *= Math.min(1, Math.max(0, nx * 1.6 - 0.15));
+    const on = v * 16 > bayer[(y % 4) * 4 + (x % 4)];
+    const i = (y * W + x) * 4;
+    img.data[i] = 0xe8; img.data[i + 1] = 0xe1; img.data[i + 2] = 0xd2; img.data[i + 3] = on ? 255 : 0;
+  }
+  g.putImageData(img, 0, 0);
+  c.style.imageRendering = "pixelated";
+}
+
+function apply(msg) {
+  if (msg.type === "state") { state = { ...state, ...msg.state }; render(); }
+  if (msg.type === "event") notify(msg.event);
+}
+
+// control panel → overlay (same origin; works across OBS browser sources)
+window.addEventListener("storage", (e) => {
+  if (e.key === KEY) { state = { ...state, ...load() }; if (params.get("scene")) state.scene = params.get("scene"); render(); }
+  if (e.key === KEY + "-event" && e.newValue) notify(JSON.parse(e.newValue));
+});
+new BroadcastChannel(KEY).onmessage = (e) => apply(e.data);
+
+// optional live feed, e.g. kino markers: {"type":"event","event":{"kind":"pass","text":"..."}}
+if (params.get("ws")) {
+  const connect = () => {
+    const ws = new WebSocket(params.get("ws"));
+    ws.onmessage = (e) => { try { apply(JSON.parse(e.data)); } catch {} };
+    ws.onclose = () => setTimeout(connect, 2000);
+  };
+  connect();
+}
+
+function demo() {
+  document.body.classList.add("preview");
+  state = {
+    ...state,
+    startedAt: Date.now() - (2 * 3600 + 14 * 60 + 9) * 1000,
+    commits: 2,
+    screenSrc: "vcad · rose/arm/wrist.vcad",
+    task: "Wrist torque control on arm-03",
+    steps: [
+      { text: "Flash encoder firmware", done: true },
+      { text: "Calibrate zero offset", done: true },
+      { text: "Tune current loop", done: false },
+      { text: "Hold 10 kg for a minute", done: false },
+    ],
+    l3: { title: "rose arm", sub: "7 dof plus gripper · bent 5052 and black · arm-03", body: "It asks to be bolted down, politely." },
+    ticker: ["Building municipal robots in the open.", "Source at github.com/muni-works/muni", "Today: wrist torque control, then pairs teleop."],
+    countdownTo: Date.now() + 5 * 60 * 1000,
+    cardBody: "Today on the bench: torque control on the rose arm's wrist, then pairs teleop.",
+  };
+  render();
+  const events = [
+    { kind: "commit", text: "Current loop runs at 20 kHz.", detail: "a3f91c2 · rose/firmware" },
+    { kind: "pass", text: "Joint tests pass.", detail: "cargo test -p joint · 48 passed · 0.82 s" },
+    { kind: "fail", text: "The wrist drifted under load.", detail: "j6 · 2.1° over 60 s · expected under 0.5°" },
+    { kind: "build", text: "Flashing the wrist controller.", detail: "mcu-joint · rp2350 · 212 KB" },
+    { kind: "note", text: "Swapping to the 9:1 gearbox." },
+  ];
+  let i = 0;
+  notify(events[i++]); notify(events[i++]);
+  setInterval(() => notify(events[i++ % events.length]), 3500);
+  if (params.get("demo") === "cycle") {
+    const scenes = ["wide", "screen", "starting", "brb", "end"]; let s = 0;
+    setInterval(() => { state.scene = scenes[++s % scenes.length]; render(); }, 8000);
+  }
+}
+
+if (params.get("demo")) demo();
+dither();
+render();
+tick();
+setInterval(tick, 250);
+</script>
+</body>
+</html>

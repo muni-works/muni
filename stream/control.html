@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>muni stream control</title>
+<!-- Open as an OBS custom browser dock (View → Docks → Custom Browser Docks) so it shares storage with the overlay. -->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap");
+:root { --orange: #ff6a00; --fg: #e8e1d2; --muted: #a08d70; --bg: #0b0907; --el: #15110d; --line: #4a3a2a; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; background: var(--bg); color: var(--fg); font: 13px "IBM Plex Mono", Menlo, monospace; }
+h3 { font-size: 12px; color: var(--muted); font-weight: 600; margin: 18px 0 8px; font-weight: 400; }
+h3:first-child { margin-top: 0; }
+input, textarea { width: 100%; background: var(--el); color: var(--fg); border: 1px solid var(--line); padding: 7px 9px; font: inherit; margin-bottom: 6px; }
+textarea { min-height: 84px; resize: vertical; }
+button { background: var(--el); color: var(--fg); border: 1px solid var(--line); padding: 7px 10px; font: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; }
+button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.row > * { flex: 1; }
+small { color: var(--muted); }
+</style>
+</head>
+<body>
+<h3>Scene</h3>
+<div class="row" id="scenes"></div>
+
+<h3>Now</h3>
+<input id="task" placeholder="task title">
+<textarea id="steps" placeholder="one step per line — prefix with x to mark done&#10;x flash firmware&#10;tune PID"></textarea>
+<div class="row"><button id="next">✓ next step</button><button id="clearTask">clear</button></div>
+
+<h3>Title</h3>
+<input id="l3title" placeholder="headline (rose arm)">
+<input id="l3sub" placeholder="spec line (7 dof · bent 5052)">
+<input id="l3body" placeholder="one sentence">
+<div class="row"><button id="l3show">show</button><button id="l3hide">hide</button></div>
+
+<h3>Event</h3>
+<input id="evText" placeholder="text">
+<input id="evDetail" placeholder="detail (optional)">
+<div class="row" id="kinds"></div>
+
+<h3>Key line</h3>
+<textarea id="ticker" placeholder="one sentence per line, rotates"></textarea>
+
+<h3>Session</h3>
+<div class="row"><input id="show" placeholder="show name"><input id="session" placeholder="#"></div>
+<div class="row"><button id="restart">reset clock</button><button id="countdown">countdown 5:00</button></div>
+<input id="screenSrc" placeholder="screen frame label (vcad · wrist.vcad)">
+<input id="cardBody" placeholder="card body (starting / brb / end)">
+<small>state lives in localStorage — overlay updates live.</small>
+
+<script>
+const KEY = "muni-stream";
+const $ = (id) => document.getElementById(id);
+const bc = new BroadcastChannel(KEY);
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+
+function save(patch) {
+  state = { ...state, ...patch };
+  localStorage.setItem(KEY, JSON.stringify(state));
+  bc.postMessage({ type: "state", state: patch });
+  paint();
+}
+
+const parseSteps = (t) => t.split("\n").map((l) => l.trim()).filter(Boolean)
+  .map((l) => /^x\s+/i.test(l) ? { text: l.replace(/^x\s+/i, ""), done: true } : { text: l, done: false });
+const stepsText = (s = []) => s.map((x) => (x.done ? "x " : "") + x.text).join("\n");
+
+for (const s of ["wide", "screen", "starting", "brb", "end"]) {
+  const b = document.createElement("button");
+  b.textContent = s; b.dataset.scene = s;
+  b.onclick = () => save({ scene: s });
+  $("scenes").append(b);
+}
+for (const k of ["commit", "pass", "fail", "build", "note"]) {
+  const b = document.createElement("button");
+  b.textContent = k;
+  b.onclick = () => {
+    const ev = { kind: k, text: $("evText").value, detail: $("evDetail").value };
+    if (!ev.text) return;
+    if (k === "commit") save({ commits: (state.commits || 0) + 1 });
+    bc.postMessage({ type: "event", event: ev });
+    localStorage.setItem(KEY + "-event", JSON.stringify({ ...ev, t: Date.now() }));
+    $("evText").value = $("evDetail").value = "";
+  };
+  $("kinds").append(b);
+}
+
+$("task").onchange = (e) => save({ task: e.target.value });
+$("steps").onchange = (e) => save({ steps: parseSteps(e.target.value) });
+$("next").onclick = () => {
+  const steps = [...(state.steps || [])];
+  const i = steps.findIndex((s) => !s.done);
+  if (i >= 0) steps[i] = { ...steps[i], done: true };
+  save({ steps });
+};
+$("clearTask").onclick = () => save({ task: "", steps: [] });
+$("l3show").onclick = () => save({ l3: { title: $("l3title").value, sub: $("l3sub").value, body: $("l3body").value } });
+$("l3hide").onclick = () => save({ l3: null });
+$("ticker").onchange = (e) => save({ ticker: e.target.value.split("\n").map((l) => l.trim()).filter(Boolean) });
+$("show").onchange = (e) => save({ show: e.target.value });
+$("session").onchange = (e) => save({ session: e.target.value });
+$("screenSrc").onchange = (e) => save({ screenSrc: e.target.value });
+$("cardBody").onchange = (e) => save({ cardBody: e.target.value });
+$("restart").onclick = () => save({ startedAt: Date.now(), commits: 0 });
+$("countdown").onclick = () => save({ countdownTo: Date.now() + 5 * 60 * 1000 });
+
+function paint() {
+  document.querySelectorAll("[data-scene]").forEach((b) => b.classList.toggle("on", b.dataset.scene === (state.scene || "wide")));
+  if (document.activeElement !== $("steps")) $("steps").value = stepsText(state.steps);
+}
+
+$("task").value = state.task || "";
+$("ticker").value = (state.ticker || []).join("\n");
+$("show").value = state.show || "Robot lab";
+$("screenSrc").value = state.screenSrc || "";
+$("session").value = state.session || "";
+$("cardBody").value = state.cardBody || "";
+if (state.l3) { $("l3title").value = state.l3.title || ""; $("l3sub").value = state.l3.sub || ""; $("l3body").value = state.l3.body || ""; }
+paint();
+</script>
+</body>
+</html>

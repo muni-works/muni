@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Generate the OBS scene collection for the muni lab stream.
+
+    python3 stream/obs/make_scenes.py > ~/Library/Application\\ Support/obs-studio/basic/scenes/muni-lab.json
+    # or: OBS → Scene Collection → Import → stream/obs/muni-lab.json
+
+Scene names match kino feed ids, so `kino live --obs` cuts between them.
+Each scene carries the overlay as a browser source locked to that scene, so
+a cut in OBS is also a cut in the graphics. Camera and screen sources are
+created empty: pick the device / display once in OBS after importing.
+"""
+
+import argparse
+import json
+import os
+import uuid
+
+W, H = 1920, 1080  # overlay design size; scaled to the OBS canvas
+
+# Must match the frames in overlay.html (.frame.screen / .frame.pip, inside the 1px border).
+SCREEN = {"x": 24, "y": 164, "w": 1600, "h": 900}
+PIP = {"x": 1648, "y": 164, "w": 248, "h": 140}
+
+# kino feed id → overlay scene
+SCENES = [
+    ("cam-wide", "wide"),
+    ("screen-main", "screen"),
+    ("starting", "starting"),
+    ("brb", "brb"),
+    ("end", "end"),
+]
+
+BOUNDS_SCALE_INNER = 2
+BOUNDS_SCALE_OUTER = 1
+
+# Security cameras burn a timestamp into the top and a name into the bottom;
+# crop both and fill the frame (the fisheye edges are the cheapest to lose).
+GARAGE_CROP = {"crop_top": 150, "crop_bottom": 160}
+ALIGN_TOP_LEFT = 5
+
+
+def uid():
+    return str(uuid.uuid4())
+
+
+def source(kind, name, settings, **extra):
+    return {
+        "id": kind,
+        "versioned_id": kind,
+        "name": name,
+        "uuid": uid(),
+        "settings": settings,
+        "enabled": True,
+        "muted": False,
+        "volume": 1.0,
+        "mixers": 255,
+        "flags": 0,
+        "sync": 0,
+        "hotkeys": {},
+        "filters": [],
+        **extra,
+    }
+
+
+def item(src, idx, x=0, y=0, w=W, h=H, k=1.0, crop=None):
+    x, y, w, h = x * k, y * k, w * k, h * k
+    fill = crop is not None
+    return {
+        "name": src["name"],
+        "source_uuid": src["uuid"],
+        "id": idx,
+        "visible": True,
+        "locked": True,
+        "rot": 0.0,
+        "pos": {"x": float(x), "y": float(y)},
+        "scale": {"x": 1.0, "y": 1.0},
+        "align": ALIGN_TOP_LEFT,
+        "bounds_type": BOUNDS_SCALE_OUTER if fill else BOUNDS_SCALE_INNER,
+        "bounds_crop": fill,
+        "bounds_align": 0,
+        "bounds": {"x": float(w), "y": float(h)},
+        "crop_left": 0, "crop_top": 0, "crop_right": 0, "crop_bottom": 0,
+        **(crop or {}),
+        "scale_filter": "disable",
+        "blend_method": "default",
+        "blend_type": "normal",
+    }
+
+
+def build(base_url, ws, canvas, garage):
+    cw, ch = canvas
+    k = cw / W
+    # The room: a fixed wide camera over RTSP.
+    cam = source("ffmpeg_source", "garage", {
+        "is_local_file": False, "input": garage, "input_format": "rtsp",
+        "ffmpeg_options": "rtsp_transport=tcp", "hw_decode": True,
+        "reconnect_delay_sec": 2, "buffering_mb": 1,
+        "restart_on_activate": False, "close_when_inactive": False,
+    }, muted=True)  # its 16 kHz mic is worse than the phone's
+    screen = source("screen_capture", "screen", {"type": 0, "show_cursor": True})
+    # Voice: pick the microphone in OBS after import.
+    # Chain: RNNoise for shop noise, 4:1 compression, limiter at -1 dB.
+    mic = source("coreaudio_input_capture", "mic", {"device_id": "default"}, filters=[
+        source("noise_suppress_filter_v2", "noise", {"method": "rnnoise"}),
+        source("compressor_filter", "compressor", {"ratio": 4.0, "threshold": -20.0, "attack_time": 6, "release_time": 60, "output_gain": 4.0}),
+        source("limiter_filter", "limiter", {"threshold": -1.0, "release_time": 60}),
+    ])
+
+    overlays = []
+    for _, scene in SCENES:
+        url = f"{base_url}/overlay.html?scene={scene}" + (f"&ws={ws}" if ws else "") + (f"&scale={k:g}" if k != 1 else "")
+        overlays.append(source("browser_source", f"overlay · {scene}", {
+            "url": url, "width": cw, "height": ch, "fps": 30,
+            "reroute_audio": False, "shutdown": False, "restart_when_active": False,
+        }))
+
+    scenes = []
+    for (name, kind), overlay in zip(SCENES, overlays):
+        items = []
+        if kind == "wide":
+            items.append(item(cam, 1, k=k, crop=GARAGE_CROP))
+        elif kind == "screen":
+            items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
+                      item(cam, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, GARAGE_CROP)]
+        else:
+            # OBS only refreshes a capture while it's in the live scene; park
+            # the screen off-canvas so kino's screen worker sees it change
+            # from any scene, not just the one showing it.
+            items.append(item(screen, len(items) + 1, W * 4, 0, 160, 90, k))
+        items.append(item(overlay, len(items) + 1, k=k))
+        scenes.append(source("scene", name, {"items": items, "id_counter": len(items), "custom_size": False}))
+
+    return {
+        "name": "muni lab",
+        "current_scene": "starting",
+        "current_program_scene": "starting",
+        "current_transition": "Fade",
+        "transition_duration": 140,
+        "transitions": [],
+        "scene_order": [{"name": n} for n, _ in SCENES],
+        "groups": [],
+        "quick_transitions": [],
+        "saved_projectors": [],
+        "preview_locked": False,
+        "scaling_enabled": False,
+        "modules": {},
+        "AuxAudioDevice1": mic,
+        "sources": [cam, screen, *overlays, *scenes],
+    }
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base-url", default="http://localhost:8765", help="where stream/ is served")
+    ap.add_argument("--garage", default=os.environ.get("GARAGE_URI", "rtsp://camera.local:554/stream"), help="room camera RTSP url (or GARAGE_URI)")
+    ap.add_argument("--canvas", default="1920x1080", help="OBS base canvas (Settings → Video), e.g. 3840x2160")
+    ap.add_argument("--ws", default="ws://localhost:8766", help="kino overlay feed ('' to disable)")
+    args = ap.parse_args()
+    print(json.dumps(build(args.base_url.rstrip("/"), args.ws, tuple(map(int, args.canvas.lower().split("x"))), args.garage), indent=2))
