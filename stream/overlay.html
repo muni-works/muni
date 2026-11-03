@@ -251,7 +251,7 @@ const DEFAULTS = {
   task: "",
   steps: [],          // [{text, done}]
   l3: null,           // {title, sub (spec line), body (one sentence)}
-  ticker: ["Building municipal robots in the open.", "Source at github.com/muni-works/muni"],
+  ticker: ["Building municipal robots in the open.", "Source at github.com/muni-works/muni", "Hardware and software, all open source."],
   countdownTo: null,
   cardBody: "",
   commits: 0,
@@ -317,7 +317,7 @@ function render() {
     $("titleP").style.display = l3.body ? "" : "none";
   }
 
-  $("keyline").style.display = (state.ticker || []).length ? "" : "none";
+  $("keyline").style.display = tickerItems().length ? "" : "none";
   showKeyItem();
 
   if (card) {
@@ -332,8 +332,20 @@ function render() {
 // Fixed speed (px/s), so a longer ticker takes longer rather than rushing.
 const CRAWL_PX_S = 90;
 let crawlKey = "";
+// The ticker mixes the standing lines with what's happened this stream,
+// so someone tuning in mid-way can catch up from the bottom of the screen.
+const recent = []; // last few notes, newest last
+const TICKER_WORD = { commit: "Shipped", pass: "Passed", fail: "Failed", build: "Building", note: "Note" };
+function tickerItems() {
+  const live = [];
+  if (state.task) live.push(`Now: ${state.task}`);
+  if (state.commits) live.push(`${state.commits} ${state.commits === 1 ? "commit" : "commits"} this stream`);
+  live.push(...recent.map((n) => `${TICKER_WORD[n.kind] || "Note"}: ${n.text}`).reverse());
+  return [...live, ...(state.ticker || [])];
+}
+
 function showKeyItem() {
-  const items = state.ticker || [];
+  const items = tickerItems();
   const key = JSON.stringify(items);
   if (key === crawlKey) return;
   crawlKey = key;
@@ -369,7 +381,10 @@ function tick() {
 // events: {kind: commit|pass|fail|build|note, text, detail}
 const WORD = { commit: "committed", pass: "passed", fail: "failed", build: "building", note: "note" };
 function notify({ kind = "note", text = "", detail = "" }) {
-  if (kind === "commit") { state.commits++; render(); }
+  recent.push({ kind, text });
+  if (recent.length > 3) recent.shift();
+  if (kind === "commit") state.commits++;
+  render();
   const el = document.createElement("div");
   el.className = `note ${kind}`;
   const s = document.createElement("div"); s.className = "s";
