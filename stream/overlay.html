@@ -71,21 +71,18 @@ body.preview #live::before {
 .nowchip span { background: var(--sel); color: var(--sel-ink); padding: 8px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── now pane: task, then the one step your hands are on ─────────── */
+/* One top-right panel: live + clock on top, the task under it when there is one. */
 .pane {
-  position: absolute; top: 148px; right: var(--edge); width: 700px;
+  position: absolute; top: 24px; right: var(--edge); width: 700px;
   background: var(--surface); border: 2px solid var(--label);
-  padding: 36px 0 24px;
-  transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+  padding-bottom: 24px;
 }
-.pane.off { opacity: 0; transform: translateY(4px); }
-.pane > .edge {
-  position: absolute; top: -18px; left: 20px; right: 20px;
-  display: flex; justify-content: space-between; font-size: 28px; line-height: 34px;
-}
-.pane > .edge b, .pane > .edge span { background: var(--surface); padding: 0 10px; }
-.pane > .edge b { font-weight: 600; }
-.pane > .edge span { color: var(--label); }
-.pane h2 { font: 600 46px/1.08 var(--sans); letter-spacing: -0.02em; padding: 0 30px 22px; }
+.pane-top { display: flex; align-items: center; gap: 18px; height: 80px; padding: 0 28px; font: 500 32px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.pane-top #nowstep { margin-left: auto; font-size: 28px; color: var(--label); }
+.pane.notask { width: auto; padding-bottom: 0; }
+.pane.notask h2, .pane.notask ol, .pane.notask .rule { display: none; }
+.pane h2 { font: 600 46px/1.08 var(--sans); letter-spacing: -0.02em; padding: 6px 30px 22px; border-top: 2px solid var(--line-hi); padding-top: 22px; }
+body:not(.scene-screen) .head .readouts { display: none; }
 .pane ol { list-style: none; }
 .pane li { display: none; }
 .pane li.active { display: flex; gap: 16px; padding: 10px 30px; font: 500 38px/1.2 var(--sans); background: var(--sel); color: var(--sel-ink); }
@@ -127,7 +124,6 @@ body.preview #live::before {
   background: var(--bg); display: flex; align-items: center; overflow: hidden;
   font: 400 32px/1 var(--sans);
 }
-.keyline b { position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; padding: 0 32px 0 var(--edge); background: var(--bg); font: 600 32px/1 var(--mono); }
 .crawl { display: flex; flex-shrink: 0; white-space: nowrap; animation: crawl var(--crawl-s, 40s) linear infinite; }
 .crawl span { padding-right: 28px; }
 .crawl i { font-style: normal; color: var(--label); padding-right: 28px; }
@@ -197,14 +193,14 @@ body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b302
     </div>
     <div class="nowchip patch" id="nowchip"><b id="nowchipN"></b><span id="nowchipT"></span></div>
     <div class="readouts patch">
-      <div><span class="on-air">live</span> <span class="tc" id="tc">00:00:00</span></div>
+      <div><span class="on-air">live</span> <span class="tc">00:00:00</span></div>
       <div id="commitsWrap"><b id="commits">0</b><span>commits</span></div>
       <div id="clock">--:--</div>
     </div>
   </header>
 
-  <section class="pane off" id="now">
-    <div class="edge"><b>Now</b><span id="nowstep">0 of 0</span></div>
+  <section class="pane notask" id="now">
+    <div class="pane-top"><span class="on-air">live</span><span class="tc">00:00:00</span><span id="nowstep"></span></div>
     <h2 id="task"></h2>
     <ol id="steps"></ol>
     <div class="rule"><i id="ruleDone"></i><u></u></div>
@@ -218,7 +214,7 @@ body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b302
 
   <div class="notes" id="notes"></div>
 
-  <div class="keyline" id="keyline"><b>muni</b><div class="crawl" id="crawl"></div></div>
+  <div class="keyline" id="keyline"><div class="crawl" id="crawl"></div></div>
 </div>
 
 <div id="card" class="layer hidden">
@@ -290,7 +286,7 @@ function render() {
   const steps = state.steps || [];
   const firstOpen = steps.findIndex((s) => !s.done);
   const done = steps.filter((s) => s.done).length;
-  $("now").classList.toggle("off", !state.task);
+  $("now").classList.toggle("notask", !state.task);
   $("task").textContent = state.task;
   $("nowstep").textContent = steps.length ? `${done} of ${steps.length}` : "";
   document.querySelector(".rule").style.display = steps.length ? "" : "none";
@@ -369,7 +365,8 @@ function showKeyItem() {
 function tick() {
   const ms = Date.now() - state.startedAt;
   const s = Math.max(0, Math.floor(ms / 1000));
-  $("tc").textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  const tc = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  document.querySelectorAll(".tc").forEach((el) => { el.textContent = tc; });
   const now = new Date();
   $("clock").textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   if (state.countdownTo) {
