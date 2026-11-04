@@ -16,6 +16,9 @@ GARAGE_URI_SUB="${GARAGE_URI_SUB:-$GARAGE_URI}"
 : "${MIC:?set MIC to your microphone name (see ffmpeg -f avfoundation -list_devices true -i \"\")}"
 # The robot's own camera (optional): its motion can cut to cam-robot.
 ROBOT_URI="${ROBOT_URI:-}"
+# The robot's fornix feed, host:port (optional, read-only): its state in the panel.
+ROBOT_FORNIX="${ROBOT_FORNIX:-}"
+ROBOT_ID="${ROBOT_ID:-k1}"
 # The "Now" title. Empty follows the checked-out branch instead.
 TASK="${TASK-Ascending the Kardashev scale}"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -57,4 +60,5 @@ trap 'kill $! 2>/dev/null' EXIT
   "$kino worker screen --source screen --feed screen-main" \
   "$kino worker speaker --uri 'avfoundation::$MIC' --target host --feed cam-close --quality 0.95" \
   "$kino worker music" \
+  ${ROBOT_FORNIX:+"$kino worker robot --addr $ROBOT_FORNIX --id $ROBOT_ID"} \
   ${ROBOT_URI:+"$kino worker room --uri $ROBOT_URI --feed cam-robot --no-cards --desk 0,0,0,0 --mask-top 0 --mask-bottom 0"}

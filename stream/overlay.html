@@ -84,6 +84,24 @@ body.preview #live::before {
 .pane.notask .pane-music { margin-top: 0; padding-bottom: 20px; }
 .pane-music span { font: 500 24px/1 var(--mono); color: var(--label); flex-shrink: 0; }
 .pane-music b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* Robot rows: id and what it's doing, then vitals. Healthy is plain text;
+   colour only for exceptions (warn, fault), per Pilot Light. */
+.pane-robot { display: none; margin-top: 22px; padding: 18px 30px 0; border-top: 2px solid var(--line-hi); }
+.pane.hasrobot { width: 700px; }
+.pane.hasrobot .pane-robot { display: block; }
+.pane.notask .pane-robot { margin-top: 0; }
+.robot-head { display: flex; align-items: baseline; gap: 16px; }
+.robot-head b { font: 600 30px/1.2 var(--mono); }
+.robot-head span { margin-left: auto; font: 400 30px/1.2 var(--sans); }
+.robot-head span::before { content: "■ "; color: var(--label); }
+.robot-vitals { display: flex; gap: 28px; margin-top: 10px; font: 500 26px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.robot-vitals i { font-style: normal; color: var(--label); margin-right: 8px; }
+.robot-vitals .warn { color: var(--warn); }
+.robot-fault { display: none; margin-top: 12px; font: 500 26px/1.2 var(--mono); }
+.robot-fault em { font-style: normal; background: var(--fault); color: var(--bg); padding: 4px 10px; margin-right: 12px; }
+.pane.robotfault .robot-fault { display: block; }
+/* The panel runs tall with a robot in it: newest note only below it. */
+#now.hasrobot ~ .notes .note:not(:last-child) { display: none; }
 .pane h2 { font: 600 46px/1.08 var(--sans); letter-spacing: -0.02em; padding: 6px 30px 22px; border-top: 2px solid var(--line-hi); padding-top: 22px; }
 .head .readouts { display: none; }
 .pane ol { list-style: none; }
@@ -204,6 +222,11 @@ body.preview.scene-screen #live::before { background: repeating-linear-gradient(
     <h2 id="task"></h2>
     <ol id="steps"></ol>
     <div class="rule"><i id="ruleDone"></i><u></u></div>
+    <div class="pane-robot">
+      <div class="robot-head"><b id="robotId"></b><span id="robotMode"></span></div>
+      <div class="robot-vitals" id="robotVitals"></div>
+      <div class="robot-fault"><em>fault</em><span id="robotFault"></span></div>
+    </div>
     <div class="pane-music"><span>Playing</span><b id="music"></b></div>
   </section>
 
@@ -295,6 +318,27 @@ function render() {
   $("now").classList.toggle("notask", !state.task);
   $("now").classList.toggle("hasmusic", !!state.music);
   $("music").textContent = state.music || "";
+  // robot: {id, mode, holder?, battery (%), temp (°C, SoC), fault?} from kino's robot worker
+  const r = state.robot && typeof state.robot === "object" ? state.robot : null;
+  $("now").classList.toggle("hasrobot", !!r);
+  $("now").classList.toggle("robotfault", !!r?.fault);
+  if (r) {
+    $("robotId").textContent = r.id;
+    $("robotMode").textContent = r.holder ? `${r.mode} · ${r.holder}` : r.mode;
+    const vitals = [
+      ["battery", r.battery != null && `${r.battery}%`, r.battery != null && r.battery < 20],
+      // The SoC runs 90+ °C on this body; label it apart from motors, never warn.
+      ["soc", r.temp != null && `${r.temp} °C`, false],
+    ].filter(([, v]) => v);
+    $("robotVitals").replaceChildren(...vitals.map(([k, v, warn]) => {
+      const el = document.createElement("span");
+      const key = document.createElement("i"); key.textContent = k;
+      el.append(key, v);
+      if (warn) el.className = "warn";
+      return el;
+    }));
+    $("robotFault").textContent = r.fault || "";
+  }
   $("task").textContent = state.task;
   $("nowstep").textContent = steps.length ? `${done} of ${steps.length}` : "";
   document.querySelector(".rule").style.display = steps.length ? "" : "none";
@@ -463,6 +507,11 @@ function demo() {
     l3: { title: "rose arm", sub: "7 dof plus gripper · bent 5052 and black · arm-03", body: "It asks to be bolted down, politely." },
     ticker: ["Building municipal robots in the open.", "Source at github.com/muni-works/muni", "Today: wrist torque control, then pairs teleop."],
     music: "Riod — Juan Atkins, Moritz von Oswald & Borderland",
+    robot: {
+      healthy: { id: "k1", mode: "walking", holder: "pad", battery: 82, temp: 94 },
+      low: { id: "k1", mode: "standing", battery: 14, temp: 95 },
+      fault: { id: "k1", mode: "damped", battery: 61, temp: 95, fault: "motor controller silent" },
+    }[params.get("robot") || "healthy"],
     countdownTo: Date.now() + 5 * 60 * 1000,
     cardBody: "Today on the bench: torque control on the rose arm's wrist, then pairs teleop.",
   };
