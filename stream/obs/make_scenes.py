@@ -109,9 +109,10 @@ def build(base_url, ws, canvas, garage):
         source("limiter_filter", "limiter", {"threshold": -6.0, "release_time": 60}),
     ])
     # Voice: pick the microphone in OBS after import.
-    # Chain: RNNoise for shop noise, 4:1 compression, limiter at -1 dB.
+    # Chain: RNNoise for shop noise, +8 dB, 4:1 compression, limiter at -1 dB.
     mic = source("coreaudio_input_capture", "mic", {"device_id": "default"}, filters=[
         source("noise_suppress_filter_v2", "noise", {"method": "rnnoise"}),
+        source("gain_filter", "gain", {"db": 8.0}),  # a phone at arm's length peaked near -18 dB
         source("compressor_filter", "compressor", {"ratio": 4.0, "threshold": -20.0, "attack_time": 6, "release_time": 60, "output_gain": 4.0}),
         source("limiter_filter", "limiter", {"threshold": -1.0, "release_time": 60}),
     ])

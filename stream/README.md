@@ -46,4 +46,4 @@ Preview without OBS: open `overlay.html?ws=ws://127.0.0.1:8766` and run `kino --
 
 ## Audio
 
-Voice comes from one microphone with RNNoise, a 4:1 compressor and a -1 dB limiter. Screen (system) audio sits 14 dB under it, ducks ~10 dB more while you talk (compressor sidechained to `mic`) and is limited at -6 dB. The `close` camera's audio is muted so the voice isn't doubled. The garage camera's audio is muted: 16 kHz and across the room.
+Voice comes from one microphone with RNNoise, +8 dB gain, a 4:1 compressor and a -1 dB limiter. Screen (system) audio sits 14 dB under it, ducks ~10 dB more while you talk (compressor sidechained to `mic`) and is limited at -6 dB. The `close` camera's audio is muted so the voice isn't doubled. The garage camera's audio is muted: 16 kHz and across the room.
