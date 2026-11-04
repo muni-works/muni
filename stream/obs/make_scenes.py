@@ -111,18 +111,19 @@ def build(base_url, ws, canvas, garage, robot_uri):
     # Close-up: the phone (Continuity Camera) or any webcam, picked in OBS after import.
     close = source("av_capture_input_v2", "close", {"use_preset": True, "preset": "AVCaptureSessionPresetHigh"},
                    muted=True)  # voice comes from `mic`; a second copy would echo
-    # System audio rides 14 dB under the voice and ducks ~10 dB more while
-    # you talk (compressor keyed off the mic); the limiter catches spikes.
-    screen = source("screen_capture", "screen", {"type": 0, "show_cursor": True}, volume=10 ** (-14 / 20), filters=[
+    # System audio (music) sits around -28 dB average under the voice and
+    # ducks ~8 dB more while you talk (compressor keyed off the mic); the
+    # limiter catches spikes.
+    screen = source("screen_capture", "screen", {"type": 0, "show_cursor": True}, volume=10 ** (-5 / 20), filters=[
         source("compressor_filter", "duck under voice", {"ratio": 10.0, "threshold": -36.0, "attack_time": 5,
                                                          "release_time": 400, "output_gain": 0.0, "sidechain_source": "mic"}),
         source("limiter_filter", "limiter", {"threshold": -6.0, "release_time": 60}),
     ])
     # Voice: pick the microphone in OBS after import.
-    # Chain: RNNoise for shop noise, +8 dB, 4:1 compression, limiter at -1 dB.
+    # Chain: RNNoise for shop noise, +11 dB, 4:1 compression, limiter at -1 dB.
     mic = source("coreaudio_input_capture", "mic", {"device_id": "default"}, filters=[
         source("noise_suppress_filter_v2", "noise", {"method": "rnnoise"}),
-        source("gain_filter", "gain", {"db": 8.0}),  # a phone at arm's length peaked near -18 dB
+        source("gain_filter", "gain", {"db": 11.0}),  # a phone at arm's length: speech median near -16 dB
         source("compressor_filter", "compressor", {"ratio": 4.0, "threshold": -20.0, "attack_time": 6, "release_time": 60, "output_gain": 4.0}),
         source("limiter_filter", "limiter", {"threshold": -1.0, "release_time": 60}),
     ])
