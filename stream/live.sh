@@ -3,16 +3,16 @@
 # themselves: the branch you're on is "Now", commits pop notes, garage motion
 # and screen changes pick the shot.
 #
-#   GARAGE_URI=rtsp://... stream/live.sh            # watches this repo
-#   GARAGE_URI=rtsp://... stream/live.sh ~/Developer/rose ...
+#   GARAGE_URI=rtsp://... MIC="AirPods" stream/live.sh
 #
 # OBS must be open with the muni lab collection (see README). kino reads the
 # OBS websocket password from OBS's own config.
 set -e
 : "${GARAGE_URI:?set GARAGE_URI to the room camera RTSP url (low-res substream if it has one)}"
 GARAGE_URI_SUB="${GARAGE_URI_SUB:-$GARAGE_URI}"
-# The mic you talk into (ffmpeg avfoundation index): talking cuts to the close-up.
-MIC="${MIC:-0}"
+# The mic you talk into, by name (device numbers shift when headsets connect).
+# List them: ffmpeg -f avfoundation -list_devices true -i ""
+: "${MIC:?set MIC to your microphone name (see ffmpeg -f avfoundation -list_devices true -i \"\")}"
 # The "Now" title. Empty follows the checked-out branch instead.
 TASK="${TASK-Ascending the Kardashev scale}"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -34,4 +34,4 @@ trap 'kill $! 2>/dev/null' EXIT
   "$kino worker git ${TASK:+--task '$TASK'} $repos" \
   "$kino worker room --uri $GARAGE_URI_SUB --feed cam-wide" \
   "$kino worker screen --source screen --feed screen-main" \
-  "$kino worker speaker --uri avfoundation::$MIC --target host --feed cam-close --quality 0.95"
+  "$kino worker speaker --uri 'avfoundation::$MIC' --target host --feed cam-close --quality 0.95"

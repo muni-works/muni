@@ -21,7 +21,7 @@ OBS → Scene Collection → Import → `stream/obs/muni-lab.json`, then pick th
 Scenes are named after kino feed ids (`cam-wide`, `screen-main`) plus `starting`, `brb`, `end`. Each carries the overlay locked to that scene with `?scene=`, so an OBS cut is a graphics cut.
 
 ```bash
-GARAGE_URI=rtsp://... stream/live.sh          # serve overlay + kino live --obs, watching this repo
+GARAGE_URI=rtsp://... MIC="AirPods" stream/live.sh   # serve overlay + kino live --obs, watching this repo
 stream/live.sh ~/Developer/rose      # or watch other repos
 ```
 
@@ -30,7 +30,7 @@ Graphics and cuts run themselves. kino gets three inputs from `live.sh`:
 - **git** (`kino worker git`): "Now" is `TASK` (default "Ascending the Kardashev scale"; set `TASK=` to follow the checked-out branch), each commit is a note.
 - **garage motion** (`kino worker room`, `GARAGE_URI_SUB` or `GARAGE_URI`): moving around the room favours the wide; sitting at the desk lets the screen win. No motion yet shows "starting"; 3 min without motion shows "be right back"; motion brings back the wide.
 - **screen changes** (`kino worker screen`): thumbnails of the OBS `screen` source twice a second; a busy screen cuts to `screen-main`.
-- **talking** (`kino worker speaker`, mic index `MIC`, default 0): speech cuts to `cam-close`, the close-up camera (`close` source; the phone or any webcam).
+- **talking** (`kino worker speaker`, mic by name in `MIC`): speech cuts to `cam-close`, the close-up camera (`close` source; the phone or any webcam).
 
 The screen source is parked off-canvas in every scene so OBS keeps it updating. The desk zone is `--desk 0.27,0.10,0.48,0.55` on the garage frame. With the garage door open the camera is blind, so kino stays on "starting". The control dock is optional, for titles or a step list.
 
