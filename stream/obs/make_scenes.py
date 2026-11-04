@@ -20,11 +20,14 @@ W, H = 1920, 1080  # overlay design size; scaled to the OBS canvas
 # Must match the frames in overlay.html (.frame.screen / .frame.pip, inside the 1px border).
 SCREEN = {"x": 0, "y": 0, "w": W, "h": H}
 PIP = {"x": 1376, "y": 698, "w": 480, "h": 270}
+# The robot's camera is 544x448; it sits in a window over the room at 1.5x.
+EYES = {"x": 64, "y": 192, "w": 816, "h": 672}
 
 # kino feed id → what the scene shows (and which overlay layout)
 SCENES = [
     ("cam-wide", "wide"),
     ("cam-close", "close"),
+    ("cam-robot", "robot"),
     ("screen-main", "screen"),
     ("starting", "starting"),
     ("brb", "brb"),
@@ -88,7 +91,7 @@ def item(src, idx, x=0, y=0, w=W, h=H, k=1.0, crop=None):
     }
 
 
-def build(base_url, ws, canvas, garage):
+def build(base_url, ws, canvas, garage, robot_uri):
     cw, ch = canvas
     k = cw / W
     # The room: a fixed wide camera over RTSP.
@@ -98,6 +101,13 @@ def build(base_url, ws, canvas, garage):
         "reconnect_delay_sec": 2, "buffering_mb": 1,
         "restart_on_activate": False, "close_when_inactive": False,
     }, muted=True)  # its 16 kHz mic is worse than the phone's
+    # The robot's own eyes, over RTSP.
+    robot = source("ffmpeg_source", "robot eyes", {
+        "is_local_file": False, "input": robot_uri, "input_format": "rtsp",
+        "ffmpeg_options": "rtsp_transport=tcp", "hw_decode": True,
+        "reconnect_delay_sec": 2, "buffering_mb": 1,
+        "restart_on_activate": False, "close_when_inactive": False,
+    }, muted=True)
     # Close-up: the phone (Continuity Camera) or any webcam, picked in OBS after import.
     close = source("av_capture_input_v2", "close", {"use_preset": True, "preset": "AVCaptureSessionPresetHigh"},
                    muted=True)  # voice comes from `mic`; a second copy would echo
@@ -118,7 +128,7 @@ def build(base_url, ws, canvas, garage):
     ])
 
     overlays = {}
-    for scene in ("wide", "close", "screen", "starting", "brb", "end"):
+    for scene in ("wide", "close", "robot", "screen", "starting", "brb", "end"):
         url = f"{base_url}/overlay.html?scene={scene}" + (f"&ws={ws}" if ws else "") + (f"&scale={k:g}" if k != 1 else "")
         overlays[scene] = source("browser_source", f"overlay · {scene}", {
             "url": url, "width": cw, "height": ch, "fps": 30,
@@ -135,6 +145,9 @@ def build(base_url, ws, canvas, garage):
             # The close-up full frame, the screen in the PiP: what you're talking about.
             items += [item(close, 1, k=k, crop={}),
                       item(screen, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k)]
+        elif kind == "robot":
+            items += [item(cam, 1, k=k, crop=GARAGE_CROP),
+                      item(robot, 2, EYES["x"], EYES["y"], EYES["w"], EYES["h"], k)]
         elif kind == "screen":
             items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
                       item(cam, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, GARAGE_CROP)]
@@ -161,7 +174,7 @@ def build(base_url, ws, canvas, garage):
         "scaling_enabled": False,
         "modules": {},
         "AuxAudioDevice1": mic,
-        "sources": [cam, close, screen, *overlays.values(), *scenes],
+        "sources": [cam, close, robot, screen, *overlays.values(), *scenes],
     }
 
 
@@ -169,7 +182,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--base-url", default="http://localhost:8765", help="where stream/ is served")
     ap.add_argument("--garage", default=os.environ.get("GARAGE_URI", "rtsp://camera.local:554/stream"), help="room camera RTSP url (or GARAGE_URI)")
+    ap.add_argument("--robot", default=os.environ.get("ROBOT_URI", "rtsp://robot.local:554/eyes"), help="robot camera RTSP url (or ROBOT_URI)")
     ap.add_argument("--canvas", default="1920x1080", help="OBS base canvas (Settings → Video), e.g. 3840x2160")
     ap.add_argument("--ws", default="ws://localhost:8766", help="kino overlay feed ('' to disable)")
     args = ap.parse_args()
-    print(json.dumps(build(args.base_url.rstrip("/"), args.ws, tuple(map(int, args.canvas.lower().split("x"))), args.garage), indent=2))
+    print(json.dumps(build(args.base_url.rstrip("/"), args.ws, tuple(map(int, args.canvas.lower().split("x"))), args.garage, args.robot), indent=2))
