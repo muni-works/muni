@@ -3,21 +3,37 @@
 # themselves: the branch you're on is "Now", commits pop notes, garage motion
 # and screen changes pick the shot.
 #
-#   GARAGE_URI=rtsp://... MIC="AirPods" stream/live.sh
+#   GARAGE_URI=rtsp://... MIC=iphone stream/live.sh
 #
 # OBS must be open with the muni lab collection (see README). kino reads the
 # OBS websocket password from OBS's own config.
 set -e
 : "${GARAGE_URI:?set GARAGE_URI to the room camera RTSP url (low-res substream if it has one)}"
 GARAGE_URI_SUB="${GARAGE_URI_SUB:-$GARAGE_URI}"
-# The mic you talk into, by name (device numbers shift when headsets connect).
+# The mic you talk into, by any part of its name, e.g. MIC=iphone (device
+# numbers shift when headsets connect).
 # List them: ffmpeg -f avfoundation -list_devices true -i ""
 : "${MIC:?set MIC to your microphone name (see ffmpeg -f avfoundation -list_devices true -i \"\")}"
 # The "Now" title. Empty follows the checked-out branch instead.
 TASK="${TASK-Ascending the Kardashev scale}"
 here="$(cd "$(dirname "$0")" && pwd)"
 kino_dir="${KINO_DIR:-$HOME/Developer/kino}"
-repos="${*:-$(git -C "$here" rev-parse --show-toplevel)}"
+# Activity: every public repo in ORG that has a checkout under ~/Developer,
+# all branches (so all worktrees). Private repos stay off a public stream.
+# Pass repo paths to watch those instead.
+ORG="${ORG:-muni-works}"
+discover() {
+  for name in $(gh repo list "$ORG" --visibility public --limit 200 --json name -q '.[].name'); do
+    for d in "$HOME/Developer"/*/; do
+      [ -d "$d.git" ] || continue  # main checkouts only; worktrees share their branches
+      case "$(git -C "$d" remote get-url origin 2>/dev/null)" in
+        *[:/]"$ORG/$name".git | *[:/]"$ORG/$name") echo "${d%/}"; break ;;
+      esac
+    done
+  done
+}
+repos="${*:-$(discover | tr '\n' ' ')}"
+echo "watching: $repos" >&2
 
 cd "$kino_dir"
 cargo build -q --release -p kino
@@ -31,7 +47,7 @@ trap 'kill $! 2>/dev/null' EXIT
 # whether the screen is worth showing (screen novelty, read through OBS), and
 # whether you're talking (voice activity on the mic, framed by the close-up).
 "$kino" live --obs --overlay 127.0.0.1:8766 \
-  "$kino worker git ${TASK:+--task '$TASK'} $repos" \
+  "$kino worker git --branches ${TASK:+--task '$TASK'} $repos" \
   "$kino worker room --uri $GARAGE_URI_SUB --feed cam-wide" \
   "$kino worker screen --source screen --feed screen-main" \
   "$kino worker speaker --uri 'avfoundation::$MIC' --target host --feed cam-close --quality 0.95"

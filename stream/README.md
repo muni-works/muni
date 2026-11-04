@@ -21,13 +21,13 @@ OBS → Scene Collection → Import → `stream/obs/muni-lab.json`, then pick th
 Scenes are named after kino feed ids (`cam-wide`, `screen-main`) plus `starting`, `brb`, `end`. Each carries the overlay locked to that scene with `?scene=`, so an OBS cut is a graphics cut.
 
 ```bash
-GARAGE_URI=rtsp://... MIC="AirPods" stream/live.sh   # serve overlay + kino live --obs, watching this repo
-stream/live.sh ~/Developer/rose      # or watch other repos
+GARAGE_URI=rtsp://... MIC=iphone stream/live.sh   # serve overlay + kino live --obs, watching this repo
+stream/live.sh ~/Developer/rose      # or watch these repos instead
 ```
 
 Graphics and cuts run themselves. kino gets three inputs from `live.sh`:
 
-- **git** (`kino worker git`): "Now" is `TASK` (default "Ascending the Kardashev scale"; set `TASK=` to follow the checked-out branch), each commit is a note.
+- **git** (`kino worker git --branches`): "Now" is `TASK` (default "Ascending the Kardashev scale"). Your commits on any branch or worktree of every public `ORG` repo (default `muni-works`) checked out under `~/Developer` become notes; private repos are left out. Pass repo paths to `live.sh` to watch those instead.
 - **garage motion** (`kino worker room`, `GARAGE_URI_SUB` or `GARAGE_URI`): moving around the room favours the wide; sitting at the desk lets the screen win. No motion yet shows "starting"; 3 min without motion shows "be right back"; motion brings back the wide.
 - **screen changes** (`kino worker screen`): thumbnails of the OBS `screen` source twice a second; a busy screen cuts to `screen-main`.
 - **talking** (`kino worker speaker`, mic by name in `MIC`): speech cuts to `cam-close`, the close-up camera (`close` source; the phone or any webcam).
