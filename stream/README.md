@@ -31,6 +31,7 @@ Graphics and cuts run themselves. kino gets three inputs from `live.sh`:
 - **garage motion** (`kino worker room`, `GARAGE_URI_SUB` or `GARAGE_URI`): moving around the room favours the wide; sitting at the desk lets the screen win. No motion yet shows "starting"; 3 min without motion shows "be right back"; motion brings back the wide.
 - **screen changes** (`kino worker screen`): thumbnails of the OBS `screen` source twice a second; a busy screen cuts to `screen-main`.
 - **talking** (`kino worker speaker`, mic by name in `MIC`): speech cuts to `cam-close`, the close-up camera (`close` source; the phone or any webcam).
+- **music** (`kino worker music`): the Music app's current track shows as "Playing" in the top-right panel and the ticker. It never starts Music. Music's audio reaches the stream through the screen source, ducked under your voice; mind the platform's copyright rules.
 
 The screen source is parked off-canvas in every scene so OBS keeps it updating. The desk zone is `--desk 0.27,0.10,0.48,0.55` on the garage frame. With the garage door open the camera is blind, so kino stays on "starting". The control dock is optional, for titles or a step list.
 

@@ -45,9 +45,11 @@ trap 'kill $! 2>/dev/null' EXIT
 
 # Inputs: what you're working on (git), where you are (garage motion),
 # whether the screen is worth showing (screen novelty, read through OBS), and
-# whether you're talking (voice activity on the mic, framed by the close-up).
+# whether you're talking (voice activity on the mic, framed by the close-up),
+# and what's playing in Music.
 "$kino" live --obs --overlay 127.0.0.1:8766 \
   "$kino worker git --branches ${TASK:+--task '$TASK'} $repos" \
   "$kino worker room --uri $GARAGE_URI_SUB --feed cam-wide" \
   "$kino worker screen --source screen --feed screen-main" \
-  "$kino worker speaker --uri 'avfoundation::$MIC' --target host --feed cam-close --quality 0.95"
+  "$kino worker speaker --uri 'avfoundation::$MIC' --target host --feed cam-close --quality 0.95" \
+  "$kino worker music"

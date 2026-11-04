@@ -78,6 +78,12 @@ body.preview #live::before {
 .pane-top #nowstep { margin-left: auto; font-size: 28px; color: var(--label); }
 .pane.notask { width: auto; padding-bottom: 0; }
 .pane.notask h2, .pane.notask ol, .pane.notask .rule { display: none; }
+.pane.hasmusic { width: 700px; }
+.pane-music { display: none; align-items: baseline; gap: 16px; margin-top: 22px; padding: 18px 30px 0; border-top: 2px solid var(--line-hi); font: 400 30px/1.2 var(--sans); }
+.pane.hasmusic .pane-music { display: flex; }
+.pane.notask .pane-music { margin-top: 0; padding-bottom: 20px; }
+.pane-music span { font: 500 24px/1 var(--mono); color: var(--label); flex-shrink: 0; }
+.pane-music b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pane h2 { font: 600 46px/1.08 var(--sans); letter-spacing: -0.02em; padding: 6px 30px 22px; border-top: 2px solid var(--line-hi); padding-top: 22px; }
 .head .readouts { display: none; }
 .pane ol { list-style: none; }
@@ -190,6 +196,7 @@ body.preview.scene-screen #live::before { background: repeating-linear-gradient(
     <h2 id="task"></h2>
     <ol id="steps"></ol>
     <div class="rule"><i id="ruleDone"></i><u></u></div>
+    <div class="pane-music"><span>Playing</span><b id="music"></b></div>
   </section>
 
   <div class="title patch off" id="title">
@@ -271,6 +278,8 @@ function render() {
   const firstOpen = steps.findIndex((s) => !s.done);
   const done = steps.filter((s) => s.done).length;
   $("now").classList.toggle("notask", !state.task);
+  $("now").classList.toggle("hasmusic", !!state.music);
+  $("music").textContent = state.music || "";
   $("task").textContent = state.task;
   $("nowstep").textContent = steps.length ? `${done} of ${steps.length}` : "";
   document.querySelector(".rule").style.display = steps.length ? "" : "none";
@@ -314,6 +323,7 @@ const TICKER_WORD = { commit: "Shipped", pass: "Passed", fail: "Failed", build: 
 function tickerItems() {
   const live = [];
   if (state.task) live.push(`Now: ${state.task}`);
+  if (state.music) live.push(`Playing: ${state.music}`);
   if (state.commits) live.push(`${state.commits} ${state.commits === 1 ? "commit" : "commits"} this stream`);
   live.push(...recent.map((n) => `${TICKER_WORD[n.kind] || "Note"}: ${n.text}`).reverse());
   return [...live, ...(state.ticker || [])];
@@ -437,6 +447,7 @@ function demo() {
     ],
     l3: { title: "rose arm", sub: "7 dof plus gripper · bent 5052 and black · arm-03", body: "It asks to be bolted down, politely." },
     ticker: ["Building municipal robots in the open.", "Source at github.com/muni-works/muni", "Today: wrist torque control, then pairs teleop."],
+    music: "Riod — Juan Atkins, Moritz von Oswald & Borderland",
     countdownTo: Date.now() + 5 * 60 * 1000,
     cardBody: "Today on the bench: torque control on the rose arm's wrist, then pairs teleop.",
   };
