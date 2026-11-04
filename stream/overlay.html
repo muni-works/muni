@@ -396,7 +396,12 @@ function dither() {
 }
 
 function apply(msg) {
-  if (msg.type === "state") { state = { ...state, ...msg.state }; render(); }
+  if (msg.type === "state") {
+    state = { ...state, ...msg.state };
+    // A source pinned with ?scene= keeps its layout whatever kino airs.
+    if (params.get("scene")) state.scene = params.get("scene");
+    render();
+  }
   if (msg.type === "event") notify(msg.event);
 }
 

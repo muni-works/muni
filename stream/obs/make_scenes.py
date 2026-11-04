@@ -21,9 +21,10 @@ W, H = 1920, 1080  # overlay design size; scaled to the OBS canvas
 SCREEN = {"x": 0, "y": 0, "w": W, "h": H}
 PIP = {"x": 1376, "y": 698, "w": 480, "h": 270}
 
-# kino feed id → overlay scene
+# kino feed id → what the scene shows ("close" uses the wide overlay)
 SCENES = [
     ("cam-wide", "wide"),
+    ("cam-close", "close"),
     ("screen-main", "screen"),
     ("starting", "starting"),
     ("brb", "brb"),
@@ -97,6 +98,8 @@ def build(base_url, ws, canvas, garage):
         "reconnect_delay_sec": 2, "buffering_mb": 1,
         "restart_on_activate": False, "close_when_inactive": False,
     }, muted=True)  # its 16 kHz mic is worse than the phone's
+    # Close-up: the phone (Continuity Camera) or any webcam, picked in OBS after import.
+    close = source("av_capture_input_v2", "close", {"use_preset": True, "preset": "AVCaptureSessionPresetHigh"})
     screen = source("screen_capture", "screen", {"type": 0, "show_cursor": True})
     # Voice: pick the microphone in OBS after import.
     # Chain: RNNoise for shop noise, 4:1 compression, limiter at -1 dB.
@@ -106,20 +109,23 @@ def build(base_url, ws, canvas, garage):
         source("limiter_filter", "limiter", {"threshold": -1.0, "release_time": 60}),
     ])
 
-    overlays = []
-    for _, scene in SCENES:
+    overlays = {}
+    for scene in ("wide", "screen", "starting", "brb", "end"):
         url = f"{base_url}/overlay.html?scene={scene}" + (f"&ws={ws}" if ws else "") + (f"&scale={k:g}" if k != 1 else "")
-        overlays.append(source("browser_source", f"overlay · {scene}", {
+        overlays[scene] = source("browser_source", f"overlay · {scene}", {
             "url": url, "width": cw, "height": ch, "fps": 30,
             "reroute_audio": False, "shutdown": False, "restart_when_active": False,
-        }))
+        })
 
     scenes = []
-    for (name, kind), overlay in zip(SCENES, overlays):
+    for name, kind in SCENES:
+        overlay = overlays["wide" if kind == "close" else kind]
         items = []
         if kind == "wide":
             items.append(item(cam, 1, k=k, crop=GARAGE_CROP))
-        elif kind == "screen":
+        elif kind == "close":
+            items.append(item(close, 1, k=k, crop={}))
+        if kind == "screen":
             items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
                       item(cam, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, GARAGE_CROP)]
         else:
@@ -145,7 +151,7 @@ def build(base_url, ws, canvas, garage):
         "scaling_enabled": False,
         "modules": {},
         "AuxAudioDevice1": mic,
-        "sources": [cam, screen, *overlays, *scenes],
+        "sources": [cam, close, screen, *overlays.values(), *scenes],
     }
 
 
