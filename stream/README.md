@@ -27,7 +27,7 @@ stream/live.sh ~/Developer/rose      # or watch other repos
 
 Graphics and cuts run themselves. kino gets three inputs from `live.sh`:
 
-- **git** (`kino worker git`): the branch is "Now", each commit is a note.
+- **git** (`kino worker git`): "Now" is `TASK` (default "Ascending the Kardashev scale"; set `TASK=` to follow the checked-out branch), each commit is a note.
 - **garage motion** (`kino worker room`, `GARAGE_URI_SUB` or `GARAGE_URI`): moving around the room favours the wide; sitting at the desk lets the screen win. No motion yet shows "starting"; 3 min without motion shows "be right back"; motion brings back the wide.
 - **screen changes** (`kino worker screen`): thumbnails of the OBS `screen` source twice a second; a busy screen cuts to `screen-main`.
 - **talking** (`kino worker speaker`, mic index `MIC`, default 0): speech cuts to `cam-close`, the close-up camera (`close` source; the phone or any webcam).
@@ -46,4 +46,4 @@ Preview without OBS: open `overlay.html?ws=ws://127.0.0.1:8766` and run `kino --
 
 ## Audio
 
-Voice comes from one microphone with RNNoise, a 4:1 compressor and a -1 dB limiter. The garage camera's audio is muted: 16 kHz and across the room.
+Voice comes from one microphone with RNNoise, a 4:1 compressor and a -1 dB limiter. Screen (system) audio sits 14 dB under it, ducks ~10 dB more while you talk (compressor sidechained to `mic`) and is limited at -6 dB. The `close` camera's audio is muted so the voice isn't doubled. The garage camera's audio is muted: 16 kHz and across the room.

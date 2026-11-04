@@ -99,8 +99,15 @@ def build(base_url, ws, canvas, garage):
         "restart_on_activate": False, "close_when_inactive": False,
     }, muted=True)  # its 16 kHz mic is worse than the phone's
     # Close-up: the phone (Continuity Camera) or any webcam, picked in OBS after import.
-    close = source("av_capture_input_v2", "close", {"use_preset": True, "preset": "AVCaptureSessionPresetHigh"})
-    screen = source("screen_capture", "screen", {"type": 0, "show_cursor": True})
+    close = source("av_capture_input_v2", "close", {"use_preset": True, "preset": "AVCaptureSessionPresetHigh"},
+                   muted=True)  # voice comes from `mic`; a second copy would echo
+    # System audio rides 14 dB under the voice and ducks ~10 dB more while
+    # you talk (compressor keyed off the mic); the limiter catches spikes.
+    screen = source("screen_capture", "screen", {"type": 0, "show_cursor": True}, volume=10 ** (-14 / 20), filters=[
+        source("compressor_filter", "duck under voice", {"ratio": 10.0, "threshold": -36.0, "attack_time": 5,
+                                                         "release_time": 400, "output_gain": 0.0, "sidechain_source": "mic"}),
+        source("limiter_filter", "limiter", {"threshold": -6.0, "release_time": 60}),
+    ])
     # Voice: pick the microphone in OBS after import.
     # Chain: RNNoise for shop noise, 4:1 compression, limiter at -1 dB.
     mic = source("coreaudio_input_capture", "mic", {"device_id": "default"}, filters=[
