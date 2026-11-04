@@ -39,7 +39,7 @@ The screen source is parked off-canvas in every scene so OBS keeps it updating. 
 - `?ws=ws://localhost:8766`: kino feed. Marker labels `"<commit|pass|fail|build|note>: <text> | <detail>"` become notes.
 - `?demo=1`, `?demo=cycle`: sample content.
 
-Frames in the screen scene: screen 1600×900 at (24,164), wide cam 248×140 at (1648,164). `make_scenes.py` places sources there; change both together.
+Screen scene: the screen fills the canvas like the wide; the room sits in a PiP, 480×270 at (1376,698). `make_scenes.py` places sources there; change both together.
 
 Preview without OBS: open `overlay.html?ws=ws://127.0.0.1:8766` and run `kino --overlay 127.0.0.1:8766 --realtime replay examples/lab-session.jsonl`.
 

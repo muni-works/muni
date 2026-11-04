@@ -18,8 +18,8 @@ import uuid
 W, H = 1920, 1080  # overlay design size; scaled to the OBS canvas
 
 # Must match the frames in overlay.html (.frame.screen / .frame.pip, inside the 1px border).
-SCREEN = {"x": 24, "y": 164, "w": 1600, "h": 900}
-PIP = {"x": 1648, "y": 164, "w": 248, "h": 140}
+SCREEN = {"x": 0, "y": 0, "w": W, "h": H}
+PIP = {"x": 1376, "y": 698, "w": 480, "h": 270}
 
 # kino feed id → overlay scene
 SCENES = [

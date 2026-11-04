@@ -47,7 +47,6 @@ small { color: var(--muted); }
 <h3>Session</h3>
 <div class="row"><input id="show" placeholder="show name"><input id="session" placeholder="#"></div>
 <div class="row"><button id="restart">reset clock</button><button id="countdown">countdown 5:00</button></div>
-<input id="screenSrc" placeholder="screen frame label (vcad · wrist.vcad)">
 <input id="cardBody" placeholder="card body (starting / brb / end)">
 <small>state lives in localStorage — overlay updates live.</small>
 
@@ -102,7 +101,6 @@ $("l3hide").onclick = () => save({ l3: null });
 $("ticker").onchange = (e) => save({ ticker: e.target.value.split("\n").map((l) => l.trim()).filter(Boolean) });
 $("show").onchange = (e) => save({ show: e.target.value });
 $("session").onchange = (e) => save({ session: e.target.value });
-$("screenSrc").onchange = (e) => save({ screenSrc: e.target.value });
 $("cardBody").onchange = (e) => save({ cardBody: e.target.value });
 $("restart").onclick = () => save({ startedAt: Date.now(), commits: 0 });
 $("countdown").onclick = () => save({ countdownTo: Date.now() + 5 * 60 * 1000 });
@@ -115,7 +113,6 @@ function paint() {
 $("task").value = state.task || "";
 $("ticker").value = (state.ticker || []).join("\n");
 $("show").value = state.show || "Robot lab";
-$("screenSrc").value = state.screenSrc || "";
 $("session").value = state.session || "";
 $("cardBody").value = state.cardBody || "";
 if (state.l3) { $("l3title").value = state.l3.title || ""; $("l3sub").value = state.l3.sub || ""; $("l3body").value = state.l3.body || ""; }

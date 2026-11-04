@@ -66,9 +66,6 @@ body.preview #live::before {
 .brand .where span, #commitsWrap, #clock { display: none; }
 .readouts { display: flex; align-items: center; gap: 18px; padding: 0 26px; font: 500 32px/1 var(--mono); font-variant-numeric: tabular-nums; }
 .on-air { display: inline-block; background: var(--text); color: var(--bg); padding: 6px 12px; font-weight: 600; }
-.nowchip { display: none; flex: 1; align-items: center; gap: 18px; padding: 0 26px; font: 500 34px/1 var(--sans); min-width: 0; }
-.nowchip b { font: 500 28px/1 var(--mono); color: var(--label); white-space: nowrap; }
-.nowchip span { background: var(--sel); color: var(--sel-ink); padding: 8px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ── now pane: task, then the one step your hands are on ─────────── */
 /* One top-right panel: live + clock on top, the task under it when there is one. */
@@ -82,7 +79,7 @@ body.preview #live::before {
 .pane.notask { width: auto; padding-bottom: 0; }
 .pane.notask h2, .pane.notask ol, .pane.notask .rule { display: none; }
 .pane h2 { font: 600 46px/1.08 var(--sans); letter-spacing: -0.02em; padding: 6px 30px 22px; border-top: 2px solid var(--line-hi); padding-top: 22px; }
-body:not(.scene-screen) .head .readouts { display: none; }
+.head .readouts { display: none; }
 .pane ol { list-style: none; }
 .pane li { display: none; }
 .pane li.active { display: flex; gap: 16px; padding: 10px 30px; font: 500 38px/1.2 var(--sans); background: var(--sel); color: var(--sel-ink); }
@@ -129,29 +126,20 @@ body:not(.scene-screen) .head .readouts { display: none; }
 .crawl i { font-style: normal; color: var(--label); padding-right: 28px; }
 @keyframes crawl { to { transform: translateX(-50%); } }
 
-/* ── screen scene: the screen gets everything it can ─────────────── */
-/* OBS sources sit inside the frames: screen 1600x900 @ (24,164); wide 248x140 @ (1648,164) */
+/* ── screen scene: the screen fills the frame like the wide, with the room in a PiP ── */
+/* OBS: screen full canvas; wide 480x270 @ (1376,698), inside the PiP frame */
 .frame { position: absolute; border: 2px solid var(--text); }
 .frame .bar {
   position: absolute; left: -2px; right: -2px; top: -38px; height: 36px;
   background: var(--text); color: var(--bg); font-size: 24px; line-height: 36px; padding: 0 12px;
   display: flex; justify-content: space-between; white-space: nowrap; overflow: hidden;
 }
-.frame.screen { left: 22px; top: 162px; width: 1604px; height: 904px; }
-.frame.pip { left: 1646px; top: 162px; width: 252px; height: 144px; box-shadow: 8px 8px 0 var(--text); }
-body.preview .frame.screen { background: var(--bg); }
+.frame.pip { left: 1374px; top: 696px; width: 484px; height: 274px; box-shadow: 8px 8px 0 var(--text); }
 body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b3024, #120f0c 80%); }
-.scene-screen { --edge: 24px; }
-.scene-screen .brand .squiggle { width: 120px; }
-.scene-screen .brand .where { display: none; }
-.scene-screen .nowchip { display: flex; }
-.scene-screen .pane, .scene-screen .keyline { display: none; }
-.scene-screen .title { left: 46px; bottom: 36px; padding: 26px 32px 30px; }
-.scene-screen .title h1 { font-size: 96px; }
-.scene-screen .notes { right: 24px; bottom: 14px; width: 272px; gap: 10px; }
-.scene-screen .note { padding: 14px 16px; }
-.scene-screen .note .s { font-size: 30px; }
-.scene-screen .note .f { display: none; }
+body.preview.scene-screen #live::before { background: repeating-linear-gradient(0deg, #111114 0 28px, #131317 28px 29px); }
+.scene-screen .notes { bottom: 430px; }
+/* Less room above the PiP: newest note only. */
+.scene-screen .note:not(:last-child) { display: none; }
 
 /* ── full cards: starting / brb / end ────────────────────────────── */
 .card { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
@@ -183,7 +171,6 @@ body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b302
 </svg>
 
 <div id="live" class="layer">
-  <div class="frame screen"><div class="bar"><span id="screenSrc">screen</span><span>1600 × 900</span></div></div>
   <div class="frame pip"><div class="bar"><span>lab · wide</span></div></div>
 
   <header class="head">
@@ -191,7 +178,6 @@ body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b302
       <svg class="squiggle" viewBox="-22 -20 812 342"><use href="#squiggle"/></svg>
       <div class="where"><b id="show">Robot lab</b><span id="session">session 14</span></div>
     </div>
-    <div class="nowchip patch" id="nowchip"><b id="nowchipN"></b><span id="nowchipT"></span></div>
     <div class="readouts patch">
       <div><span class="on-air">live</span> <span class="tc">00:00:00</span></div>
       <div id="commitsWrap"><b id="commits">0</b><span>commits</span></div>
@@ -251,7 +237,6 @@ const DEFAULTS = {
   countdownTo: null,
   cardBody: "",
   commits: 0,
-  screenSrc: "screen",
 };
 
 const CARDS = {
@@ -281,7 +266,6 @@ function render() {
   $("session").textContent = `session ${state.session} · ${today()}`;
   $("commits").textContent = state.commits;
   $("commitsWrap").style.display = state.commits ? "" : "none";
-  $("screenSrc").textContent = state.screenSrc;
 
   const steps = state.steps || [];
   const firstOpen = steps.findIndex((s) => !s.done);
@@ -290,11 +274,6 @@ function render() {
   $("task").textContent = state.task;
   $("nowstep").textContent = steps.length ? `${done} of ${steps.length}` : "";
   document.querySelector(".rule").style.display = steps.length ? "" : "none";
-  // Without steps (the git worker only knows the task), the chip shows the task.
-  const chip = firstOpen >= 0 ? steps[firstOpen].text : state.task;
-  $("nowchip").style.visibility = chip ? "" : "hidden";
-  $("nowchipN").textContent = firstOpen >= 0 ? `${done + 1} of ${steps.length}` : "Now";
-  $("nowchipT").textContent = chip || "";
   $("ruleDone").style.flex = steps.length ? `0 0 ${(done / steps.length) * 100}%` : "0 0 0";
   $("steps").replaceChildren(...steps.map((s, i) => {
     const li = document.createElement("li");
@@ -444,7 +423,6 @@ function demo() {
     ...state,
     startedAt: Date.now() - (2 * 3600 + 14 * 60 + 9) * 1000,
     commits: 2,
-    screenSrc: "vcad · rose/arm/wrist.vcad",
     task: "Wrist torque control on arm-03",
     steps: [
       { text: "Flash encoder firmware", done: true },
