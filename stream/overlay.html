@@ -143,9 +143,9 @@ body.preview #live::before {
 .frame.pip { left: 1374px; top: 696px; width: 484px; height: 274px; box-shadow: 8px 8px 0 var(--text); }
 body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b3024, #120f0c 80%); }
 body.preview.scene-screen #live::before { background: repeating-linear-gradient(0deg, #111114 0 28px, #131317 28px 29px); }
-.scene-screen .notes { bottom: 430px; }
+.scene-screen .notes, .scene-close .notes { bottom: 430px; }
 /* Less room above the PiP: newest note only. */
-.scene-screen .note:not(:last-child) { display: none; }
+.scene-screen .note:not(:last-child), .scene-close .note:not(:last-child) { display: none; }
 
 /* ── full cards: starting / brb / end ────────────────────────────── */
 .card { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
@@ -177,7 +177,7 @@ body.preview.scene-screen #live::before { background: repeating-linear-gradient(
 </svg>
 
 <div id="live" class="layer">
-  <div class="frame pip"><div class="bar"><span>lab · wide</span></div></div>
+  <div class="frame pip"><div class="bar"><span id="pipLabel">lab · wide</span></div></div>
 
   <header class="head">
     <div class="brand patch">
@@ -266,8 +266,13 @@ function render() {
   const card = CARDS[state.scene];
   $("live").classList.toggle("hidden", !!card);
   $("card").classList.toggle("hidden", !card);
+  // screen: the screen full frame, the room in the PiP. close: the
+  // close-up full frame, the screen in the PiP. Same frame either way.
+  const pip = { screen: "lab · wide", close: "screen" }[state.scene];
   document.body.classList.toggle("scene-screen", state.scene === "screen");
-  document.querySelectorAll(".frame").forEach((f) => f.style.display = state.scene === "screen" ? "" : "none");
+  document.body.classList.toggle("scene-close", state.scene === "close");
+  document.querySelectorAll(".frame").forEach((f) => f.style.display = pip ? "" : "none");
+  $("pipLabel").textContent = pip || "";
 
   $("show").textContent = state.show;
   $("session").textContent = `session ${state.session} · ${today()}`;

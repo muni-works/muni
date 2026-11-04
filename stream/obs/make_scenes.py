@@ -21,7 +21,7 @@ W, H = 1920, 1080  # overlay design size; scaled to the OBS canvas
 SCREEN = {"x": 0, "y": 0, "w": W, "h": H}
 PIP = {"x": 1376, "y": 698, "w": 480, "h": 270}
 
-# kino feed id → what the scene shows ("close" uses the wide overlay)
+# kino feed id → what the scene shows (and which overlay layout)
 SCENES = [
     ("cam-wide", "wide"),
     ("cam-close", "close"),
@@ -118,7 +118,7 @@ def build(base_url, ws, canvas, garage):
     ])
 
     overlays = {}
-    for scene in ("wide", "screen", "starting", "brb", "end"):
+    for scene in ("wide", "close", "screen", "starting", "brb", "end"):
         url = f"{base_url}/overlay.html?scene={scene}" + (f"&ws={ws}" if ws else "") + (f"&scale={k:g}" if k != 1 else "")
         overlays[scene] = source("browser_source", f"overlay · {scene}", {
             "url": url, "width": cw, "height": ch, "fps": 30,
@@ -127,16 +127,18 @@ def build(base_url, ws, canvas, garage):
 
     scenes = []
     for name, kind in SCENES:
-        overlay = overlays["wide" if kind == "close" else kind]
+        overlay = overlays[kind]
         items = []
         if kind == "wide":
             items.append(item(cam, 1, k=k, crop=GARAGE_CROP))
         elif kind == "close":
-            items.append(item(close, 1, k=k, crop={}))
-        if kind == "screen":
+            # The close-up full frame, the screen in the PiP: what you're talking about.
+            items += [item(close, 1, k=k, crop={}),
+                      item(screen, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k)]
+        elif kind == "screen":
             items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
                       item(cam, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, GARAGE_CROP)]
-        else:
+        if kind not in ("screen", "close"):
             # OBS only refreshes a capture while it's in the live scene; park
             # the screen off-canvas so kino's screen worker sees it change
             # from any scene, not just the one showing it.
