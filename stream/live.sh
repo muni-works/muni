@@ -47,7 +47,9 @@ trap 'kill $! 2>/dev/null' EXIT
 # whether the screen is worth showing (screen novelty, read through OBS), and
 # whether you're talking (voice activity on the mic, framed by the close-up),
 # and what's playing in Music.
-"$kino" live --obs --overlay 127.0.0.1:8766 \
+# Pacing: no shot under 5 s, a speaker keeps the shot 8 s after stopping, and
+# an 8 s establishing wide of the room every 4 minutes when nobody is talking.
+"$kino" live --obs --overlay 127.0.0.1:8766 --min-shot 5 --speech-hold 8 --establish cam-wide:240 \
   "$kino worker git --branches ${TASK:+--task '$TASK'} $repos" \
   "$kino worker room --uri $GARAGE_URI_SUB --feed cam-wide" \
   "$kino worker screen --source screen --feed screen-main" \
