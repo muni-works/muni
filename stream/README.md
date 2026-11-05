@@ -62,15 +62,14 @@ Footage lives on the store (`STORE`, default `mew:/mnt/data/cam/muni-lab`), one 
 
 ## Privacy
 
-The screen viewers see runs 500 ms behind (`delay` filter on `screen`); kino's privacy worker reads `screen-raw`, an undelayed copy parked off-canvas, and turns the `privacy` cover on before anything sensitive reaches the output:
+The screen viewers see runs 1.2 s behind (`delay` filter on `screen`); kino's privacy worker reads `screen-raw`, an undelayed copy parked off-canvas, and acts before anything sensitive reaches the output:
 
-- big screen changes (window switch, notification, scroll) cover at once until the new frame reads clean, a brief blink;
-- on-device text recognition (Apple Vision, at two scales since each drops different short lines) of every frame, matched against emails, IP and MAC addresses, internal hostnames, API keys and tokens (provider formats, `*_KEY=` env lines, bearer headers, passwords in URLs, webhook URLs, SSH keys), one-time codes, card numbers (Luhn-checked), SSNs, phone numbers, street addresses, units, ZIPs, PO boxes, GPS coordinates and your own words in `~/.config/kino/private-words` (kept off the repo); a hit covers until the screen has read clean for 700 ms;
-- sensitive apps in front (Messages, Mail, 1Password, Slack, System Settings…) and the lock screen cover while they're there.
+- on-device text recognition (Apple Vision, at two scales since each drops different short lines) of every frame, matched against emails, IP and MAC addresses, API keys and tokens (provider formats, `*_KEY=` env lines, bearer headers, passwords in URLs, webhook URLs, SSH keys), one-time codes, card numbers (Luhn-checked), SSNs, phone numbers, street addresses, units, ZIPs, PO boxes, GPS coordinates and your own words in `~/.config/kino/private-words` (kept off the repo). Hostnames are fine. Each hit gets a block over just that line, labelled with what it is (`email`, `secret`…), drawn by `privacy.html` (the `privacy blocks` source, right above the screen wherever it shows); it lifts 1.5 s after the line is gone. The dock lists what's blocked, so you can move it;
+- sensitive apps in front (Messages, Mail, 1Password, Slack, System Settings…) and the lock screen cover the whole screen while they're there, and the cover says why.
 
 `kino worker privacy --check shot.png` prints what a screenshot would cover (the matched text itself, so not on stream).
 
-It fails closed: the cover is saved on, a watchdog covers if detection stalls, and errors and exits cover. Outside `live.sh` the screen therefore stays black in OBS. The cover sits on the source, so every scene, PiP and the screen recording are scrubbed alike. `privacy:` markers go in the log (category only) for trimming VODs.
+It fails closed: the cover is saved on, a watchdog covers the whole screen if detection stalls, and errors and exits cover. The blocks need the overlay feed: keep `privacy blocks` in the scene. Outside `live.sh` the screen therefore stays black in OBS. The whole-screen cover sits on the source, so every scene, PiP and the screen recording are scrubbed alike. `privacy:` markers go in the log (category only) for trimming VODs.
 
 ## Overlay
 

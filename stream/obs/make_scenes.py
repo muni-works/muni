@@ -128,14 +128,20 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         source("compressor_filter", "duck under voice", {"ratio": 10.0, "threshold": -36.0, "attack_time": 5,
                                                          "release_time": 400, "output_gain": 0.0, "sidechain_source": "mic"}),
         source("limiter_filter", "limiter", {"threshold": -6.0, "release_time": 60}),
-        # Privacy: viewers see the screen 500 ms late, and kino's privacy
-        # worker reads `screen-raw` live and toggles this cover in time.
+        # Privacy: viewers see the screen 1.2 s late, and kino's privacy
+        # worker reads `screen-raw` live: blocks over sensitive lines
+        # (`privacy blocks`), this cover for the whole screen.
         # Saved enabled: covered until the worker vouches for it.
-        source("gpu_delay", "delay", {"delay_ms": 500}),
+        source("gpu_delay", "delay", {"delay_ms": 1200}),
         source("color_filter_v2", "privacy", {"color_multiply": 0, "brightness": -1.0}),
     ])
     # The live, undelayed copy kino reads (privacy, screen changes). Never shown.
     screen_raw = source("screen_capture", "screen-raw", {"type": 0, "show_cursor": False}, muted=True)
+    # A block over each sensitive line, layered right above every visible screen.
+    blocks = source("browser_source", "privacy blocks", {
+        "url": f"{base_url}/privacy.html" + (f"?feed={ws}" if ws else ""), "width": cw, "height": ch, "fps": 30,
+        "reroute_audio": False, "shutdown": False, "restart_when_active": False,
+    })
     # Voice: pick the microphone in OBS after import.
     # Chain: RNNoise for shop noise, +11 dB, 4:1 compression, limiter at -1 dB.
     mic = source("coreaudio_input_capture", "mic", {"device_id": "default"}, filters=[
@@ -162,7 +168,8 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         elif kind == "close":
             # The close-up full frame, the screen in the PiP: what you're talking about.
             items += [item(close, 1, k=k, crop={}),
-                      item(screen, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k)]
+                      item(screen, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k),
+                      item(blocks, 3, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k)]
         elif kind == "g4":
             items.append(item(g4, 1, k=k, crop={"crop_top": 40}))  # its burned-in clock
         elif kind == "robot":
@@ -172,7 +179,8 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
             # The screen full frame, you as a floating head in the PiP: someone
             # is always on screen. Walking away cuts to the wide anyway.
             items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
-                      item(close, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, {})]
+                      item(blocks, 2, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
+                      item(close, 3, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, {})]
         if kind in ("wide", "close", "screen", "g4"):
             items.append(item(robot, len(items) + 1, MINI["x"], MINI["y"], MINI["w"], MINI["h"], k))
         if kind not in ("screen", "close"):
@@ -200,7 +208,7 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         "scaling_enabled": False,
         "modules": {},
         "AuxAudioDevice1": mic,
-        "sources": [cam, close, robot, g4, screen, screen_raw, *overlays.values(), *scenes],
+        "sources": [cam, close, robot, g4, screen, screen_raw, blocks, *overlays.values(), *scenes],
     }
 
 

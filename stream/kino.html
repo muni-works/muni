@@ -87,7 +87,7 @@ const $ = (id) => document.getElementById(id);
 // kino feed id → button label. Cards are scenes too.
 const PINS = [["cam-wide", "Wide"], ["cam-close", "Close"], ["cam-robot", "Robot"], ["screen-main", "Screen"]];
 const CARDS = [["starting", "Starting"], ["brb", "Be right back"], ["end", "End"]];
-const state = { privacy: null, privacyHold: false, feed: null, reason: "" };
+const state = { privacy: null, privacyWhy: null, privacyBoxes: [], privacyHold: false, feed: null, reason: "" };
 
 let control = null;
 function connectControl() {
@@ -146,8 +146,15 @@ function render() {
   $("hold").classList.toggle("on", !!state.privacyHold);
   $("hold").textContent = state.privacyHold ? "Lift cover" : "Cover screen";
   if (state.privacyHold) { $("pstate").textContent = "Held"; $("pwhy").textContent = "Covered until you lift it"; }
-  else if (state.privacy === true) { $("pstate").textContent = "Covered"; $("pwhy").textContent = "The guard saw something; it lifts when the screen reads clean"; }
-  else if (state.privacy === false) { $("pstate").textContent = "Clear"; $("pwhy").textContent = "Viewers see the screen, 500 ms behind"; }
+  else if (state.privacy === true) {
+    const w = state.privacyWhy || "";
+    $("pstate").textContent = "Covered";
+    $("pwhy").textContent = w.startsWith("app ") ? `${w.slice(4)} is open; switch away to lift` : w === "locked" ? "The Mac is locked" : "Starting up";
+  } else if ((state.privacyBoxes || []).length) {
+    const kinds = [...new Set(state.privacyBoxes.map(b => b.why))].join(", ");
+    $("pstate").textContent = `Blocking ${state.privacyBoxes.length}`;
+    $("pwhy").textContent = `On screen: ${kinds}. Move or close it to lift`;
+  } else if (state.privacy === false) { $("pstate").textContent = "Clear"; $("pwhy").textContent = "Viewers see the screen, 1.2 s behind"; }
   else { $("pstate").textContent = "Unknown"; $("pwhy").textContent = up ? "No word from the guard yet; OBS keeps it covered" : "Waiting for kino"; }
 }
 
