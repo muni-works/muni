@@ -536,9 +536,27 @@ function demo() {
 
 if (params.get("demo")) demo();
 dither();
-render();
-tick();
-setInterval(tick, 250);
+
+// ?still=<json>: one frozen frame for rendering a VOD's graphics offline
+// (kino recut). {state, notes: [{kind,text}], elapsed: ms, clock: "HH:MM"}.
+// Notes stay put and the clock doesn't run.
+const still = params.get("still") && JSON.parse(params.get("still"));
+if (still) {
+  state = { ...state, ...still.state, startedAt: Date.now() - (still.elapsed || 0) };
+  if (params.get("scene")) state.scene = params.get("scene");
+  render();
+  for (const n of still.notes || []) notify(n);
+  // notify() counts commits; the still's own count is the truth.
+  if (still.state?.commits !== undefined) { state.commits = still.state.commits; crawlKey = ""; render(); }
+  tick();
+  document.querySelectorAll(".tc").forEach((el) => el.remove()); // a still can't run a clock
+  if (still.clock) $("clock").textContent = still.clock;
+  document.querySelectorAll(".note").forEach((n) => (n.style.animation = "none"));
+} else {
+  render();
+  tick();
+  setInterval(tick, 250);
+}
 </script>
 </body>
 </html>
