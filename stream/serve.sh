@@ -12,8 +12,9 @@ label="works.muni.kino-serve"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
 kino_bin() {
-  (cd "$kino_dir" && PATH="$HOME/.cargo/bin:$PATH" cargo build -q --release -p kino >&2 &&
-    cargo metadata -q --format-version 1 --no-deps | sed 's/.*"target_directory":"\([^"]*\)".*/\1/')/release/kino
+  target="$(cd "$kino_dir" && PATH="$HOME/.cargo/bin:$PATH" cargo build -q --release -p kino >&2 &&
+    PATH="$HOME/.cargo/bin:$PATH" cargo metadata -q --format-version 1 --no-deps | sed 's/.*"target_directory":"\([^"]*\)".*/\1/')"
+  echo "$target/release/kino"
 }
 
 case "$1" in
