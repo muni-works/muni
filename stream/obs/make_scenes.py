@@ -121,6 +121,13 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
     # Close-up: the phone (Continuity Camera) or any webcam, picked in OBS after import.
     close = source("av_capture_input_v2", "close", {"use_preset": True, "preset": "AVCaptureSessionPresetHigh"},
                    muted=True)  # voice comes from `mic`; a second copy would echo
+    # The same camera over the network: it pushes SRT to this Mac (caller,
+    # srt://<mac>:9000). Layered over `close`, so USB shows when it's off.
+    close_net = source("ffmpeg_source", "close (net)", {
+        "input": "srt://0.0.0.0:9000?mode=listener&latency=120000", "input_format": "mpegts",
+        "is_local_file": False, "hw_decode": True, "close_when_inactive": False,
+        "restart_on_activate": False, "reconnect_delay_sec": 1, "buffering_mb": 1, "clear_on_media_end": True,
+    }, muted=True)
     # System audio (music) sits around -28 dB average under the voice and
     # ducks ~8 dB more while you talk (compressor keyed off the mic); the
     # limiter catches spikes.
@@ -170,8 +177,9 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         elif kind == "close":
             # The close-up full frame, the screen in the PiP: what you're talking about.
             items += [item(close, 1, k=k, crop={}),
-                      item(screen, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k),
-                      item(blocks, 3, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k)]
+                      item(close_net, 2, k=k, crop={}),
+                      item(screen, 3, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k),
+                      item(blocks, 4, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k)]
         elif kind == "g4":
             items.append(item(g4, 1, k=k, crop={"crop_top": 40}))  # its burned-in clock
         elif kind == "robot":
@@ -183,7 +191,8 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
             # is always on screen. Walking away cuts to the wide anyway.
             items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
                       item(blocks, 2, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
-                      item(close, 3, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, {})]
+                      item(close, 3, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, {}),
+                      item(close_net, 4, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, {})]
         if kind in ("wide", "close", "screen", "g4"):
             items.append(item(robot, len(items) + 1, MINI["x"], MINI["y"], MINI["w"], MINI["h"], k))
         if kind not in ("screen", "close"):
@@ -211,7 +220,7 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         "scaling_enabled": False,
         "modules": {},
         "AuxAudioDevice1": mic,
-        "sources": [cam, close, robot, g4, screen, screen_raw, blocks, *overlays.values(), *scenes],
+        "sources": [cam, close, close_net, robot, g4, screen, screen_raw, blocks, *overlays.values(), *scenes],
     }
 
 
