@@ -12,11 +12,11 @@ kino ──────────┘ cuts scenes, and feeds the overlay marker
 ## Run
 
 ```bash
-python3 -m http.server 8765 -d stream          # serve the overlay
+python3 -m http.server 18765 -d stream          # serve the overlay
 GARAGE_URI=rtsp://... python3 stream/obs/make_scenes.py --canvas 3840x2160 > stream/obs/muni-lab.json   # match Settings → Video → base canvas
 ```
 
-OBS → Scene Collection → Import → `stream/obs/muni-lab.json`, then pick the display in `screen` and the microphone in `mic`. The room camera comes from `GARAGE_URI` (RTSP); its burned-in timestamp and label are cropped off. Add `http://localhost:8765/control.html` as a custom browser dock for the task list, title and notes.
+OBS → Scene Collection → Import → `stream/obs/muni-lab.json`, then pick the display in `screen` and the microphone in `mic`. The room camera comes from `GARAGE_URI` (RTSP); its burned-in timestamp and label are cropped off. Add `http://localhost:18765/control.html` as a custom browser dock for the task list, title and notes.
 
 Scenes are named after kino feed ids (`cam-wide`, `screen-main`) plus `starting`, `brb`, `end`. Each carries the overlay locked to that scene with `?scene=`, so an OBS cut is a graphics cut.
 
@@ -52,8 +52,10 @@ Footage lives on the store (`STORE`, default `mew:/mnt/data/cam/muni-lab`), one 
 The screen viewers see runs 500 ms behind (`delay` filter on `screen`); kino's privacy worker reads `screen-raw`, an undelayed copy parked off-canvas, and turns the `privacy` cover on before anything sensitive reaches the output:
 
 - big screen changes (window switch, notification, scroll) cover at once until the new frame reads clean, a brief blink;
-- on-device text recognition (Apple Vision) of every frame, matched against emails, IP addresses, internal hostnames, API keys, phone numbers, street addresses and your own words in `~/.config/kino/private-words` (kept off the repo); a hit covers until the screen has read clean for 700 ms;
-- sensitive apps in front (Messages, Mail, 1Password, Slack, System Settings…) cover while they're there.
+- on-device text recognition (Apple Vision, at two scales since each drops different short lines) of every frame, matched against emails, IP and MAC addresses, internal hostnames, API keys and tokens (provider formats, `*_KEY=` env lines, bearer headers, passwords in URLs, webhook URLs, SSH keys), one-time codes, card numbers (Luhn-checked), SSNs, phone numbers, street addresses, units, ZIPs, PO boxes, GPS coordinates and your own words in `~/.config/kino/private-words` (kept off the repo); a hit covers until the screen has read clean for 700 ms;
+- sensitive apps in front (Messages, Mail, 1Password, Slack, System Settings…) and the lock screen cover while they're there.
+
+`kino worker privacy --check shot.png` prints what a screenshot would cover (the matched text itself, so not on stream).
 
 It fails closed: the cover is saved on, a watchdog covers if detection stalls, and errors and exits cover. Outside `live.sh` the screen therefore stays black in OBS. The cover sits on the source, so every scene, PiP and the screen recording are scrubbed alike. `privacy:` markers go in the log (category only) for trimming VODs.
 

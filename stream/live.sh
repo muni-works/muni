@@ -80,7 +80,11 @@ record garage "$GARAGE_URI"
 [ -n "$ROBOT_URI" ] && record robot "$ROBOT_URI"
 
 pids=""
-python3 -m http.server 8765 -d "$here" >/dev/null 2>&1 &
+if lsof -tiTCP:18765 -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "port 18765 is taken (lsof -iTCP:18765); the overlay would load the wrong page" >&2
+  exit 1
+fi
+python3 -m http.server 18765 -d "$here" >/dev/null 2>&1 &
 pids="$pids $!"
 finish() {
   # Leave the screen covered: without the privacy worker nothing vouches for it.

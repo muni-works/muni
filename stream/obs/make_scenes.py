@@ -192,7 +192,7 @@ def build(base_url, ws, canvas, garage, robot_uri):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-url", default="http://localhost:8765", help="where stream/ is served")
+    ap.add_argument("--base-url", default="http://localhost:18765", help="where stream/ is served")
     ap.add_argument("--garage", default=os.environ.get("GARAGE_URI", "rtsp://camera.local:554/stream"), help="room camera RTSP url (or GARAGE_URI)")
     ap.add_argument("--robot", default=os.environ.get("ROBOT_URI", "rtsp://robot.local:554/eyes"), help="robot camera RTSP url (or ROBOT_URI)")
     ap.add_argument("--canvas", default="1920x1080", help="OBS base canvas (Settings → Video), e.g. 3840x2160")

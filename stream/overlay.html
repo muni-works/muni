@@ -75,14 +75,14 @@ body.preview #live::before {
   padding-bottom: 24px;
 }
 .pane-top { display: flex; align-items: center; gap: 18px; height: 80px; padding: 0 28px; font: 500 32px/1 var(--mono); font-variant-numeric: tabular-nums; }
-.pane-top #nowstep { margin-left: auto; font-size: 28px; color: var(--label); }
+.pane-top #nowstep { margin-left: auto; font-size: 32px; color: var(--label); }
 .pane.notask { width: auto; padding-bottom: 0; }
 .pane.notask h2, .pane.notask ol, .pane.notask .rule { display: none; }
 .pane.hasmusic { width: 700px; }
 .pane-music { display: none; align-items: baseline; gap: 16px; margin-top: 22px; padding: 18px 30px 0; border-top: 2px solid var(--line-hi); font: 400 30px/1.2 var(--sans); }
 .pane.hasmusic .pane-music { display: flex; }
 .pane.notask .pane-music { margin-top: 0; padding-bottom: 20px; }
-.pane-music span { font: 500 24px/1 var(--mono); color: var(--label); flex-shrink: 0; }
+.pane-music span { font: 500 30px/1 var(--mono); color: var(--label); flex-shrink: 0; }
 .pane-music b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* Robot rows: id and what it's doing, then vitals. Healthy is plain text;
    colour only for exceptions (warn, fault), per Pilot Light. */
@@ -94,10 +94,10 @@ body.preview #live::before {
 .robot-head b { font: 600 30px/1.2 var(--mono); }
 .robot-head span { margin-left: auto; font: 400 30px/1.2 var(--sans); }
 .robot-head span::before { content: "■ "; color: var(--label); }
-.robot-vitals { display: flex; gap: 28px; margin-top: 10px; font: 500 26px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.robot-vitals { display: flex; gap: 28px; margin-top: 10px; font: 500 32px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 .robot-vitals i { font-style: normal; color: var(--label); margin-right: 8px; }
 .robot-vitals .warn { color: var(--warn); }
-.robot-fault { display: none; margin-top: 12px; font: 500 26px/1.2 var(--mono); }
+.robot-fault { display: none; margin-top: 12px; font: 600 34px/1.2 var(--mono); }
 .robot-fault em { font-style: normal; background: var(--fault); color: var(--bg); padding: 4px 10px; margin-right: 12px; }
 .pane.robotfault .robot-fault { display: block; }
 /* The panel runs tall with a robot in it: newest note only below it. */
@@ -120,7 +120,7 @@ body.preview #live::before {
 }
 .title.off { opacity: 0; transform: translateY(4px); }
 .title h1 { font: 600 136px/0.9 var(--sans); letter-spacing: -0.05em; }
-.title .meta { font-size: 32px; color: var(--label); margin-top: 22px; }
+.title .meta { display: none; font-size: 32px; color: var(--label); margin-top: 22px; }
 .title p { font: 400 40px/1.3 var(--sans); margin-top: 12px; }
 
 /* ── notifications: a plain sentence first, facts below ──────────── */
@@ -130,9 +130,9 @@ body.preview #live::before {
   animation: note-in 140ms var(--ease) both;
 }
 .note .s { font: 500 38px/1.2 var(--sans); }
-.note .s em { display: inline-block; font: 600 26px/1 var(--mono); font-style: normal; margin-bottom: 10px; }
+.note .s em { display: inline-block; font: 600 30px/1 var(--mono); font-style: normal; margin-bottom: 10px; }
 .note .s span { display: block; }
-.note .f { font-size: 26px; color: var(--label); margin-top: 10px; }
+.note .f { display: none; } /* unreadable on a phone */
 .note.pass em { color: var(--ok); }
 .note.fail em { background: var(--fault); color: var(--bg); padding: 6px 10px; }
 .note.build em, .note.commit em { color: var(--info); }
@@ -169,6 +169,8 @@ body.preview .frame.eyes { background: radial-gradient(ellipse at 50% 70%, #2a26
 .scene-robot .note:not(:last-child) { display: none; }
 body.preview.scene-screen #live::before { background: repeating-linear-gradient(0deg, #111114 0 28px, #131317 28px 29px); }
 .scene-screen .notes, .scene-close .notes { bottom: 430px; }
+/* With the robot in the panel there's no room above the PiP; the ticker carries notes. */
+.scene-screen #now.hasrobot ~ .notes, .scene-close #now.hasrobot ~ .notes { display: none; }
 /* Less room above the PiP: newest note only. */
 .scene-screen .note:not(:last-child), .scene-close .note:not(:last-child) { display: none; }
 
