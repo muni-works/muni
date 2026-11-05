@@ -19,6 +19,11 @@ ROBOT_URI="${ROBOT_URI:-}"
 # The robot's fornix feed, host:port (optional, read-only): its state in the panel.
 ROBOT_FORNIX="${ROBOT_FORNIX:-}"
 ROBOT_ID="${ROBOT_ID:-k1}"
+# Privacy: words that must never appear on screen (hostnames, names,
+# places), one per line, kept on this Mac only. Emails, IPs, keys, phone
+# numbers and addresses are caught without listing them.
+PRIVATE_WORDS_FILE="${PRIVATE_WORDS_FILE:-$HOME/.config/kino/private-words}"
+private_words="$( [ -f "$PRIVATE_WORDS_FILE" ] && grep -v '^#' "$PRIVATE_WORDS_FILE" | sed '/^[[:space:]]*$/d' | paste -sd, - )"
 # The "Now" title. Empty follows the checked-out branch instead.
 TASK="${TASK-Ascending the Kardashev scale}"
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -78,6 +83,8 @@ pids=""
 python3 -m http.server 8765 -d "$here" >/dev/null 2>&1 &
 pids="$pids $!"
 finish() {
+  # Leave the screen covered: without the privacy worker nothing vouches for it.
+  "$kino" worker privacy --cover 2>/dev/null || true
   for p in $pids; do kill "$p" 2>/dev/null; done
   ssh "$store_host" "pkill -f '$store_dir'" 2>/dev/null || true
   "$kino" chapters "$SESSION_DIR/events.jsonl" > "$SESSION_DIR/chapters.txt" 2>/dev/null &&
@@ -97,7 +104,8 @@ trap 'exit 130' INT TERM
 "$kino" live --obs --overlay 127.0.0.1:8766 --log "$SESSION_DIR/events.jsonl" --min-shot 5 --speech-hold 8 --establish cam-wide:240 \
   "$kino worker git --branches ${TASK:+--task '$TASK'} $repos" \
   "$kino worker room --uri $GARAGE_URI_SUB --feed cam-wide" \
-  "$kino worker screen --source screen --feed screen-main" \
+  "$kino worker screen --source screen-raw --feed screen-main" \
+  "$kino worker privacy ${private_words:+--deny-words '$private_words'}" \
   "$kino worker speaker --uri 'avfoundation::$MIC' --target host --feed cam-close --quality 0.95" \
   "$kino worker music" \
   ${ROBOT_FORNIX:+"$kino worker robot --addr $ROBOT_FORNIX --id $ROBOT_ID"} \

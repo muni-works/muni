@@ -118,7 +118,14 @@ def build(base_url, ws, canvas, garage, robot_uri):
         source("compressor_filter", "duck under voice", {"ratio": 10.0, "threshold": -36.0, "attack_time": 5,
                                                          "release_time": 400, "output_gain": 0.0, "sidechain_source": "mic"}),
         source("limiter_filter", "limiter", {"threshold": -6.0, "release_time": 60}),
+        # Privacy: viewers see the screen 500 ms late, and kino's privacy
+        # worker reads `screen-raw` live and toggles this cover in time.
+        # Saved enabled: covered until the worker vouches for it.
+        source("gpu_delay", "delay", {"delay_ms": 500}),
+        source("color_filter_v2", "privacy", {"color_multiply": 0, "brightness": -1.0}),
     ])
+    # The live, undelayed copy kino reads (privacy, screen changes). Never shown.
+    screen_raw = source("screen_capture", "screen-raw", {"type": 0, "show_cursor": False}, muted=True)
     # Voice: pick the microphone in OBS after import.
     # Chain: RNNoise for shop noise, +11 dB, 4:1 compression, limiter at -1 dB.
     mic = source("coreaudio_input_capture", "mic", {"device_id": "default"}, filters=[
@@ -157,6 +164,8 @@ def build(base_url, ws, canvas, garage, robot_uri):
             # the screen off-canvas so kino's screen worker sees it change
             # from any scene, not just the one showing it.
             items.append(item(screen, len(items) + 1, W * 4, 0, 160, 90, k))
+        # The raw copy stays live everywhere so kino always reads the present.
+        items.append(item(screen_raw, len(items) + 1, W * 4 + 200, 0, 160, 90, k))
         items.append(item(overlay, len(items) + 1, k=k))
         scenes.append(source("scene", name, {"items": items, "id_counter": len(items), "custom_size": False}))
 
@@ -175,7 +184,7 @@ def build(base_url, ws, canvas, garage, robot_uri):
         "scaling_enabled": False,
         "modules": {},
         "AuxAudioDevice1": mic,
-        "sources": [cam, close, robot, screen, *overlays.values(), *scenes],
+        "sources": [cam, close, robot, screen, screen_raw, *overlays.values(), *scenes],
     }
 
 

@@ -47,6 +47,16 @@ Footage lives on the store (`STORE`, default `mew:/mnt/data/cam/muni-lab`), one 
 
 `stream/offload.sh [session]` moves anything still on the Mac; files OBS is still writing wait for the next run. Start the stream before `live.sh` so chapters line up with the VOD; otherwise `kino chapters events.jsonl --offset <seconds>`.
 
+## Privacy
+
+The screen viewers see runs 500 ms behind (`delay` filter on `screen`); kino's privacy worker reads `screen-raw`, an undelayed copy parked off-canvas, and turns the `privacy` cover on before anything sensitive reaches the output:
+
+- big screen changes (window switch, notification, scroll) cover at once until the new frame reads clean, a brief blink;
+- on-device text recognition (Apple Vision) of every frame, matched against emails, IP addresses, internal hostnames, API keys, phone numbers, street addresses and your own words in `~/.config/kino/private-words` (kept off the repo); a hit covers until the screen has read clean for 700 ms;
+- sensitive apps in front (Messages, Mail, 1Password, Slack, System Settings…) cover while they're there.
+
+It fails closed: the cover is saved on, a watchdog covers if detection stalls, and errors and exits cover. Outside `live.sh` the screen therefore stays black in OBS. The cover sits on the source, so every scene, PiP and the screen recording are scrubbed alike. `privacy:` markers go in the log (category only) for trimming VODs.
+
 ## Overlay
 
 - `overlay.html?scene=wide|screen|starting|brb|end`: lock the layout. Unlocked, it follows the control panel and kino's cuts.
