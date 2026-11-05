@@ -27,8 +27,12 @@ for d in $(seq $(( (t0 - 20) / 3600 * 3600 )) 3600 $(( t0 + secs ))); do
   done
 done
 [ -n "$first" ] || { echo "no $cam footage at $start" >&2; exit 1; }
-ffmpeg -loglevel error -y -f concat -safe 0 -i "$list" -ss $(( t0 - first )) -t "$secs" \
+# Join the segments as-is first: each starts at t=0, and decoding the concat
+# straight into filters froze on the first frame.
+joined=$(mktemp --suffix=.mp4)
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$list" -c copy -an "$joined"
+ffmpeg -loglevel error -y -ss $(( t0 - first )) -t "$secs" -i "$joined" \
   -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
   -c:v libx264 -preset ultrafast -crf 22 -an "$out"
-rm -f "$list"
+rm -f "$list" "$joined"
 echo "$out: $cam from $start, ${secs}s" >&2
