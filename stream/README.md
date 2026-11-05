@@ -39,7 +39,13 @@ The screen source is parked off-canvas in every scene so OBS keeps it updating. 
 
 ## Recording and chapters
 
-Each `live.sh` run makes `~/Movies/muni-lab/<date_time>/` with kino's `events.jsonl`, untouched copies of the garage (and robot) camera streams, and `chapters.txt` (YouTube chapters, written when `live.sh` stops). OBS records the program alongside, starting and stopping with the stream (Settings → Advanced → record when streaming). Start the stream before `live.sh` so chapters line up with the VOD; otherwise `kino chapters events.jsonl --offset <seconds>`.
+Footage lives on the store (`STORE`, default `mew:/mnt/data/cam/muni-lab`), one folder per stream:
+
+- `garage-N.mkv`, `robot-N.mkv`: untouched copies of the camera streams, recorded by ffmpeg on mew itself (the streams are served from there, so no Mac disk or network). A new part starts whenever a camera drops and returns.
+- OBS's program recording plus clean `screen` and `close` files (Source Record, record-while-streaming; the screen goes through the hidden `iso · screen` scene because the plugin skips screen captures directly). These record on the Mac and move to mew when `live.sh` stops.
+- `events.jsonl` (kino's log) and `chapters.txt` (YouTube chapters).
+
+`stream/offload.sh [session]` moves anything still on the Mac; files OBS is still writing wait for the next run. Start the stream before `live.sh` so chapters line up with the VOD; otherwise `kino chapters events.jsonl --offset <seconds>`.
 
 ## Overlay
 

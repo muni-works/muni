@@ -45,34 +45,45 @@ cargo build -q --release -p kino
 target="$(cargo metadata -q --format-version 1 --no-deps | sed 's/.*"target_directory":"\([^"]*\)".*/\1/')"
 kino="$target/release/kino"
 
-# One folder per stream: kino's event log, untouched copies of the camera
-# streams (no re-encode), and YouTube chapters written on the way out. OBS
-# records the program itself (Settings: record when streaming) next to it.
-SESSION_DIR="${SESSION_DIR:-$HOME/Movies/muni-lab/$(date +%Y-%m-%d_%H%M)}"
+# One session per stream, kept on the store (mew), not the Mac:
+# - the cameras' RTSP streams are copied untouched by ffmpeg running on the
+#   store itself (they're served from there, so no Mac disk or network);
+# - OBS records program, screen and close-up on the Mac while streaming, and
+#   kino writes its event log; offload.sh moves those to the store on exit.
+STORE="${STORE:-mew:/mnt/data/cam/muni-lab}"
+SESSION="${SESSION:-$(date +%Y-%m-%d_%H%M)}"
+SESSION_DIR="$HOME/Movies/muni-lab/$SESSION"
 mkdir -p "$SESSION_DIR"
-echo "recording to: $SESSION_DIR" >&2
-pids=""
-record() {  # record <name> <rtsp url>: retries, a new part each time the camera returns
-  (
+touch "$SESSION_DIR/.start"
+store_host="${STORE%%:*}"
+store_dir="${STORE#*:}/$SESSION"
+echo "session: $STORE/$SESSION" >&2
+
+# record <name> <rtsp url>, on the store: retries, a new part each time the
+# camera comes back. Stopped by matching the session folder in its command.
+record() {
+  ssh "$store_host" "mkdir -p '$store_dir' && nohup sh -c '
     part=1
     while :; do
-      f="$SESSION_DIR/$1-$part.mkv"
-      ffmpeg -nostdin -loglevel error -rtsp_transport tcp -i "$2" -c copy -f matroska "$f" 2>/dev/null
-      if [ -s "$f" ]; then part=$((part + 1)); else rm -f "$f"; fi
+      f=\"$store_dir/$1-\$part.mkv\"
+      ffmpeg -nostdin -loglevel error -rtsp_transport tcp -i \"$2\" -c copy -f matroska \"\$f\"
+      if [ -s \"\$f\" ]; then part=\$((part + 1)); else rm -f \"\$f\"; fi
       sleep 5
-    done
-  ) &
-  pids="$pids $!"
+    done' >/dev/null 2>&1 &"
 }
 record garage "$GARAGE_URI"
 [ -n "$ROBOT_URI" ] && record robot "$ROBOT_URI"
 
+pids=""
 python3 -m http.server 8765 -d "$here" >/dev/null 2>&1 &
 pids="$pids $!"
 finish() {
-  for p in $pids; do pkill -P "$p" 2>/dev/null; kill "$p" 2>/dev/null; done
+  for p in $pids; do kill "$p" 2>/dev/null; done
+  ssh "$store_host" "pkill -f '$store_dir'" 2>/dev/null || true
   "$kino" chapters "$SESSION_DIR/events.jsonl" > "$SESSION_DIR/chapters.txt" 2>/dev/null &&
-    echo "chapters: $SESSION_DIR/chapters.txt" >&2
+    echo "chapters: $(cat "$SESSION_DIR/chapters.txt" | wc -l | tr -d ' ') lines" >&2
+  STORE="$STORE" "$here/offload.sh" "$SESSION" ||
+    echo "offload incomplete; run: stream/offload.sh $SESSION" >&2
 }
 trap finish EXIT
 trap 'exit 130' INT TERM

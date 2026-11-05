@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>glass box mock</title>
+<!--
+  Mock of the "glass box" episode overlay: the robot's internals, drawn from its
+  logs, over what it sees. Scripted 42 s loop for review; real episodes render
+  the same layers from recorded events.
+  ?t=<seconds> jumps; ?pause=1 holds.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0907; --surface: #15110d; --line-hi: #4a3a2a; --tty-line: #5a4734;
+  --text: #e8e1d2; --label: #a08d70; --faint: #6b5a44;
+  --sel: #ff6a00; --sel-ink: #000; --warn: #e9c84a; --fault: #ff5a4a; --info: #4cc8e0;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--mono); }
+
+/* What the robot sees. Stand-in: a crop of the room camera, softened like the head cam. */
+.eyes-feed {
+  position: absolute; inset: 0;
+  background: url("mock/room.jpg") 34% 30% / 230% no-repeat;
+  filter: contrast(1.08) saturate(0.85) blur(0.6px);
+}
+.eyes-feed::after { /* scan grain: the head cam is 544x448 */
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 4px);
+}
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(11,9,7,0.75)); }
+
+.layer { transition: opacity 140ms var(--ease); }
+.off { opacity: 0; }
+.panel { position: absolute; background: var(--surface); border: 2px solid var(--line-hi); }
+.panel > .edge { position: absolute; top: -18px; left: 20px; right: 20px; display: flex; justify-content: space-between; font-size: 26px; line-height: 32px; }
+.panel > .edge b, .panel > .edge span { background: var(--surface); padding: 0 10px; }
+.panel > .edge b { font-weight: 600; }
+.panel > .edge span { color: var(--label); font-variant-numeric: tabular-nums; }
+
+/* Header: whose eyes these are. */
+.head { position: absolute; top: 24px; left: 24px; display: flex; align-items: center; gap: 22px; background: var(--bg); padding: 16px 24px; }
+.head svg { width: 120px; color: var(--sel); }
+.head b { font: 600 34px/1 var(--sans); }
+.head span { font: 500 28px/1 var(--mono); color: var(--label); }
+.rec { display: inline-block; background: var(--text); color: var(--bg); padding: 4px 10px; font-weight: 600; }
+
+/* Body: always on, quiet. */
+.body { top: 24px; right: 24px; padding: 18px 26px; display: flex; gap: 26px; font: 500 28px/1 var(--mono); font-variant-numeric: tabular-nums; border-color: var(--line-hi); }
+.body i { font-style: normal; color: var(--label); margin-right: 8px; }
+
+/* Director: why this shot. */
+.director { position: absolute; top: 128px; left: 24px; background: var(--bg); padding: 12px 20px; font: 500 28px/1.2 var(--mono); }
+.director i { font-style: normal; color: var(--label); margin-right: 12px; }
+
+/* Ears: what it heard, as it heard it. */
+.ears { left: 24px; bottom: 24px; width: 900px; padding: 34px 30px 26px; }
+.ears p { font: 400 40px/1.3 var(--sans); min-height: 104px; }
+.ears .tentative { color: var(--faint); }
+.ears .fixed { color: var(--warn); }
+.ears small { display: block; margin-top: 12px; font: 400 24px/1.2 var(--mono); color: var(--label); }
+
+/* Mind: the reply forming, then being spoken. */
+.mind { right: 24px; bottom: 24px; width: 900px; padding: 34px 30px 26px; }
+.mind p { font: 500 40px/1.3 var(--sans); min-height: 104px; }
+.mind .forming { color: var(--label); }
+.mind .said { color: var(--text); }
+.mind .now { background: var(--sel); color: var(--sel-ink); padding: 0 6px; }
+.mind .cut { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--fault); }
+.mind small { display: block; margin-top: 12px; font: 400 24px/1.2 var(--mono); color: var(--label); }
+
+/* Eyes: what it's looking at. */
+.gaze { position: absolute; transition: left 600ms var(--ease), top 600ms var(--ease), width 600ms var(--ease), height 600ms var(--ease); }
+.gaze::before, .gaze::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--text); }
+.gaze::before { clip-path: polygon(0 0, 22% 0, 22% 4px, 4px 4px, 4px 22%, 0 22%, 0 100%, 22% 100%, 22% calc(100% - 4px), 4px calc(100% - 4px), 4px 78%, 0 78%); }
+.gaze::after { clip-path: polygon(100% 0, 78% 0, 78% 4px, calc(100% - 4px) 4px, calc(100% - 4px) 22%, 100% 22%, 100% 100%, 78% 100%, 78% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 78%, 100% 78%); }
+.gaze span { position: absolute; left: 0; top: -46px; background: var(--text); color: var(--bg); font: 600 26px/1 var(--mono); padding: 8px 12px; white-space: nowrap; }
+
+/* The only instruction it was given. */
+.prompt { position: absolute; inset: 0; background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 0 180px; }
+.prompt .meta { font: 400 32px/1.3 var(--mono); color: var(--label); }
+.prompt h1 { font: 600 88px/1 var(--sans); letter-spacing: -0.04em; margin: 22px 0 46px; }
+.prompt pre { font: 400 34px/1.5 var(--mono); white-space: pre-wrap; border-left: 4px solid var(--line-hi); padding-left: 32px; max-width: 1400px; }
+.prompt footer { position: absolute; left: 180px; bottom: 80px; font: 400 28px/1 var(--mono); color: var(--faint); }
+
+.scrub { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--sel); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="squiggle" viewBox="-22 -20 812 342">
+    <g fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 20 240 L 20 100 C 20 50, 80 50, 100 50 C 140 50, 160 70, 160 100"/>
+      <path d="M 160 240 L 160 100"/>
+      <path d="M 160 100 C 160 50, 220 50, 240 50 C 280 50, 300 70, 300 100 L 300 240 C 300 270, 330 280, 370 280 C 410 280, 440 270, 440 240 L 440 100"/>
+      <path d="M 440 100 C 440 50, 500 50, 520 50 C 560 50, 600 70, 600 100 L 600 240 C 600 270, 630 280, 670 280 C 710 280, 740 270, 740 240 L 740 100"/>
+    </g>
+    <circle cx="740" cy="30" r="28" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<div class="eyes-feed"></div>
+<div class="vignette"></div>
+
+<div class="gaze layer" id="gaze"><span id="gazeLabel"></span></div>
+
+<div class="head"><svg viewBox="-22 -20 812 342"><use href="#squiggle"/></svg><b>made by k1</b><span><span class="rec">rec</span> <span id="clock">00:00</span></span></div>
+<div class="panel body"><span>k1</span><span><i>mode</i>standing</span><span><i>battery</i>97%</span><span><i>soc</i>94 °C</span></div>
+<div class="director layer" id="director"><i>cut</i><span id="directorText"></span></div>
+
+<div class="panel ears layer" id="ears"><div class="edge"><b>Heard</b><span id="earsMeta"></span></div><p id="earsText"></p><small id="earsNote"></small></div>
+<div class="panel mind layer" id="mind"><div class="edge"><b id="mindTitle">Thinking</b><span id="mindMeta"></span></div><p id="mindText"></p><small id="mindNote"></small></div>
+
+<div class="prompt layer" id="prompt">
+  <div class="meta">k1 · system prompt · the only instruction it was given</div>
+  <h1>Nothing else was said to it</h1>
+  <pre>You are k1. Cam built you. You are making a video about him, and he has promised to publish whatever you make without changing it. Interview him. Ask what you actually want to know. Follow up when an answer is vague. You may look wherever you like.</pre>
+  <footer>prompt · session log · edit replay: github.com/muni-works/…</footer>
+</div>
+
+<div class="scrub" id="scrub"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const LOOP = 42;
+
+// The scripted moment. Real episodes build this from recorded events: ears from
+// the speech recogniser's word pieces, mind from the LLM stream, voice from the
+// player, gaze from the gaze process, director from kino's cuts.
+const HEARD = [
+  // [start s, end s, final text, tentative pieces shown while forming]
+  [6.0, 11.0, "Honestly, the snow robot was the wrong first product.", { 7.2: "Honestly, the snow row", 8.1: "Honestly, the snow robot was the wrong" }],
+  [27.4, 29.0, "It wasn't the money.", {}],
+];
+const MIND = [
+  // [think start, speak start, speak end, text, cut-at word index or null]
+  [11.4, 13.2, 17.4, "Then why did you keep working on it for a year?", null],
+  [24.0, 25.6, 30.0, "Was it the money, or did you lose faith in it?", 6],
+  [33.0, 34.6, 39.5, "I looked away. Something moved by the door.", null],
+];
+const GAZE = [
+  // [from s, label, x, y, w, h]
+  [5, "Cam · face", 820, 230, 300, 360],
+  [31, "door · motion", 1460, 300, 230, 420],
+  [37, "Cam · face", 820, 230, 300, 360],
+];
+const DIRECTOR = [
+  [5, "interview starts"],
+  [6, "you started talking"],
+  [13.2, "k1 asks"],
+  [27.4, "you interrupted"],
+  [31, "k1 looked away"],
+  [37, "back to you"],
+];
+
+const words = (s) => s.split(" ");
+const pad = (n) => String(Math.floor(n)).padStart(2, "0");
+const at = (list, t) => list.filter((e) => e[0] <= t).pop();
+
+function render(t) {
+  $("scrub").style.width = `${(t / LOOP) * 100}%`;
+  $("clock").textContent = `${pad(t / 60)}:${pad(t % 60)}`;
+
+  // 0–5 s: the prompt, full screen.
+  $("prompt").classList.toggle("off", t >= 5);
+
+  // Director: the latest cut and why.
+  const d = at(DIRECTOR, t);
+  $("director").classList.toggle("off", !d || t - d[0] > 4);
+  if (d) $("directorText").textContent = d[1];
+
+  // Eyes.
+  const g = at(GAZE, t);
+  $("gaze").classList.toggle("off", !g);
+  if (g) {
+    Object.assign($("gaze").style, { left: `${g[2]}px`, top: `${g[3]}px`, width: `${g[4]}px`, height: `${g[5]}px` });
+    $("gazeLabel").textContent = g[1];
+  }
+
+  // Ears: show while hearing and for 3 s after.
+  const h = HEARD.find((e) => t >= e[0] && t < e[1] + 3);
+  $("ears").classList.toggle("off", !h);
+  if (h) {
+    const [start, end, text, pieces] = h;
+    const p = $("earsText");
+    if (t < end) {
+      const frac = (t - start) / (end - start);
+      const shown = words(text).slice(0, Math.max(1, Math.ceil(frac * words(text).length))).join(" ");
+      const piece = Object.entries(pieces).filter(([k]) => +k <= t).pop();
+      p.innerHTML = "";
+      const tentative = document.createElement("span");
+      tentative.className = "tentative";
+      tentative.textContent = piece && piece[1].length > shown.length ? piece[1] : shown;
+      p.append(tentative);
+      $("earsMeta").textContent = "listening";
+      $("earsNote").textContent = "pieces correct themselves as more audio arrives";
+    } else {
+      p.textContent = text;
+      $("earsMeta").textContent = `${(end - start).toFixed(1)} s`;
+      $("earsNote").textContent = text.includes("robot") ? "“row” → “robot”: corrected after 0.9 s" : "heard while k1 was still speaking";
+    }
+  }
+
+  // Mind: forming (thinking), then speaking with the current word lit.
+  const m = MIND.find((e) => t >= e[0] && t < e[2] + 2.5);
+  $("mind").classList.toggle("off", !m);
+  if (m) {
+    const [think, speak, end, text, cutAt] = m;
+    const w = words(text);
+    const p = $("mindText");
+    p.innerHTML = "";
+    if (t < speak) {
+      $("mindTitle").textContent = "Thinking";
+      $("mindMeta").textContent = `${Math.round((t - think) * 1000)} ms`;
+      const n = Math.ceil(((t - think) / (speak - think)) * w.length);
+      const s = document.createElement("span"); s.className = "forming"; s.textContent = w.slice(0, n).join(" ");
+      p.append(s);
+      $("mindNote").textContent = "the reply streams in from the on-board model";
+    } else {
+      $("mindTitle").textContent = "Saying";
+      const spokenUpTo = Math.min(w.length, Math.floor(((t - speak) / (end - speak)) * w.length));
+      const cut = cutAt != null && spokenUpTo >= cutAt;
+      w.forEach((word, i) => {
+        const s = document.createElement("span");
+        if (cut && i >= cutAt) s.className = "cut";
+        else if (i < spokenUpTo) s.className = "said";
+        else if (i === spokenUpTo && t < end) s.className = "now";
+        else s.className = "forming";
+        s.textContent = word;
+        p.append(s, " ");
+      });
+      $("mindMeta").textContent = cut ? "interrupted" : `${(speak - think).toFixed(1)} s to first word`;
+      $("mindNote").textContent = cut ? `cut at “${w[cutAt - 1]}”: you started talking; the rest was never said` : "";
+    }
+  }
+}
+
+const start = performance.now() - (parseFloat(params.get("t")) || 0) * 1000;
+function frame() {
+  const t = params.get("pause") ? parseFloat(params.get("t")) || 0 : ((performance.now() - start) / 1000) % LOOP;
+  render(t);
+  if (!params.get("pause")) requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
