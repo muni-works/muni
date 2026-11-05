@@ -22,6 +22,8 @@ SCREEN = {"x": 0, "y": 0, "w": W, "h": H}
 PIP = {"x": 1376, "y": 698, "w": 480, "h": 270}
 # The robot's camera is 544x448; it sits in a window over the room at 1.5x.
 EYES = {"x": 64, "y": 192, "w": 816, "h": 672}
+# Every other scene keeps the robot's eyes in a small window (.frame.mini).
+MINI = {"x": 64, "y": 192, "w": 480, "h": 395}
 
 # kino feed id → what the scene shows (and which overlay layout)
 SCENES = [
@@ -171,6 +173,8 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
             # is always on screen. Walking away cuts to the wide anyway.
             items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
                       item(close, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, {})]
+        if kind in ("wide", "close", "screen", "g4"):
+            items.append(item(robot, len(items) + 1, MINI["x"], MINI["y"], MINI["w"], MINI["h"], k))
         if kind not in ("screen", "close"):
             # OBS only refreshes a capture while it's in the live scene; park
             # the screen off-canvas so kino's screen worker sees it change

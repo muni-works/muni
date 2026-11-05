@@ -164,6 +164,11 @@ body.preview .frame.pip { background: radial-gradient(ellipse at 40% 60%, #3b302
    OBS: robot eyes 816x672 @ (64,192), inside this frame. */
 .frame.eyes { left: 62px; top: 190px; width: 820px; height: 676px; box-shadow: 8px 8px 0 var(--text); }
 body.preview .frame.eyes { background: radial-gradient(ellipse at 50% 70%, #2a2622, #0e0d0c 80%); }
+/* Every other scene: the robot's eyes in a small window, always watching
+   through it. OBS: robot eyes 480x395 @ (64,192), inside this frame.
+   Shown only while the robot feed is up. */
+.frame.mini { left: 62px; top: 190px; width: 484px; height: 399px; box-shadow: 8px 8px 0 var(--text); }
+body.preview .frame.mini { background: radial-gradient(ellipse at 50% 70%, #2a2622, #0e0d0c 80%); }
 /* The robot's window is the content; titles wait for another scene. */
 .scene-robot .title { display: none; }
 .scene-robot .note:not(:last-child) { display: none; }
@@ -206,6 +211,7 @@ body.preview.scene-screen #live::before { background: repeating-linear-gradient(
 <div id="live" class="layer">
   <div class="frame pip"><div class="bar"><span id="pipLabel">lab · wide</span></div></div>
   <div class="frame eyes"><div class="bar"><span>robot · eyes</span><span>544 × 448</span></div></div>
+  <div class="frame mini"><div class="bar"><span id="miniLabel">robot · eyes</span></div></div>
 
   <header class="head">
     <div class="brand patch">
@@ -307,6 +313,9 @@ function render() {
   document.body.classList.toggle("scene-robot", state.scene === "robot");
   document.querySelector(".frame.pip").style.display = pip ? "" : "none";
   document.querySelector(".frame.eyes").style.display = state.scene === "robot" ? "" : "none";
+  const robotUp = state.robot && typeof state.robot === "object";
+  document.querySelector(".frame.mini").style.display = robotUp && ["wide", "close", "screen"].includes(state.scene) ? "" : "none";
+  if (robotUp) $("miniLabel").textContent = `${state.robot.id || "robot"} · eyes`;
   $("pipLabel").textContent = pip || "";
 
   $("show").textContent = state.show;
