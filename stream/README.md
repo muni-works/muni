@@ -62,9 +62,9 @@ Footage lives on the store (`STORE`, default `mew:/mnt/data/cam/muni-lab`), one 
 
 ## Privacy
 
-The screen viewers see runs 1.2 s behind (`delay` filter on `screen`); kino's privacy worker reads `screen-raw`, an undelayed copy parked off-canvas, and acts before anything sensitive reaches the output:
+The screen viewers see runs 1.5 s behind (`delay` filter on `screen`); kino's privacy worker reads `screen-raw`, an undelayed copy parked off-canvas, and acts before anything sensitive reaches the output:
 
-- on-device text recognition (Apple Vision, at two scales since each drops different short lines) of every frame, matched against emails, IP and MAC addresses, API keys and tokens (provider formats, `*_KEY=` env lines, bearer headers, passwords in URLs, webhook URLs, SSH keys), one-time codes, card numbers (Luhn-checked), SSNs, phone numbers, street addresses, units, ZIPs, PO boxes, GPS coordinates and your own words in `~/.config/kino/private-words` (kept off the repo). Hostnames are fine. Each hit gets a block over just that line, labelled with what it is (`email`, `secret`…), drawn by `privacy.html` (the `privacy blocks` source, right above the screen wherever it shows); it lifts 1.5 s after the line is gone. The dock lists what's blocked, so you can move it;
+- on-device text recognition (Apple Vision, at two scales since each drops different short lines) of every frame, matched against emails, IP and MAC addresses, API keys and tokens (provider formats, `*_KEY=` env lines, bearer headers, passwords in URLs, webhook URLs, SSH keys), one-time codes, card numbers (Luhn-checked), SSNs, phone numbers, street addresses, units, ZIPs, PO boxes, GPS coordinates and your own words in `~/.config/kino/private-words` (kept off the repo). Hostnames are fine. Each hit gets a block over just that line, labelled with what it is (`email`, `secret`…), drawn by `privacy.html` (the `privacy blocks` source, right above the screen wherever it shows); it lifts 1.8 s after the line is gone. The dock lists what's blocked, so you can move it;
 - sensitive apps in front (Messages, Mail, 1Password, Slack, System Settings…) and the lock screen cover the whole screen while they're there, and the cover says why.
 
 `kino worker privacy --check shot.png` prints what a screenshot would cover (the matched text itself, so not on stream).

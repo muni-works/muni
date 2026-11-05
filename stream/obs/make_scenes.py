@@ -128,13 +128,13 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         source("compressor_filter", "duck under voice", {"ratio": 10.0, "threshold": -36.0, "attack_time": 5,
                                                          "release_time": 400, "output_gain": 0.0, "sidechain_source": "mic"}),
         source("limiter_filter", "limiter", {"threshold": -6.0, "release_time": 60}),
-        # Privacy: viewers see the screen 1.2 s late, and kino's privacy
+        # Privacy: viewers see the screen 1.5 s late, and kino's privacy
         # worker reads `screen-raw` live: blocks over sensitive lines
         # (`privacy blocks`), this cover for the whole screen.
         # Saved enabled: covered until the worker vouches for it.
         # Down to the canvas first: the delay buffers ~36 frames, 2 GB at 5K.
         source("scale_filter", "scale to 4K", {"resolution": f"{cw}x{ch}", "sampling": "bilinear"}),
-        source("gpu_delay", "delay", {"delay_ms": 1200}),
+        source("gpu_delay", "delay", {"delay_ms": 1500}),
         source("color_filter_v2", "privacy", {"color_multiply": 0, "brightness": -1.0}),
     ])
     # The live, undelayed copy kino reads (privacy, screen changes). Never shown.

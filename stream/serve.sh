@@ -4,6 +4,12 @@
 #
 #   stream/serve.sh            # run in the foreground
 #   stream/serve.sh install    # as a LaunchAgent, always on at login
+#
+# install copies kino to ~/Library/Application Support/kino/kino: macOS ties
+# Screen Recording permission to that exact binary, and the privacy and
+# screen workers capture the display through it (OBS screenshots leak). Allow
+# "kino" when asked, or in System Settings → Privacy & Security → Screen
+# Recording. Reinstalling (a new kino) may need allowing again.
 #   stream/serve.sh uninstall
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -19,7 +25,11 @@ kino_bin() {
 
 case "$1" in
   install)
-    kino="$(kino_bin)"
+    stable="$HOME/Library/Application Support/kino"
+    mkdir -p "$stable"
+    cp -f "$(kino_bin)" "$stable/kino"
+    codesign -f -s - --identifier works.muni.kino "$stable/kino"
+    kino="$stable/kino"
     mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
     cat > "$plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

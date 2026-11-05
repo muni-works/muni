@@ -154,7 +154,7 @@ function render() {
     const kinds = [...new Set(state.privacyBoxes.map(b => b.why))].join(", ");
     $("pstate").textContent = `Blocking ${state.privacyBoxes.length}`;
     $("pwhy").textContent = `On screen: ${kinds}. Move or close it to lift`;
-  } else if (state.privacy === false) { $("pstate").textContent = "Clear"; $("pwhy").textContent = "Viewers see the screen, 1.2 s behind"; }
+  } else if (state.privacy === false) { $("pstate").textContent = "Clear"; $("pwhy").textContent = "Viewers see the screen, 1.5 s behind"; }
   else { $("pstate").textContent = "Unknown"; $("pwhy").textContent = up ? "No word from the guard yet; OBS keeps it covered" : "Waiting for kino"; }
 }
 
