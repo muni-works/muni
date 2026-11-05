@@ -45,8 +45,37 @@ cargo build -q --release -p kino
 target="$(cargo metadata -q --format-version 1 --no-deps | sed 's/.*"target_directory":"\([^"]*\)".*/\1/')"
 kino="$target/release/kino"
 
+# One folder per stream: kino's event log, untouched copies of the camera
+# streams (no re-encode), and YouTube chapters written on the way out. OBS
+# records the program itself (Settings: record when streaming) next to it.
+SESSION_DIR="${SESSION_DIR:-$HOME/Movies/muni-lab/$(date +%Y-%m-%d_%H%M)}"
+mkdir -p "$SESSION_DIR"
+echo "recording to: $SESSION_DIR" >&2
+pids=""
+record() {  # record <name> <rtsp url>: retries, a new part each time the camera returns
+  (
+    part=1
+    while :; do
+      f="$SESSION_DIR/$1-$part.mkv"
+      ffmpeg -nostdin -loglevel error -rtsp_transport tcp -i "$2" -c copy -f matroska "$f" 2>/dev/null
+      if [ -s "$f" ]; then part=$((part + 1)); else rm -f "$f"; fi
+      sleep 5
+    done
+  ) &
+  pids="$pids $!"
+}
+record garage "$GARAGE_URI"
+[ -n "$ROBOT_URI" ] && record robot "$ROBOT_URI"
+
 python3 -m http.server 8765 -d "$here" >/dev/null 2>&1 &
-trap 'kill $! 2>/dev/null' EXIT
+pids="$pids $!"
+finish() {
+  for p in $pids; do pkill -P "$p" 2>/dev/null; kill "$p" 2>/dev/null; done
+  "$kino" chapters "$SESSION_DIR/events.jsonl" > "$SESSION_DIR/chapters.txt" 2>/dev/null &&
+    echo "chapters: $SESSION_DIR/chapters.txt" >&2
+}
+trap finish EXIT
+trap 'exit 130' INT TERM
 
 # Inputs: what you're working on (git), where you are (garage motion),
 # whether the screen is worth showing (screen novelty, read through OBS), and
@@ -54,7 +83,7 @@ trap 'kill $! 2>/dev/null' EXIT
 # and what's playing in Music.
 # Pacing: no shot under 5 s, a speaker keeps the shot 8 s after stopping, and
 # an 8 s establishing wide of the room every 4 minutes when nobody is talking.
-"$kino" live --obs --overlay 127.0.0.1:8766 --min-shot 5 --speech-hold 8 --establish cam-wide:240 \
+"$kino" live --obs --overlay 127.0.0.1:8766 --log "$SESSION_DIR/events.jsonl" --min-shot 5 --speech-hold 8 --establish cam-wide:240 \
   "$kino worker git --branches ${TASK:+--task '$TASK'} $repos" \
   "$kino worker room --uri $GARAGE_URI_SUB --feed cam-wide" \
   "$kino worker screen --source screen --feed screen-main" \

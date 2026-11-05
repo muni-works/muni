@@ -37,6 +37,10 @@ Graphics and cuts run themselves. kino gets three inputs from `live.sh`:
 
 The screen source is parked off-canvas in every scene so OBS keeps it updating. The desk zone is `--desk 0.27,0.10,0.48,0.55` on the garage frame. With the garage door open the camera is blind, so kino stays on "starting". The control dock is optional, for titles or a step list.
 
+## Recording and chapters
+
+Each `live.sh` run makes `~/Movies/muni-lab/<date_time>/` with kino's `events.jsonl`, untouched copies of the garage (and robot) camera streams, and `chapters.txt` (YouTube chapters, written when `live.sh` stops). OBS records the program alongside, starting and stopping with the stream (Settings → Advanced → record when streaming). Start the stream before `live.sh` so chapters line up with the VOD; otherwise `kino chapters events.jsonl --offset <seconds>`.
+
 ## Overlay
 
 - `overlay.html?scene=wide|screen|starting|brb|end`: lock the layout. Unlocked, it follows the control panel and kino's cuts.
