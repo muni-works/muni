@@ -7,10 +7,11 @@
   Privacy blocks over the screen. A browser source sized to the screen item
   and layered right above it, in every scene that shows the screen.
   The privacy worker reads an undelayed copy of the screen and sends, over
-  the kino feed, each offending line's box (0..1 of the screen) and what it
-  is ("email", "secret"…), never the text. Each box gets a block with that
-  label, so you know what to move. When the whole screen is covered (lock
-  screen, a private app, the dock's hold) it says why.
+  the kino feed, each offending line's box (0..1 of the screen), never the
+  text. Each box gets a soft patch in the screen's own dark tone: it reads
+  as empty space, not a censor bar, and says nothing about what was there
+  (the dock tells you what to move). The whole-screen cover just says
+  "One sec".
   ?feed=ws://127.0.0.1:8766
 -->
 <style>
@@ -19,12 +20,8 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }
 body { font-family: "IBM Plex Mono", monospace; color: var(--text); }
-.box {
-  position: absolute; display: flex; align-items: center; justify-content: flex-start;
-  background: repeating-linear-gradient(135deg, var(--surface) 0 10px, var(--bg) 10px 20px);
-  border: 2px solid var(--orange); overflow: hidden; min-height: 18px;
-}
-.box span { font: 600 clamp(10px, 1.4vh, 26px)/1 "IBM Plex Mono", monospace; background: var(--orange); color: var(--bg); padding: 2px 6px; white-space: nowrap; }
+/* A feathered patch the colour of a dark editor/terminal background. */
+.box { position: absolute; background: #1b1b1d; border-radius: 6px; filter: blur(3px); box-shadow: 0 0 10px 6px #1b1b1d; }
 .whole { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
 .whole.on { display: flex; }
 .whole div { background: var(--surface); border: 3px solid var(--line-hi); box-shadow: 10px 10px 0 var(--text); padding: 3vh 4vh; text-align: center; }
@@ -34,16 +31,10 @@ body { font-family: "IBM Plex Mono", monospace; color: var(--text); }
 </head>
 <body>
 <div id="boxes"></div>
-<div class="whole" id="whole"><div><b>Screen covered</b><small id="why"></small></div></div>
+<div class="whole" id="whole"><div><b>One sec</b></div></div>
 <script>
 const feed = new URLSearchParams(location.search).get("feed") || "ws://127.0.0.1:8766";
 const state = { privacy: false, privacyWhy: null, privacyHold: false, privacyBoxes: [] };
-
-function why(w) {
-  if (!w) return "";
-  if (w.startsWith("app ")) return `${w.slice(4)} is open`;
-  return { locked: "The Mac is locked", hold: "Held from the dock" }[w] || w;
-}
 
 function render() {
   const el = document.getElementById("boxes");
@@ -51,14 +42,10 @@ function render() {
     const d = document.createElement("div");
     d.className = "box";
     Object.assign(d.style, { left: `${b.x * 100}%`, top: `${b.y * 100}%`, width: `${b.w * 100}%`, height: `${b.h * 100}%` });
-    const s = document.createElement("span");
-    s.textContent = b.why;
-    d.append(s);
     return d;
   }));
   const whole = state.privacy || state.privacyHold;
   document.getElementById("whole").classList.toggle("on", whole);
-  document.getElementById("why").textContent = why(state.privacyHold ? "hold" : state.privacyWhy);
 }
 
 function connect() {

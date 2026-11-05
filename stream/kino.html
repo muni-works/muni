@@ -67,6 +67,10 @@ small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
   <small>Holds the cover on until you lift it, whatever the guard sees. Shortcut: H.</small>
 </div>
 
+<h3>Mode</h3>
+<div class="row"><button id="mode-auto">Auto</button><button id="mode-rotate">Rotate</button></div>
+<p class="hint" id="mode-hint" style="margin:4px 0 0;color:var(--muted);font-size:13px"></p>
+
 <h3>Director</h3>
 <div class="row"><button id="auto">Auto</button></div>
 <div class="row" style="margin-top:6px" id="pins"></div>
@@ -87,7 +91,7 @@ const $ = (id) => document.getElementById(id);
 // kino feed id → button label. Cards are scenes too.
 const PINS = [["cam-wide", "Wide"], ["cam-close", "Close"], ["cam-robot", "Robot"], ["screen-main", "Screen"]];
 const CARDS = [["starting", "Starting"], ["brb", "Be right back"], ["end", "End"]];
-const state = { privacy: null, privacyWhy: null, privacyBoxes: [], privacyHold: false, feed: null, reason: "" };
+const state = { mode: null, privacy: null, privacyWhy: null, privacyBoxes: [], privacyHold: false, feed: null, reason: "" };
 
 let control = null;
 function connectControl() {
@@ -120,6 +124,8 @@ function button(label, feed, onclick) {
 for (const [id, label] of PINS) $("pins").append(button(label, id, () => send({ cmd: "pin", scene: id })));
 for (const [id, label] of CARDS) $("cards").append(button(label, id, () => send({ cmd: "card", scene: id })));
 $("auto").onclick = () => send({ cmd: "auto" });
+$("mode-auto").onclick = () => send({ cmd: "mode", mode: "auto" });
+$("mode-rotate").onclick = () => send({ cmd: "mode", mode: "rotate" });
 $("hold").onclick = () => send({ cmd: "hold", on: !state.privacyHold });
 $("setNow").onclick = () => { const text = $("now").value.trim(); if (text) send({ cmd: "now", text }); };
 $("now").onkeydown = (e) => { if (e.key === "Enter") $("setNow").click(); };
@@ -138,6 +144,11 @@ function render() {
   const manual = state.reason?.startsWith("card ") && state.reason !== "card off";
   $("scene").textContent = state.feed ? `${state.feed}${manual ? " · pinned" : ""}` : "–";
   $("auto").classList.toggle("on", !manual);
+  $("mode-auto").classList.toggle("on", state.mode === "auto");
+  $("mode-rotate").classList.toggle("on", state.mode === "rotate");
+  $("mode-hint").textContent = state.mode === "rotate"
+    ? "A fixed loop of views; the robot moving cuts to its eyes"
+    : state.mode === "auto" ? "The director picks what's interesting" : "";
   document.querySelectorAll("[data-feed]").forEach((b) => b.classList.toggle("on", manual && b.dataset.feed === state.feed));
 
   const p = $("privacy");
