@@ -39,6 +39,8 @@ The screen source is parked off-canvas in every scene so OBS keeps it updating. 
 
 ## Control dock
 
+`stream/serve.sh install` keeps `kino serve` running at login (a LaunchAgent; `uninstall` removes it, or run `stream/serve.sh` in a terminal instead). It serves the overlay on 18765 and lets the dock start and stop the stream: **Start** runs `live.sh` with the settings in `~/.config/kino/live.env` (camera URLs, `MIC`, `TASK`); **Stop** takes two presses and runs `live.sh`'s normal shutdown (screen covered, recordings stopped, chapters written).
+
 `http://localhost:18765/kino.html` as an OBS custom browser dock (Docks → Custom Browser Docks): kino's own controls, over its feed (8766) and control socket (8767).
 
 - **Privacy**: whether the screen is covered, and a hold (button or `H`) that keeps it covered until you lift it, whatever the guard sees. The hold is a file (`$TMPDIR/kino-privacy-hold`), so it survives kino restarts.

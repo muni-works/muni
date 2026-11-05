@@ -41,10 +41,23 @@ button:disabled { opacity: 0.4; cursor: default; }
 #hold { width: 100%; padding: 14px; font-weight: 600; font-size: 16px; }
 #hold.on { background: var(--fault); border-color: var(--fault); color: var(--bg); }
 small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.stream { display: flex; align-items: center; gap: 10px; }
+.stream .state { font: 600 16px/1.2 "IBM Plex Sans", sans-serif; flex: 1; }
+.stream.on .state { color: var(--ok); }
+#live { flex: 0 0 auto; padding: 10px 18px; font-weight: 600; }
+#live.go { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#live.confirm { background: var(--fault); color: var(--bg); border-color: var(--fault); }
+#liveLog { font: 11px/1.4 "IBM Plex Mono", monospace; color: var(--muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
 <div class="top" id="top"><span class="dot"></span><span id="conn">connecting</span><span class="scene" id="scene">–</span></div>
+
+<div id="streamBox" hidden>
+<h3>Stream</h3>
+<div class="stream" id="stream"><div class="state" id="streamState">Off</div><button id="live">Start</button></div>
+<div id="liveLog"></div>
+</div>
 
 <h3>Privacy</h3>
 <div class="privacy" id="privacy">
@@ -119,7 +132,7 @@ function render() {
   const up = feed?.readyState === WebSocket.OPEN && control?.readyState === WebSocket.OPEN;
   $("top").classList.toggle("up", up);
   $("conn").textContent = up ? "kino" : feed?.readyState === WebSocket.OPEN ? "read-only (no control)" : "kino not running";
-  document.querySelectorAll("button").forEach((b) => (b.disabled = !up));
+  document.querySelectorAll("button:not(#live)").forEach((b) => (b.disabled = !up));
 
   // Pinned: a cut kino made because of a card/pin marker, not the director.
   const manual = state.reason?.startsWith("card ") && state.reason !== "card off";
@@ -137,6 +150,39 @@ function render() {
   else if (state.privacy === false) { $("pstate").textContent = "Clear"; $("pwhy").textContent = "Viewers see the screen, 500 ms behind"; }
   else { $("pstate").textContent = "Unknown"; $("pwhy").textContent = up ? "No word from the guard yet; OBS keeps it covered" : "Waiting for kino"; }
 }
+
+// Start/stop: `kino serve` hosts this page and runs live.sh. Served any
+// other way (a plain file server) the section stays hidden.
+let live = null, confirmUntil = 0;
+async function pollLive() {
+  try {
+    const r = await fetch("/api/live", { cache: "no-store" });
+    if (!r.ok) throw 0;
+    live = await r.json();
+  } catch { live = null; }
+  renderLive();
+}
+function renderLive() {
+  $("streamBox").hidden = !live?.available;
+  if (!live) return;
+  const since = live.since ? new Date(live.since * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+  $("stream").classList.toggle("on", live.running);
+  $("streamState").textContent = live.running ? `Running since ${since}` : "Off";
+  const confirming = live.running && Date.now() < confirmUntil;
+  $("live").textContent = !live.running ? "Start" : confirming ? "Confirm stop" : "Stop";
+  $("live").className = !live.running ? "go" : confirming ? "confirm" : "";
+  $("live").disabled = false;
+  $("liveLog").textContent = live.log?.at(-1) || "";
+}
+$("live").onclick = async () => {
+  if (!live) return;
+  if (live.running && Date.now() >= confirmUntil) { confirmUntil = Date.now() + 3000; renderLive(); setTimeout(renderLive, 3100); return; }
+  confirmUntil = 0;
+  await fetch(live.running ? "/api/live/stop" : "/api/live/start", { method: "POST" });
+  pollLive();
+};
+setInterval(pollLive, 2000);
+pollLive();
 
 connectFeed();
 connectControl();
