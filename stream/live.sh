@@ -119,4 +119,4 @@ trap 'exit 130' INT TERM
   "$kino worker music" \
   ${ROBOT_FORNIX:+"$kino worker robot --addr $ROBOT_FORNIX --id $ROBOT_ID"} \
   ${ROBOT_URI:+"$kino worker room --uri $ROBOT_URI --feed cam-robot --no-cards --desk 0,0,0,0 --mask-top 0 --mask-bottom 0"} \
-  ${G4_URI:+"$kino worker room --uri $G4_URI --feed cam-g4 --no-cards --desk 0,0,0,0"}
+  ${G4_URI:+"$kino worker room --uri $G4_URI --feed cam-g4 --no-cards --desk 0,0,0,0 --weight 0.5"}
