@@ -63,7 +63,7 @@ It fails closed: the cover is saved on, a watchdog covers if detection stalls, a
 - `?ws=ws://localhost:8766`: kino feed. Marker labels `"<commit|pass|fail|build|note>: <text> | <detail>"` become notes.
 - `?demo=1`, `?demo=cycle`: sample content.
 
-Screen scene: the screen fills the canvas like the wide; the room sits in a PiP, 480×270 at (1376,698). Close-up scene: the close camera full frame with the screen in the same PiP. `make_scenes.py` places sources there; change both together.
+Screen scene: the screen fills the canvas like the wide; you sit in a PiP from the `close` camera, 480×270 at (1376,698). Close-up scene: the close camera full frame with the screen in the same PiP. `make_scenes.py` places sources there; change both together.
 
 Preview without OBS: open `overlay.html?ws=ws://127.0.0.1:8766` and run `kino --overlay 127.0.0.1:8766 --realtime replay examples/lab-session.jsonl`.
 

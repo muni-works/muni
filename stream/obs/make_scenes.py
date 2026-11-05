@@ -157,8 +157,10 @@ def build(base_url, ws, canvas, garage, robot_uri):
             items += [item(cam, 1, k=k, crop=GARAGE_CROP),
                       item(robot, 2, EYES["x"], EYES["y"], EYES["w"], EYES["h"], k)]
         elif kind == "screen":
+            # The screen full frame, you as a floating head in the PiP: someone
+            # is always on screen. Walking away cuts to the wide anyway.
             items += [item(screen, 1, SCREEN["x"], SCREEN["y"], SCREEN["w"], SCREEN["h"], k),
-                      item(cam, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, GARAGE_CROP)]
+                      item(close, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, {})]
         if kind not in ("screen", "close"):
             # OBS only refreshes a capture while it's in the live scene; park
             # the screen off-canvas so kino's screen worker sees it change

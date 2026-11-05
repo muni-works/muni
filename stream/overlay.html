@@ -299,7 +299,7 @@ function render() {
   $("card").classList.toggle("hidden", !card);
   // screen: the screen full frame, the room in the PiP. close: the
   // close-up full frame, the screen in the PiP. Same frame either way.
-  const pip = { screen: "lab · wide", close: "screen" }[state.scene];
+  const pip = { screen: "cam", close: "screen" }[state.scene];
   document.body.classList.toggle("scene-screen", state.scene === "screen");
   document.body.classList.toggle("scene-close", state.scene === "close");
   document.body.classList.toggle("scene-robot", state.scene === "robot");
