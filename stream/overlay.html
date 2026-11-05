@@ -307,12 +307,13 @@ function render() {
   $("card").classList.toggle("hidden", !card);
   // screen: the screen full frame, the room in the PiP. close: the
   // close-up full frame, the screen in the PiP. Same frame either way.
-  const pip = { screen: "cam", close: "screen" }[state.scene];
+  // The robot scene: its eyes fill the frame, the room in the corner.
+  const pip = { screen: "cam", close: "screen", robot: "wide" }[state.scene];
   document.body.classList.toggle("scene-screen", state.scene === "screen");
   document.body.classList.toggle("scene-close", state.scene === "close");
   document.body.classList.toggle("scene-robot", state.scene === "robot");
   document.querySelector(".frame.pip").style.display = pip ? "" : "none";
-  document.querySelector(".frame.eyes").style.display = state.scene === "robot" ? "" : "none";
+  document.querySelector(".frame.eyes").style.display = "none";
   // The robot's camera is in these scenes in OBS whether or not its state
   // feed is up, so its frame always is too.
   const robotUp = state.robot && typeof state.robot === "object";

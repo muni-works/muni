@@ -175,8 +175,9 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         elif kind == "g4":
             items.append(item(g4, 1, k=k, crop={"crop_top": 40}))  # its burned-in clock
         elif kind == "robot":
-            items += [item(cam, 1, k=k, crop=GARAGE_CROP),
-                      item(robot, 2, EYES["x"], EYES["y"], EYES["w"], EYES["h"], k)]
+            # What the robot sees, full frame; the room in the PiP.
+            items += [item(robot, 1, k=k, crop={}),
+                      item(cam, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k, GARAGE_CROP)]
         elif kind == "screen":
             # The screen full frame, you as a floating head in the PiP: someone
             # is always on screen. Walking away cuts to the wide anyway.

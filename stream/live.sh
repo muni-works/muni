@@ -110,7 +110,7 @@ trap 'exit 130' INT TERM
 # and what's playing in Music.
 # Pacing: no shot under 5 s, a speaker keeps the shot 8 s after stopping, and
 # an 8 s establishing wide of the room every 4 minutes when nobody is talking.
-"$kino" live --obs --overlay 127.0.0.1:8766 --control 127.0.0.1:8767 --log "$SESSION_DIR/events.jsonl" --min-shot 5 --speech-hold 8 --establish cam-wide:240 \
+"$kino" live --obs --overlay 127.0.0.1:8766 --control 127.0.0.1:8767 --log "$SESSION_DIR/events.jsonl" --min-shot 4 --max-shot 10 --speech-hold 8 --establish cam-wide:240 \
   "$kino worker git --branches ${TASK:+--task '$TASK'} $repos" \
   "$kino worker room --uri $GARAGE_URI_SUB --feed cam-wide" \
   "$kino worker screen --source screen-raw --feed screen-main" \
