@@ -20,7 +20,7 @@ G4_URI="${G4_URI:-}"
 # The robot's fornix feed, host:port (optional, read-only): its state in the panel.
 ROBOT_FORNIX="${ROBOT_FORNIX:-}"
 ROBOT_ID="${ROBOT_ID:-k1}"
-# Privacy: words that must never appear on screen (hostnames, names,
+# Privacy: words that must never appear on screen (names,
 # places), one per line, kept on this Mac only. Emails, IPs, keys, phone
 # numbers and addresses are caught without listing them.
 PRIVATE_WORDS_FILE="${PRIVATE_WORDS_FILE:-$HOME/.config/kino/private-words}"
