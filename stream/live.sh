@@ -16,6 +16,7 @@ GARAGE_URI_SUB="${GARAGE_URI_SUB:-$GARAGE_URI}"
 : "${MIC:?set MIC to your microphone name (see ffmpeg -f avfoundation -list_devices true -i \"\")}"
 # The robot's own camera (optional): its motion can cut to cam-robot.
 ROBOT_URI="${ROBOT_URI:-}"
+G4_URI="${G4_URI:-}"
 # The robot's fornix feed, host:port (optional, read-only): its state in the panel.
 ROBOT_FORNIX="${ROBOT_FORNIX:-}"
 ROBOT_ID="${ROBOT_ID:-k1}"
@@ -78,6 +79,7 @@ record() {
 }
 record garage "$GARAGE_URI"
 [ -n "$ROBOT_URI" ] && record robot "$ROBOT_URI"
+[ -n "$G4_URI" ] && record g4 "$G4_URI"
 
 pids=""
 if lsof -tiTCP:18765 -sTCP:LISTEN >/dev/null 2>&1; then
@@ -113,4 +115,5 @@ trap 'exit 130' INT TERM
   "$kino worker speaker --uri 'avfoundation::$MIC' --target host --feed cam-close --quality 0.95" \
   "$kino worker music" \
   ${ROBOT_FORNIX:+"$kino worker robot --addr $ROBOT_FORNIX --id $ROBOT_ID"} \
-  ${ROBOT_URI:+"$kino worker room --uri $ROBOT_URI --feed cam-robot --no-cards --desk 0,0,0,0 --mask-top 0 --mask-bottom 0"}
+  ${ROBOT_URI:+"$kino worker room --uri $ROBOT_URI --feed cam-robot --no-cards --desk 0,0,0,0 --mask-top 0 --mask-bottom 0"} \
+  ${G4_URI:+"$kino worker room --uri $G4_URI --feed cam-g4 --no-cards --desk 0,0,0,0"}

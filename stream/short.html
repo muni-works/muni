@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>muni short</title>
+<!--
+  Graphics for a vertical short (1080x1920), rendered once to a transparent
+  PNG by `kino short` and laid over the clip.
+  ?title=<caption>&kicker=<small line above it>&foot=<bottom line>
+  The two camera halves meet at y=960; the caption sits on that seam.
+-->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@500;600&display=swap");
+:root { --bg: #0b0907; --surface: #15110d; --line-hi: #4a3a2a; --text: #e8e1d2; --label: #a08d70; --orange: #ff6a00; --fault: #ff5a4a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; background: transparent; overflow: hidden; }
+body { font-family: "IBM Plex Sans", system-ui, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+.brand { position: absolute; top: 72px; left: 56px; display: flex; align-items: center; gap: 20px; background: var(--bg); padding: 18px 28px; }
+.brand .squiggle { width: 150px; color: var(--orange); }
+.brand b { font: 600 44px/1 "IBM Plex Sans", sans-serif; letter-spacing: -0.02em; }
+.caption { position: absolute; left: 56px; right: 56px; top: 960px; transform: translateY(-50%); background: var(--surface); border: 3px solid var(--line-hi); box-shadow: 12px 12px 0 var(--text); padding: 34px 40px 40px; }
+.kicker { display: inline-block; font: 600 34px/1 "IBM Plex Mono", monospace; background: var(--fault); color: var(--bg); padding: 8px 14px; margin-bottom: 22px; }
+.kicker:empty { display: none; }
+h1 { font: 600 78px/1.04 "IBM Plex Sans", sans-serif; letter-spacing: -0.03em; }
+.foot { position: absolute; bottom: 150px; left: 56px; font: 500 36px/1 "IBM Plex Mono", monospace; background: var(--bg); color: var(--label); padding: 14px 20px; }
+.foot:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="brand">
+  <svg class="squiggle" viewBox="-22 -20 812 342" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="40" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 20 240 L 20 100 C 20 50, 80 50, 100 50 C 140 50, 160 70, 160 100"/>
+      <path d="M 160 240 L 160 100"/>
+      <path d="M 160 100 C 160 50, 220 50, 240 50 C 280 50, 300 70, 300 100 L 300 240 C 300 270, 330 280, 370 280 C 410 280, 440 270, 440 240 L 440 100"/>
+      <path d="M 440 100 C 440 50, 500 50, 520 50 C 560 50, 600 70, 600 100 L 600 240 C 600 270, 630 280, 670 280 C 710 280, 740 270, 740 240 L 740 100"/>
+    </g>
+    <circle cx="740" cy="30" r="28" fill="currentColor"/>
+  </svg>
+  <b>Municipal Robotics</b>
+</div>
+<div class="caption"><div class="kicker" id="kicker"></div><h1 id="title"></h1></div>
+<div class="foot" id="foot"></div>
+<script>
+const p = new URLSearchParams(location.search);
+document.getElementById("title").textContent = p.get("title") || "";
+document.getElementById("kicker").textContent = p.get("kicker") || "";
+document.getElementById("foot").textContent = p.get("foot") ?? "github.com/muni-works";
+</script>
+</body>
+</html>

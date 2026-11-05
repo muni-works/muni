@@ -28,6 +28,7 @@ SCENES = [
     ("cam-wide", "wide"),
     ("cam-close", "close"),
     ("cam-robot", "robot"),
+    ("cam-g4", "g4"),
     ("screen-main", "screen"),
     ("starting", "starting"),
     ("brb", "brb"),
@@ -91,7 +92,7 @@ def item(src, idx, x=0, y=0, w=W, h=H, k=1.0, crop=None):
     }
 
 
-def build(base_url, ws, canvas, garage, robot_uri):
+def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
     cw, ch = canvas
     k = cw / W
     # The room: a fixed wide camera over RTSP.
@@ -104,6 +105,13 @@ def build(base_url, ws, canvas, garage, robot_uri):
     # The robot's own eyes, over RTSP.
     robot = source("ffmpeg_source", "robot eyes", {
         "is_local_file": False, "input": robot_uri, "input_format": "rtsp",
+        "ffmpeg_options": "rtsp_transport=tcp", "hw_decode": True,
+        "reconnect_delay_sec": 2, "buffering_mb": 1,
+        "restart_on_activate": False, "close_when_inactive": False,
+    }, muted=True)
+    # A second room camera (UniFi G4 via Frigate's restream), another angle.
+    g4 = source("ffmpeg_source", "g4", {
+        "is_local_file": False, "input": g4_uri, "input_format": "rtsp",
         "ffmpeg_options": "rtsp_transport=tcp", "hw_decode": True,
         "reconnect_delay_sec": 2, "buffering_mb": 1,
         "restart_on_activate": False, "close_when_inactive": False,
@@ -136,7 +144,7 @@ def build(base_url, ws, canvas, garage, robot_uri):
     ])
 
     overlays = {}
-    for scene in ("wide", "close", "robot", "screen", "starting", "brb", "end"):
+    for scene in ("wide", "close", "robot", "screen", "starting", "brb", "end"):  # cam-g4 uses the wide layout
         url = f"{base_url}/overlay.html?scene={scene}" + (f"&ws={ws}" if ws else "") + (f"&scale={k:g}" if k != 1 else "")
         overlays[scene] = source("browser_source", f"overlay · {scene}", {
             "url": url, "width": cw, "height": ch, "fps": 30,
@@ -145,7 +153,7 @@ def build(base_url, ws, canvas, garage, robot_uri):
 
     scenes = []
     for name, kind in SCENES:
-        overlay = overlays[kind]
+        overlay = overlays["wide" if kind == "g4" else kind]
         items = []
         if kind == "wide":
             items.append(item(cam, 1, k=k, crop=GARAGE_CROP))
@@ -153,6 +161,8 @@ def build(base_url, ws, canvas, garage, robot_uri):
             # The close-up full frame, the screen in the PiP: what you're talking about.
             items += [item(close, 1, k=k, crop={}),
                       item(screen, 2, PIP["x"], PIP["y"], PIP["w"], PIP["h"], k)]
+        elif kind == "g4":
+            items.append(item(g4, 1, k=k, crop={"crop_top": 40}))  # its burned-in clock
         elif kind == "robot":
             items += [item(cam, 1, k=k, crop=GARAGE_CROP),
                       item(robot, 2, EYES["x"], EYES["y"], EYES["w"], EYES["h"], k)]
@@ -186,7 +196,7 @@ def build(base_url, ws, canvas, garage, robot_uri):
         "scaling_enabled": False,
         "modules": {},
         "AuxAudioDevice1": mic,
-        "sources": [cam, close, robot, screen, screen_raw, *overlays.values(), *scenes],
+        "sources": [cam, close, robot, g4, screen, screen_raw, *overlays.values(), *scenes],
     }
 
 
@@ -195,7 +205,8 @@ if __name__ == "__main__":
     ap.add_argument("--base-url", default="http://localhost:18765", help="where stream/ is served")
     ap.add_argument("--garage", default=os.environ.get("GARAGE_URI", "rtsp://camera.local:554/stream"), help="room camera RTSP url (or GARAGE_URI)")
     ap.add_argument("--robot", default=os.environ.get("ROBOT_URI", "rtsp://robot.local:554/eyes"), help="robot camera RTSP url (or ROBOT_URI)")
+    ap.add_argument("--g4", default=os.environ.get("G4_URI", "rtsp://mew:8554/garage_g4_sub"), help="second room camera RTSP url (or G4_URI)")
     ap.add_argument("--canvas", default="1920x1080", help="OBS base canvas (Settings → Video), e.g. 3840x2160")
     ap.add_argument("--ws", default="ws://localhost:8766", help="kino overlay feed ('' to disable)")
     args = ap.parse_args()
-    print(json.dumps(build(args.base_url.rstrip("/"), args.ws, tuple(map(int, args.canvas.lower().split("x"))), args.garage, args.robot), indent=2))
+    print(json.dumps(build(args.base_url.rstrip("/"), args.ws, tuple(map(int, args.canvas.lower().split("x"))), args.garage, args.robot, args.g4), indent=2))
