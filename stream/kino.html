@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kino control</title>
+<!--
+  kino's control dock. Add in OBS: Docks → Custom Browser Docks →
+  http://localhost:18765/kino.html — or open it on a phone on the tailnet.
+  Reads kino's feed (?feed=, default ws://<host>:8766) and sends commands to
+  its control socket (?control=, default ws://<host>:8767).
+-->
+<style>
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap");
+:root {
+  --orange: #ff6a00; --fg: #e8e1d2; --muted: #a08d70; --bg: #0b0907; --el: #15110d; --line: #4a3a2a;
+  --ok: #7fb069; --fault: #e5484d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; background: var(--bg); color: var(--fg); font: 14px/1.4 "IBM Plex Sans", system-ui, sans-serif; }
+h3 { font: 400 12px "IBM Plex Mono", Menlo, monospace; color: var(--muted); margin: 20px 0 8px; }
+.top { display: flex; align-items: center; gap: 8px; font: 12px "IBM Plex Mono", Menlo, monospace; color: var(--muted); }
+.top .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fault); }
+.top.up .dot { background: var(--ok); }
+.top .scene { margin-left: auto; color: var(--fg); }
+button, input { font: inherit; color: var(--fg); background: var(--el); border: 1px solid var(--line); padding: 9px 10px; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--orange); outline-offset: 0; }
+button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+button:disabled { opacity: 0.4; cursor: default; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 0; }
+
+.privacy { border: 2px solid var(--line); padding: 12px; }
+.privacy .state { font: 600 22px/1.1 "IBM Plex Sans", sans-serif; margin-bottom: 4px; }
+.privacy .why { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.privacy.covered { border-color: var(--orange); }
+.privacy.covered .state { color: var(--orange); }
+.privacy.held { border-color: var(--fault); }
+.privacy.held .state { color: var(--fault); }
+#hold { width: 100%; padding: 14px; font-weight: 600; font-size: 16px; }
+#hold.on { background: var(--fault); border-color: var(--fault); color: var(--bg); }
+small { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="top" id="top"><span class="dot"></span><span id="conn">connecting</span><span class="scene" id="scene">–</span></div>
+
+<h3>Privacy</h3>
+<div class="privacy" id="privacy">
+  <div class="state" id="pstate">Unknown</div>
+  <div class="why" id="pwhy">Waiting for kino</div>
+  <button id="hold">Cover screen</button>
+  <small>Holds the cover on until you lift it, whatever the guard sees. Shortcut: H.</small>
+</div>
+
+<h3>Director</h3>
+<div class="row"><button id="auto">Auto</button></div>
+<div class="row" style="margin-top:6px" id="pins"></div>
+
+<h3>Cards</h3>
+<div class="row" id="cards"></div>
+
+<h3>Now</h3>
+<div class="row"><input id="now" placeholder="What you're working on"><button id="setNow" style="flex:0 0 auto">Set</button></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const host = location.hostname || "localhost";
+const FEED = params.get("feed") || `ws://${host}:8766`;
+const CONTROL = params.get("control") || `ws://${host}:8767`;
+const $ = (id) => document.getElementById(id);
+
+// kino feed id → button label. Cards are scenes too.
+const PINS = [["cam-wide", "Wide"], ["cam-close", "Close"], ["cam-robot", "Robot"], ["screen-main", "Screen"]];
+const CARDS = [["starting", "Starting"], ["brb", "Be right back"], ["end", "End"]];
+const state = { privacy: null, privacyHold: false, feed: null, reason: "" };
+
+let control = null;
+function connectControl() {
+  control = new WebSocket(CONTROL);
+  control.onopen = render;
+  control.onclose = () => { control = null; render(); setTimeout(connectControl, 1500); };
+}
+function send(cmd) {
+  if (control?.readyState === WebSocket.OPEN) control.send(JSON.stringify(cmd));
+}
+
+let feed = null;
+function connectFeed() {
+  feed = new WebSocket(FEED);
+  feed.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === "state") { Object.assign(state, msg.state); render(); }
+  };
+  feed.onclose = () => { feed = null; render(); setTimeout(connectFeed, 1500); };
+  feed.onopen = render;
+}
+
+function button(label, feed, onclick) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.dataset.feed = feed;
+  b.onclick = onclick;
+  return b;
+}
+for (const [id, label] of PINS) $("pins").append(button(label, id, () => send({ cmd: "pin", scene: id })));
+for (const [id, label] of CARDS) $("cards").append(button(label, id, () => send({ cmd: "card", scene: id })));
+$("auto").onclick = () => send({ cmd: "auto" });
+$("hold").onclick = () => send({ cmd: "hold", on: !state.privacyHold });
+$("setNow").onclick = () => { const text = $("now").value.trim(); if (text) send({ cmd: "now", text }); };
+$("now").onkeydown = (e) => { if (e.key === "Enter") $("setNow").click(); };
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "h" || e.key === "H") $("hold").click();
+});
+
+function render() {
+  const up = feed?.readyState === WebSocket.OPEN && control?.readyState === WebSocket.OPEN;
+  $("top").classList.toggle("up", up);
+  $("conn").textContent = up ? "kino" : feed?.readyState === WebSocket.OPEN ? "read-only (no control)" : "kino not running";
+  document.querySelectorAll("button").forEach((b) => (b.disabled = !up));
+
+  // Pinned: a cut kino made because of a card/pin marker, not the director.
+  const manual = state.reason?.startsWith("card ") && state.reason !== "card off";
+  $("scene").textContent = state.feed ? `${state.feed}${manual ? " · pinned" : ""}` : "–";
+  $("auto").classList.toggle("on", !manual);
+  document.querySelectorAll("[data-feed]").forEach((b) => b.classList.toggle("on", manual && b.dataset.feed === state.feed));
+
+  const p = $("privacy");
+  p.classList.toggle("covered", state.privacy === true);
+  p.classList.toggle("held", !!state.privacyHold);
+  $("hold").classList.toggle("on", !!state.privacyHold);
+  $("hold").textContent = state.privacyHold ? "Lift cover" : "Cover screen";
+  if (state.privacyHold) { $("pstate").textContent = "Held"; $("pwhy").textContent = "Covered until you lift it"; }
+  else if (state.privacy === true) { $("pstate").textContent = "Covered"; $("pwhy").textContent = "The guard saw something; it lifts when the screen reads clean"; }
+  else if (state.privacy === false) { $("pstate").textContent = "Clear"; $("pwhy").textContent = "Viewers see the screen, 500 ms behind"; }
+  else { $("pstate").textContent = "Unknown"; $("pwhy").textContent = up ? "No word from the guard yet; OBS keeps it covered" : "Waiting for kino"; }
+}
+
+connectFeed();
+connectControl();
+render();
+</script>
+</body>
+</html>

@@ -37,6 +37,17 @@ Graphics and cuts run themselves. kino gets three inputs from `live.sh`:
 
 The screen source is parked off-canvas in every scene so OBS keeps it updating. The desk zone is `--desk 0.27,0.10,0.48,0.55` on the garage frame. With the garage door open the camera is blind, so kino stays on "starting". The control dock is optional, for titles or a step list.
 
+## Control dock
+
+`http://localhost:18765/kino.html` as an OBS custom browser dock (Docks → Custom Browser Docks): kino's own controls, over its feed (8766) and control socket (8767).
+
+- **Privacy**: whether the screen is covered, and a hold (button or `H`) that keeps it covered until you lift it, whatever the guard sees. The hold is a file (`$TMPDIR/kino-privacy-hold`), so it survives kino restarts.
+- **Director**: auto, or pin one scene (wide, close, robot, screen) until you press auto.
+- **Cards**: starting, be right back, end.
+- **Now**: the task line on the overlay.
+
+Each press is logged as a marker (`card: screen-main`, `privacy: hold on`, `now: …`). The control socket only listens on localhost: anyone who can reach it can cut the stream and lift a hold. The older `control.html` (titles, step list, ticker) still works alongside it.
+
 ## Recording and chapters
 
 Footage lives on the store (`STORE`, default `mew:/mnt/data/cam/muni-lab`), one folder per stream:
