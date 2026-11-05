@@ -313,9 +313,11 @@ function render() {
   document.body.classList.toggle("scene-robot", state.scene === "robot");
   document.querySelector(".frame.pip").style.display = pip ? "" : "none";
   document.querySelector(".frame.eyes").style.display = state.scene === "robot" ? "" : "none";
+  // The robot's camera is in these scenes in OBS whether or not its state
+  // feed is up, so its frame always is too.
   const robotUp = state.robot && typeof state.robot === "object";
-  document.querySelector(".frame.mini").style.display = robotUp && ["wide", "close", "screen"].includes(state.scene) ? "" : "none";
-  if (robotUp) $("miniLabel").textContent = `${state.robot.id || "robot"} · eyes`;
+  document.querySelector(".frame.mini").style.display = ["wide", "close", "screen"].includes(state.scene) ? "" : "none";
+  $("miniLabel").textContent = `${(robotUp && state.robot.id) || params.get("robot") || "k1"} · eyes`;
   $("pipLabel").textContent = pip || "";
 
   $("show").textContent = state.show;

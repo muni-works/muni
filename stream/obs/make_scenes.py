@@ -132,6 +132,8 @@ def build(base_url, ws, canvas, garage, robot_uri, g4_uri):
         # worker reads `screen-raw` live: blocks over sensitive lines
         # (`privacy blocks`), this cover for the whole screen.
         # Saved enabled: covered until the worker vouches for it.
+        # Down to the canvas first: the delay buffers ~36 frames, 2 GB at 5K.
+        source("scale_filter", "scale to 4K", {"resolution": f"{cw}x{ch}", "sampling": "bilinear"}),
         source("gpu_delay", "delay", {"delay_ms": 1200}),
         source("color_filter_v2", "privacy", {"color_multiply": 0, "brightness": -1.0}),
     ])
