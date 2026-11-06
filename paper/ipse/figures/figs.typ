@@ -22,6 +22,13 @@
 #let s-xs = 6.5pt
 #let s-sm = 7.5pt
 
+// Web only: motion hooks. post.css picks the shapes it animates by color, so a tagged
+// shape keeps its color with n subtracted from its alpha (invisible), and overlays are
+// drawn only in the HTML build. The PDF is untouched.
+#let web = sys.inputs.at("target", default: "pdf") == "html"
+#let tag(c, n) = if web { let (r, g, b, a) = c.rgb().components(); rgb(r, g, b, int(calc.round(a / 100% * 255)) - n) } else { c }
+#let overlay(body) = if web { body }
+
 #let lbl(pos, body, anchor: "center", fill: c-label, size: s-xs, font: mono-m, angle: 0deg) = cetz.draw.content(pos, anchor: anchor, angle: angle, text(font: font, size: size, fill: fill, tracking: 0.04em, body))
 
 // ---- the cover: growth rings ----------------------------------------------------
@@ -181,6 +188,15 @@
   node((0, -1.25), (2.6, 0.45), [offspring], ([genome], [motor skills]), dashed: true)
   arrow((1.3, 1.85), (1.3, 0.5), dash: "dashed")
   arrow((-0.05, 5.2), (-0.35, 5.2), (-0.35, -0.4), (-0.05, -0.4), dash: "dashed")
+  // web: an orange pulse travels life, sleep, the write-back and the epigenome (post.css)
+  overlay({
+    let glow(n) = (paint: tag(c-sel, n), thickness: 1.1pt)
+    rect((6.65, 3.3), (11.93, 4.35), stroke: glow(1))
+    line((9.3, 3.25), (9.3, 2.4), stroke: glow(2))
+    rect((6.65, 1.3), (11.93, 2.35), stroke: glow(3))
+    line((6.6, 1.6), (2.95, 1.6), (2.95, 2.3), (2.65, 2.3), stroke: glow(4))
+    rect((0, 1.9), (2.6, 3.7), stroke: glow(5))
+  })
   // what stays with the individual
   rect((3.2, -1.25), (11.93, 0.45), fill: none, stroke: (paint: c-line-hi, thickness: 0.5pt, dash: "dotted"))
   lbl((3.45, -0.15), [NEVER INHERITED], anchor: "west", fill: c-text, font: mono-sb)
@@ -216,24 +232,26 @@
   let g = 0.07
   let X(i) = i * (w + g)
   // a small network glyph: three layers of nodes, fully connected
-  let net(cx, cy) = {
+  let net(cx, cy, n) = {
     let layers = ((-0.42, (-0.16, 0.0, 0.16)), (0.0, (-0.08, 0.08)), (0.42, (-0.16, 0.0, 0.16)))
     for li in range(2) {
       let (x0, ys0) = layers.at(li)
       let (x1, ys1) = layers.at(li + 1)
-      for y0 in ys0 { for y1 in ys1 { line((cx + x0, cy + y0), (cx + x1, cy + y1), stroke: 0.25pt + c-sel.transparentize(45%)) } }
+      for y0 in ys0 { for y1 in ys1 { line((cx + x0, cy + y0), (cx + x1, cy + y1), stroke: 0.25pt + tag(c-sel.transparentize(45%), n)) } }
     }
-    for (x, ys) in layers { for y in ys { circle((cx + x, cy + y), radius: 0.035, fill: c-sel, stroke: none) } }
+    for (x, ys) in layers { for y in ys { circle((cx + x, cy + y), radius: 0.035, fill: tag(c-sel, n), stroke: none) } }
   }
   lbl((0, 5.0), [TODAY · HAND-WRITTEN], anchor: "west", fill: c-text, font: mono-sb)
   for (i, name) in organs.enumerate() {
     let x = X(i)
-    rect((x, 3.75), (x + w, 4.7), fill: c-surface, stroke: 0.55pt + c-line-hi)
-    let n = name.len()
-    for (j, l) in name.enumerate() { ftxt((x + w / 2, 4.22 + (n - 1) * 0.14 - j * 0.28), l, fill: c-text) }
+    // tags 1..8: post.css cross-fades organ i into its network, one after another
+    let n = i + 1
+    rect((x, 3.75), (x + w, 4.7), fill: tag(c-surface, n), stroke: 0.55pt + tag(c-line-hi, n))
+    let k = name.len()
+    for (j, l) in name.enumerate() { ftxt((x + w / 2, 4.22 + (k - 1) * 0.14 - j * 0.28), l, fill: tag(c-text, n)) }
     farrow((x + w / 2, 3.7), (x + w / 2, 2.85), dash: "dashed")
-    rect((x, 1.75), (x + w, 2.8), fill: c-sel.transparentize(90%), stroke: 0.55pt + c-sel)
-    net(x + w / 2, 2.27)
+    rect((x, 1.75), (x + w, 2.8), fill: tag(c-sel.transparentize(90%), n), stroke: 0.55pt + tag(c-sel, n))
+    net(x + w / 2, 2.27, n)
     line((x + w / 2, 1.7), (x + w / 2, 1.05), stroke: 0.55pt + c-label)
   }
   lbl((0, 3.27), box(fill: c-bg, inset: (right: 4pt, y: 2pt))[LATER · LEARNED], anchor: "west", fill: c-sel, font: mono-sb)
@@ -278,16 +296,23 @@
   line((7.65, 0.8), (7.95, 0.8), stroke: (paint: c-label, thickness: 0.55pt, dash: "dashed"))
   ftxt((8.35, 1.65), [recruits], fill: c-sel)
   ftxt((8.35, 0.6), [words])
+  // web: flow from interoception up to the slow latent, and now and then words come back (post.css)
+  overlay({
+    let glow(n, dash: none) = (paint: tag(c-sel, n), thickness: 1.0pt, dash: dash)
+    line((2.8, 3.1), (3.6, 3.75), stroke: glow(1))
+    line((5.0, 3.2), (5.0, 2.4), stroke: glow(2))
+    line((8.75, 0.8), (7.65, 0.8), stroke: glow(3, dash: "dashed"))
+  })
 })
 
 // ---- Fig 4: the surprise loop ---------------------------------------------------------------
 #let fig-surprise() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  fnode((0, 3.2), (2.5, 4.5), [medulla], ([sends the command],))
+  fnode((0, 3.2), (2.3, 4.5), [medulla], ([sends the command],))
   fnode((3.6, 3.2), (6.2, 4.5), [body and world], ([what happens],))
   fnode((3.6, 0.9), (6.2, 2.2), [forward model], ([one step · phyz at first],))
-  farrow((2.55, 3.85), (3.55, 3.85))
-  ftxt((3.05, 4.07), [command])
+  farrow((2.35, 3.85), (3.55, 3.85))
+  ftxt((2.95, 4.07), [command])
   farrow((1.25, 3.15), (1.25, 1.55), (3.55, 1.55), paint: c-sel)
   lbl((1.35, 2.35), [EFFERENCE COPY], fill: c-sel, anchor: "west")
   // the comparator
@@ -295,9 +320,9 @@
   circle((qx, qy), radius: 0.26, fill: c-surface, stroke: 0.55pt + c-text)
   lbl((qx, qy), [−], fill: c-text, size: 9pt, font: mono-sb)
   farrow((6.25, 3.85), (qx, 3.85), (qx, qy + 0.3))
-  ftxt((6.68, 4.07), [sensed])
+  ftxt((7.27, 3.5), [sensed], anchor: "west")
   farrow((6.25, 1.55), (qx, 1.55), (qx, qy - 0.3))
-  ftxt((6.68, 1.33), [predicted])
+  ftxt((7.27, 1.9), [predicted], anchor: "west")
   // surprise, weighted by precision
   fnode((8.0, 2.1), (12.2, 3.3), [surprise], ([a typed stream for each organ],), hot: true)
   farrow((qx + 0.3, qy), (7.95, qy), paint: c-sel)
@@ -317,4 +342,14 @@
     farrow((x + ow / 2, 1.6), (x + ow / 2, 1.25))
   }
   lbl((8.0, 0.2), [SURPRISE DRIVES], anchor: "west")
+  // web: dashes travel the loop and the comparator pulses (post.css)
+  overlay({
+    let ants(n) = (paint: tag(c-sel, n), thickness: 0.9pt, dash: (array: (2.2pt, 4.4pt)))
+    line((2.35, 3.85), (3.55, 3.85), stroke: ants(1))
+    line((1.25, 3.15), (1.25, 1.55), (3.55, 1.55), stroke: ants(1))
+    line((6.25, 3.85), (qx, 3.85), (qx, qy + 0.3), stroke: ants(1))
+    line((6.25, 1.55), (qx, 1.55), (qx, qy - 0.3), stroke: ants(1))
+    line((qx + 0.3, qy), (7.95, qy), stroke: ants(1))
+    circle((qx, qy), radius: 0.26, stroke: (paint: tag(c-sel, 2), thickness: 1.2pt))
+  })
 })

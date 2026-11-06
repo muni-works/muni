@@ -10,7 +10,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const posts = JSON.parse(readFileSync(join(web, "posts.json"), "utf8"));
+// `npm run posts -- <slug> ...` builds only those posts.
+const only = process.argv.slice(2);
+const posts = JSON.parse(readFileSync(join(web, "posts.json"), "utf8")).filter((p) => !only.length || only.includes(p.slug));
 const contentDir = join(web, "src/content/posts");
 const pdfDir = join(web, "public/research");
 mkdirSync(contentDir, { recursive: true });
@@ -67,7 +69,8 @@ for (const post of posts) {
   writeFileSync(join(contentDir, `${post.slug}.html`), body);
   execFileSync("rm", [htmlOut]);
 
-  // Print: the PDF, linked from the post
+  // Print: the PDF, linked from the post. A draft gets no PDF in public/: public/ is deployed.
+  if (post.draft) { console.log(`built ${post.slug} (draft, no PDF)`); continue; }
   const pdfOut = join(pdfDir, `${post.slug}.pdf`);
   execFileSync("typst", ["compile", ...common, src, pdfOut], { stdio: "inherit" });
 

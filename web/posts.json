@@ -30,5 +30,17 @@
     "root": "../paper/ribt",
     "source": "ribt.typ",
     "cover": "ridgelines"
+  },
+  {
+    "slug": "ipse",
+    "title": "Interoceptive Predictive Self-Emergence",
+    "subtitle": "Measuring behavior-invariant self-representation in a developmentally trained humanoid",
+    "date": "2026-11-06",
+    "author": "Cam Pedersen",
+    "description": "Draft. IPSE grows a mind on the K1 instead of configuring one.",
+    "root": "../paper/ipse",
+    "source": "ipse.typ",
+    "cover": "growth-rings",
+    "draft": true
   }
 ]

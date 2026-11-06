@@ -132,6 +132,13 @@
 #show cite: set text(fill: c-label)
 
 #import "figures/figs.typ": rings, ring-stats
+// Web figures: drawn bodies become inline SVG via html.frame (as ribt.typ); tables stay <table>s.
+#show figure: it => if web and it.kind != table {
+  let lab = if it.has("label") { str(it.label) } else { "" }
+  let body = html.frame(block(width: 4.8in, fill: c-bg, inset: 6pt, { set math.equation(alt: "in-frame"); it.body }))
+  let cap = if it.caption != none { html.elem("figcaption", [#html.elem("span", attrs: (class: "fig-label"))[Fig #context it.counter.display(it.numbering)] #it.caption.body]) }
+  html.elem("figure", attrs: if lab == "" { (class: "narrow") } else { (id: lab, class: "narrow") }, { body; cap })
+} else { it }
 
 
 // ---- title page ---------------------------------------------------------------

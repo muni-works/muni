@@ -4,11 +4,11 @@ import { Footer, FloatingHeader } from "@/components/layout";
 import { PostCover } from "@/components/blog/PostCover";
 import { PostRail } from "@/components/blog/PostRail";
 import { coverFor } from "@/components/blog/covers";
-import { formatDate, getPost, getPostHtml, posts } from "@/lib/posts";
+import { formatDate, getPost, getPostHtml, pagePosts } from "@/lib/posts";
 import "@/styles/post.css";
 
 export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
+  return pagePosts.map((p) => ({ slug: p.slug }));
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
