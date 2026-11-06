@@ -131,6 +131,8 @@
 }
 #show cite: set text(fill: c-label)
 
+#import "figures/figs.typ": rings, ring-stats
+
 
 // ---- title page ---------------------------------------------------------------
 #if not web {page(margin: (x: 0.75in, top: 0.7in, bottom: 0.65in))[
@@ -141,6 +143,12 @@
     caps[November 2026 · Draft])
   #v(1.6em)
   #image("images/muni-logo.svg", width: 0.95in)
+  #v(0.3in)
+  #align(center, rings())
+  #v(0.1in)
+  #grid(columns: (1fr, auto), align: (left, right),
+    caps[One ring per day of the K1 · #ring-stats.n days · #ring-stats.on with a record],
+    caps(fill: c-sel)[#calc.round(ring-stats.dist) m walked])
   #v(1fr)
   #move(dx: -0.045 * s-display, text(font: sans-sb, size: s-display, tracking: -0.02em)[Interoceptive\ Predictive\ Self-Emergence])
   #v(0.5em)

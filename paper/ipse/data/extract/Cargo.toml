@@ -1,0 +1,8 @@
+[package]
+name = "rings"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+ipse-deploy-sys = { path = "/Users/cam/Developer/ipse/crates/ipse-deploy-sys" }
+serde_json = "1"
+[workspace]
