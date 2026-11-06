@@ -5,7 +5,22 @@ forward model, initially the phyz simulator, predicts the next interoceptive and
 exteroceptive observation. The difference from what was sensed is published as a
 typed surprise stream for each organ. Surprise is the simplest form of the
 free-energy signal, and it is available before any world model is learned.
-Insula, the first organ that computes it, is merged (ipse \#797).
+Insula is the organ that computes it (ipse \#797). Joint predictions come from the
+fitted phyz K1. Phyz does not model the IMU, battery or temperature, so for those
+insula predicts the last reading and labels the channel that way.
+
+*Development data, not a result.* We replayed all 39 recorded sessions through
+insula (ipse \#797, \#799, \#800). Joints are scored only on the 9 sessions under
+our own walk policy, because the vendor walk publishes no joint targets. Without
+labels, joint surprise flags the jolt when our policy takes over a stand, at z about
+20 on every such session, and the jolt on exit in the one session that has one. A
+human catch during a walk does not separate from normal walking: its peak z is
+2.6 to 3.5, against 3.0 to 4.8 on clean walks over the same window. Two causes are
+likely. The body stream on these recordings is sampled at 50 Hz, which aliases the
+left ankle's 10 to 20 Hz ringing and smears short events. Quiet walking also reads
+z 1.6 to 1.8 instead of 1, consistent with a shift between the day the model was
+fitted and the days the sessions were recorded. None of these sessions counts
+toward E1, which scores only recordings made after its filing.
 
 == Precision as global modulators
 Arousal, fatigue and curiosity are latched scalar streams. They set precision, the

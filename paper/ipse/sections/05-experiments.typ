@@ -17,8 +17,8 @@ places), by a one-sided permutation test at $p < 0.01$. H2: the gap grows with
 operating time. H3: a simulated K1 that runs only one behavior shows a smaller gap.
 
 *Controls.* The pre-registration fixes a shuffle control, recomputing $S_c$ with
-behavior labels permuted 10 000 times, and the constant-behavior control in H3. We add
-two nulls, to be filed as amendments before the first scoring. An untrained network
+behavior labels permuted 10 000 times, and the constant-behavior control in H3. Amendment 1 (ipse \#802), filed before any
+scoring, adds two nulls. An untrained network
 of the same architecture tests whether stability exists before any experience. The
 hand-written organs, scored with the same statistic, test whether our own code
 already looks like a self. If either null passes H1, the measure reads architecture,
