@@ -11,3 +11,10 @@ network. The brainstem stays innate.
 *Limits.* This is one robot in one indoor garage, with little data. Organs copied
 from logs are vulnerable to covariate shift, so joint training on surprise is
 required, not optional.
+
+#import "../figures/figs.typ": placeholder
+#figure(
+  placeholder[Inheritance][What passes from one robot to the next (genome, motor
+  skills) and what stays with the individual (slow latent, episodic memory).],
+  caption: [Placeholder. Inheritance across generations.],
+) <fig-inherit>

@@ -18,9 +18,12 @@ The robot will select actions by expected free energy over the slow latent, usin
 vector-quantized abstract actions to keep the search tractable @fujii_murata.
 // Phase 2.
 
-#import "../figures/figs.typ": placeholder
+#import "../figures/figs.typ": fig-surprise
 #figure(
-  placeholder[Fig 4 · surprise loop][The efference copy feeds a forward prediction, the
-  prediction is subtracted from what was sensed, and precision weights the error.],
-  caption: [Placeholder. The surprise loop.],
+  fig-surprise(),
+  caption: [The surprise loop. Medulla sends a command to the body and an efference copy
+  to a one-step forward model, at first the phyz simulator. The comparator subtracts the
+  prediction from what was sensed, and the difference is the surprise stream, one for
+  each organ. Precision, set by arousal, fatigue and curiosity, weights each error.
+  Surprise drives attention, chooses what sleep replays, and is the signal E0 reads.],
 ) <fig-surprise>

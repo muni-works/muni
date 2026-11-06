@@ -25,13 +25,13 @@ scratch. We measure how long each takes to reach the same competence.
 
 #import "../figures/figs.typ": placeholder
 #figure(
-  placeholder[Fig 5 · E0 self-probe][The probe that reads a behavior-invariant self
+  placeholder[E0 self-probe][The probe that reads a behavior-invariant self
   representation while skills change.],
   caption: [Placeholder. The E0 self-probe.],
 ) <fig-e0>
 
 #figure(
-  placeholder[Fig 6 · E2 nights][The nights design: days, sleep conditions and the
+  placeholder[E2 nights][The nights design: days, sleep conditions and the
   control.],
   caption: [Placeholder. The E2 nights design.],
 ) <fig-e2>

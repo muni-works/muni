@@ -195,3 +195,126 @@
   v(0.6em)
   text(font: sans, size: s-sm, fill: c-label, body)
 })
+
+// ---- shared helpers for the box-and-arrow figures -------------------------------------
+#let farrow(..pts, paint: c-label, dash: none) = cetz.draw.line(..pts, mark: (end: "stealth", fill: paint, scale: 0.6), stroke: (paint: paint, thickness: 0.55pt, dash: dash))
+#let ftxt(pos, body, fill: c-label, anchor: "center", angle: 0deg) = lbl(pos, body, fill: fill, font: sans, anchor: anchor, angle: angle)
+#let fnode(a, b, title, lines, hot: false, paint: none, dashed: false) = {
+  let p = if paint != none { paint } else if hot { c-sel } else { c-line-hi }
+  cetz.draw.rect(a, b, fill: if hot { c-sel.transparentize(90%) } else if paint != none { paint.transparentize(90%) } else { c-surface }, stroke: (paint: p, thickness: 0.55pt, dash: if dashed { "dashed" } else { none }))
+  let x = (a.at(0) + b.at(0)) / 2
+  let top = b.at(1)
+  lbl((x, top - 0.3), upper(title), fill: if paint != none { paint } else if hot { c-sel } else { c-text }, font: mono-sb)
+  for (j, l) in lines.enumerate() { ftxt((x, top - 0.68 - j * 0.3), l) }
+}
+
+// ---- Fig 2: from the developmental scaffold to learned organs ----------------------------
+#let fig-organs() = cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+  let organs = (([vestibular],), ([memory],), ([hippocampus], [map]), ([cortex],), ([occipital],), ([cerebellum],), ([amygdala],), ([medulla], [door]))
+  let w = 1.46
+  let g = 0.07
+  let X(i) = i * (w + g)
+  // a small network glyph: three layers of nodes, fully connected
+  let net(cx, cy) = {
+    let layers = ((-0.42, (-0.16, 0.0, 0.16)), (0.0, (-0.08, 0.08)), (0.42, (-0.16, 0.0, 0.16)))
+    for li in range(2) {
+      let (x0, ys0) = layers.at(li)
+      let (x1, ys1) = layers.at(li + 1)
+      for y0 in ys0 { for y1 in ys1 { line((cx + x0, cy + y0), (cx + x1, cy + y1), stroke: 0.25pt + c-sel.transparentize(45%)) } }
+    }
+    for (x, ys) in layers { for y in ys { circle((cx + x, cy + y), radius: 0.035, fill: c-sel, stroke: none) } }
+  }
+  lbl((0, 5.0), [TODAY · HAND-WRITTEN], anchor: "west", fill: c-text, font: mono-sb)
+  for (i, name) in organs.enumerate() {
+    let x = X(i)
+    rect((x, 3.75), (x + w, 4.7), fill: c-surface, stroke: 0.55pt + c-line-hi)
+    let n = name.len()
+    for (j, l) in name.enumerate() { ftxt((x + w / 2, 4.22 + (n - 1) * 0.14 - j * 0.28), l, fill: c-text) }
+    farrow((x + w / 2, 3.7), (x + w / 2, 2.85), dash: "dashed")
+    rect((x, 1.75), (x + w, 2.8), fill: c-sel.transparentize(90%), stroke: 0.55pt + c-sel)
+    net(x + w / 2, 2.27)
+    line((x + w / 2, 1.7), (x + w / 2, 1.05), stroke: 0.55pt + c-label)
+  }
+  lbl((0, 3.27), box(fill: c-bg, inset: (right: 4pt, y: 2pt))[LATER · LEARNED], anchor: "west", fill: c-sel, font: mono-sb)
+  ftxt((X(5) - g / 2, 3.27), box(fill: c-bg, inset: (x: 4pt, y: 2pt))[each network is trained on its organ's recorded inputs and outputs], fill: c-label)
+  // the bus stays
+  let xe = X(7) + w
+  rect((0, 0.7), (xe, 1.05), fill: c-surface, stroke: 0.55pt + c-label)
+  lbl((xe / 2, 0.875), [TYPED LATCHED BUS · THE INTERFACE STAYS], fill: c-text)
+  // the body interface and the brainstem, both under the bus
+  line((2.2, 0.65), (2.2, 0.2), stroke: 0.55pt + c-label)
+  fnode((0, -1.0), (4.4, 0.2), [body interface], ([K1 · G1 · tape · simulator],))
+  line((X(6) + 0.6, 0.65), (X(6) + 0.6, 0.2), stroke: 0.55pt + c-fault)
+  fnode((X(4), -1.0), (xe, 0.2), [brainstem], ([innate · never learned · never overridden],), paint: c-fault)
+})
+
+// ---- Fig 3: the four pillars ---------------------------------------------------------------
+#let fig-pillars() = cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+  // 1 interoception
+  fnode((0, 1.4), (2.75, 3.8), [interoception], ([battery], [joint temperature], [motor current], [IMU]))
+  ftxt((1.375, 1.1), [enters as observation])
+  // 2 timescales: MTRSSM
+  rect((3.35, 0.15), (7.9, 5.05), fill: none, stroke: (paint: c-line-hi, thickness: 0.5pt, dash: "dotted"))
+  lbl((3.5, 4.82), [MTRSSM], anchor: "west", fill: c-text, font: mono-sb)
+  fnode((3.65, 3.25), (7.6, 4.45), [fast latent], ([sensorimotor dynamics],))
+  fnode((3.65, 0.45), (7.6, 2.35), [slow latent · workspace], ([situation and state of being], [capacity-limited broadcast]), hot: true)
+  farrow((2.8, 3.1), (3.6, 3.75))
+  farrow((2.8, 2.1), (3.6, 1.55))
+  farrow((5.0, 3.2), (5.0, 2.4))
+  farrow((6.3, 2.4), (6.3, 3.2))
+  ftxt((4.95, 2.8), [abstracts], anchor: "east")
+  ftxt((6.35, 2.8), [sets context], anchor: "west")
+  // 3 episodic memory, keyed by the slow latent
+  fnode((8.8, 3.2), (12.2, 4.6), [episodic memory], ([keyed by the slow latent],))
+  farrow((7.65, 2.1), (8.75, 3.45), paint: c-sel)
+  ftxt((8.4, 2.6), [key], fill: c-sel, anchor: "west")
+  // 4 inner speech, recruited by the workspace
+  fnode((8.8, 0.3), (12.2, 1.95), [inner speech], ([a local language model], [one faculty, not the planner]))
+  farrow((7.95, 1.45), (8.75, 1.45), paint: c-sel)
+  farrow((8.75, 0.8), (7.95, 0.8), dash: "dashed")
+  line((7.65, 1.45), (7.95, 1.45), stroke: 0.55pt + c-sel)
+  line((7.65, 0.8), (7.95, 0.8), stroke: (paint: c-label, thickness: 0.55pt, dash: "dashed"))
+  ftxt((8.35, 1.65), [recruits], fill: c-sel)
+  ftxt((8.35, 0.6), [words])
+})
+
+// ---- Fig 4: the surprise loop ---------------------------------------------------------------
+#let fig-surprise() = cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+  fnode((0, 3.2), (2.5, 4.5), [medulla], ([sends the command],))
+  fnode((3.6, 3.2), (6.2, 4.5), [body and world], ([what happens],))
+  fnode((3.6, 0.9), (6.2, 2.2), [forward model], ([one step · phyz at first],))
+  farrow((2.55, 3.85), (3.55, 3.85))
+  ftxt((3.05, 4.07), [command])
+  farrow((1.25, 3.15), (1.25, 1.55), (3.55, 1.55), paint: c-sel)
+  lbl((1.35, 2.35), [EFFERENCE COPY], fill: c-sel, anchor: "west")
+  // the comparator
+  let (qx, qy) = (7.15, 2.7)
+  circle((qx, qy), radius: 0.26, fill: c-surface, stroke: 0.55pt + c-text)
+  lbl((qx, qy), [−], fill: c-text, size: 9pt, font: mono-sb)
+  farrow((6.25, 3.85), (qx, 3.85), (qx, qy + 0.3))
+  ftxt((6.68, 4.07), [sensed])
+  farrow((6.25, 1.55), (qx, 1.55), (qx, qy - 0.3))
+  ftxt((6.68, 1.33), [predicted])
+  // surprise, weighted by precision
+  fnode((8.0, 2.1), (12.2, 3.3), [surprise], ([a typed stream for each organ],), hot: true)
+  farrow((qx + 0.3, qy), (7.95, qy), paint: c-sel)
+  fnode((8.0, 4.0), (12.2, 5.2), [precision], ([arousal · fatigue · curiosity],))
+  farrow((10.1, 3.95), (10.1, 3.35))
+  ftxt((10.2, 3.64), [weights each error], anchor: "west")
+  // what surprise drives
+  let outs = ([attention], [sleep replay], [E0])
+  let ow = 1.33
+  let xs = range(3).map(j => 8.0 + j * (ow + 0.1))
+  line((10.1, 2.05), (10.1, 1.6), stroke: 0.55pt + c-label)
+  line((xs.at(0) + ow / 2, 1.6), (xs.at(2) + ow / 2, 1.6), stroke: 0.55pt + c-label)
+  for (j, o) in outs.enumerate() {
+    let x = xs.at(j)
+    rect((x, 0.5), (x + ow, 1.2), fill: c-surface, stroke: 0.55pt + c-line-hi)
+    ftxt((x + ow / 2, 0.85), o, fill: c-text)
+    farrow((x + ow / 2, 1.6), (x + ow / 2, 1.25))
+  }
+  lbl((8.0, 0.2), [SURPRISE DRIVES], anchor: "west")
+})

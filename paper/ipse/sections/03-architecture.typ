@@ -1,4 +1,4 @@
-#import "../figures/figs.typ": fig-lifeform, placeholder
+#import "../figures/figs.typ": fig-lifeform, fig-organs, fig-pillars
 = Architecture
 // §3 uses the four pillars as headings (IPSE.md §6a). Fig. 1: lifeform diagram.
 
@@ -25,9 +25,12 @@ for the network that replaces it.
 // Status: merged (#753–#794); stack test 20/20 on K1 and G1; not yet run on the robot.
 
 #figure(
-  placeholder[Fig 2 · scaffold to learned organs][Each hand-written organ beside the
-  network trained on its recorded inputs and outputs, with the swap order.],
-  caption: [Placeholder. Hand-written organs and the learned networks that replace them.],
+  fig-organs(),
+  caption: [From the developmental scaffold to learned organs. Each of the eight
+  hand-written organs records its inputs and outputs while the robot lives, and a
+  network trained on that record replaces it. The typed latched bus stays the interface
+  throughout, so a learned organ reads and writes the same streams as the code it
+  replaces. The brainstem is never learned.],
 ) <fig-organs>
 
 == Interoception
@@ -46,9 +49,11 @@ local language model provides inner speech. The workspace recruits it as one fac
 among others, and it does not plan.
 
 #figure(
-  placeholder[Fig 3 · four pillars][Interoception, the fast and slow latents, the
-  workspace, and inner speech, with the streams that connect them.],
-  caption: [Placeholder. The four pillars of the architecture.],
+  fig-pillars(),
+  caption: [The four pillars. Interoception enters as observation and feeds a fast and a
+  slow latent (MTRSSM). The slow latent is the capacity-limited workspace and the key
+  for episodic memory. The workspace recruits inner speech, a local language model, as
+  one faculty. Inner speech does not plan.],
 ) <fig-pillars>
 
 == Selfhood
@@ -60,9 +65,3 @@ that persists while the robot acquires skills.
 and the body plan. *Epigenome:* learned networks that sleep rewrites and offspring can
 inherit. *Brainstem:* the small innate core (medulla, deadman and hardware e-stop) that
 keeps the body alive. Learned organs may ask it for actions but can never override it.
-
-#figure(
-  placeholder[Fig 7 · inheritance][What passes from one robot to the next (genome,
-  motor skills) and what stays with the individual (slow latent, episodic memory).],
-  caption: [Placeholder. Inheritance across generations.],
-) <fig-inherit>
