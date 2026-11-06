@@ -191,6 +191,7 @@
 #include "sections/06-lesion.typ"
 #include "sections/045-ethics.typ"
 #include "sections/07-discussion.typ"
+#include "sections/08-program.typ"
 
 #heading(outlined: true, numbering: none)[References]
 #show bibliography: it => { show "?.": "?"; show "!.": "!"; it }

@@ -501,22 +501,23 @@ html.post-rail-on::-webkit-scrollbar { display: none; }
   .post #fig-lifeform [stroke="#ff5f00fb"] { animation: ipse-pulse 11s ease-in-out 2.9s infinite; }
   .post #fig-lifeform [stroke="#ff5f00fa"] { animation: ipse-pulse 11s ease-in-out 4.0s infinite; }
   /* Fig 2: each organ fades into its network, left to right, then holds */
-  .post #fig-organs :is([fill="#15110dfe"], [stroke="#4a3a2afe"], [fill="#e8e1d2fe"]) { animation: ipse-fade-out 2.4s ease-in-out 1.9s both; }
-  .post #fig-organs :is([stroke="#ff5f00fe"], [fill="#ff5f00fe"], [fill="#ff5f0019"], [stroke="#ff5f008b"]) { animation: ipse-fade-in 2.4s ease-in-out 1.9s both; }
-  .post #fig-organs :is([fill="#15110dfd"], [stroke="#4a3a2afd"], [fill="#e8e1d2fd"]) { animation: ipse-fade-out 2.4s ease-in-out 2.8s both; }
-  .post #fig-organs :is([stroke="#ff5f00fd"], [fill="#ff5f00fd"], [fill="#ff5f0018"], [stroke="#ff5f008a"]) { animation: ipse-fade-in 2.4s ease-in-out 2.8s both; }
-  .post #fig-organs :is([fill="#15110dfc"], [stroke="#4a3a2afc"], [fill="#e8e1d2fc"]) { animation: ipse-fade-out 2.4s ease-in-out 3.7s both; }
-  .post #fig-organs :is([stroke="#ff5f00fc"], [fill="#ff5f00fc"], [fill="#ff5f0017"], [stroke="#ff5f0089"]) { animation: ipse-fade-in 2.4s ease-in-out 3.7s both; }
-  .post #fig-organs :is([fill="#15110dfb"], [stroke="#4a3a2afb"], [fill="#e8e1d2fb"]) { animation: ipse-fade-out 2.4s ease-in-out 4.6s both; }
-  .post #fig-organs :is([stroke="#ff5f00fb"], [fill="#ff5f00fb"], [fill="#ff5f0016"], [stroke="#ff5f0088"]) { animation: ipse-fade-in 2.4s ease-in-out 4.6s both; }
-  .post #fig-organs :is([fill="#15110dfa"], [stroke="#4a3a2afa"], [fill="#e8e1d2fa"]) { animation: ipse-fade-out 2.4s ease-in-out 5.5s both; }
-  .post #fig-organs :is([stroke="#ff5f00fa"], [fill="#ff5f00fa"], [fill="#ff5f0015"], [stroke="#ff5f0087"]) { animation: ipse-fade-in 2.4s ease-in-out 5.5s both; }
-  .post #fig-organs :is([fill="#15110df9"], [stroke="#4a3a2af9"], [fill="#e8e1d2f9"]) { animation: ipse-fade-out 2.4s ease-in-out 6.4s both; }
-  .post #fig-organs :is([stroke="#ff5f00f9"], [fill="#ff5f00f9"], [fill="#ff5f0014"], [stroke="#ff5f0086"]) { animation: ipse-fade-in 2.4s ease-in-out 6.4s both; }
-  .post #fig-organs :is([fill="#15110df8"], [stroke="#4a3a2af8"], [fill="#e8e1d2f8"]) { animation: ipse-fade-out 2.4s ease-in-out 7.3s both; }
-  .post #fig-organs :is([stroke="#ff5f00f8"], [fill="#ff5f00f8"], [fill="#ff5f0013"], [stroke="#ff5f0085"]) { animation: ipse-fade-in 2.4s ease-in-out 7.3s both; }
-  .post #fig-organs :is([fill="#15110df7"], [stroke="#4a3a2af7"], [fill="#e8e1d2f7"]) { animation: ipse-fade-out 2.4s ease-in-out 8.2s both; }
-  .post #fig-organs :is([stroke="#ff5f00f7"], [fill="#ff5f00f7"], [fill="#ff5f0012"], [stroke="#ff5f0084"]) { animation: ipse-fade-in 2.4s ease-in-out 8.2s both; }
+  .post #fig-organs:not(.is-in-view) :is([stroke^="#ff5f00f"], [fill^="#ff5f00f"], [fill^="#ff5f001"], [stroke^="#ff5f008"]):not([stroke="#ff5f00"]):not([fill="#ff5f00"]) { opacity: 0.12; }
+  .post #fig-organs.is-in-view :is([fill="#15110dfe"], [stroke="#4a3a2afe"], [fill="#e8e1d2fe"]) { animation: ipse-fade-out 2.4s ease-in-out 0.3s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00fe"], [fill="#ff5f00fe"], [fill="#ff5f0019"], [stroke="#ff5f008b"]) { animation: ipse-fade-in 2.4s ease-in-out 0.3s both; }
+  .post #fig-organs.is-in-view :is([fill="#15110dfd"], [stroke="#4a3a2afd"], [fill="#e8e1d2fd"]) { animation: ipse-fade-out 2.4s ease-in-out 1.2s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00fd"], [fill="#ff5f00fd"], [fill="#ff5f0018"], [stroke="#ff5f008a"]) { animation: ipse-fade-in 2.4s ease-in-out 1.2s both; }
+  .post #fig-organs.is-in-view :is([fill="#15110dfc"], [stroke="#4a3a2afc"], [fill="#e8e1d2fc"]) { animation: ipse-fade-out 2.4s ease-in-out 2.1s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00fc"], [fill="#ff5f00fc"], [fill="#ff5f0017"], [stroke="#ff5f0089"]) { animation: ipse-fade-in 2.4s ease-in-out 2.1s both; }
+  .post #fig-organs.is-in-view :is([fill="#15110dfb"], [stroke="#4a3a2afb"], [fill="#e8e1d2fb"]) { animation: ipse-fade-out 2.4s ease-in-out 3.0s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00fb"], [fill="#ff5f00fb"], [fill="#ff5f0016"], [stroke="#ff5f0088"]) { animation: ipse-fade-in 2.4s ease-in-out 3.0s both; }
+  .post #fig-organs.is-in-view :is([fill="#15110dfa"], [stroke="#4a3a2afa"], [fill="#e8e1d2fa"]) { animation: ipse-fade-out 2.4s ease-in-out 3.9s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00fa"], [fill="#ff5f00fa"], [fill="#ff5f0015"], [stroke="#ff5f0087"]) { animation: ipse-fade-in 2.4s ease-in-out 3.9s both; }
+  .post #fig-organs.is-in-view :is([fill="#15110df9"], [stroke="#4a3a2af9"], [fill="#e8e1d2f9"]) { animation: ipse-fade-out 2.4s ease-in-out 4.8s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00f9"], [fill="#ff5f00f9"], [fill="#ff5f0014"], [stroke="#ff5f0086"]) { animation: ipse-fade-in 2.4s ease-in-out 4.8s both; }
+  .post #fig-organs.is-in-view :is([fill="#15110df8"], [stroke="#4a3a2af8"], [fill="#e8e1d2f8"]) { animation: ipse-fade-out 2.4s ease-in-out 5.7s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00f8"], [fill="#ff5f00f8"], [fill="#ff5f0013"], [stroke="#ff5f0085"]) { animation: ipse-fade-in 2.4s ease-in-out 5.7s both; }
+  .post #fig-organs.is-in-view :is([fill="#15110df7"], [stroke="#4a3a2af7"], [fill="#e8e1d2f7"]) { animation: ipse-fade-out 2.4s ease-in-out 6.6s both; }
+  .post #fig-organs.is-in-view :is([stroke="#ff5f00f7"], [fill="#ff5f00f7"], [fill="#ff5f0012"], [stroke="#ff5f0084"]) { animation: ipse-fade-in 2.4s ease-in-out 6.6s both; }
   /* Fig 3: interoception into the fast latent, up to the slow latent; now and then, words return */
   .post #fig-pillars [stroke="#ff5f00fe"] { animation: ipse-pulse 7s ease-in-out infinite; }
   .post #fig-pillars [stroke="#ff5f00fd"] { animation: ipse-pulse 7s ease-in-out 0.8s infinite; }

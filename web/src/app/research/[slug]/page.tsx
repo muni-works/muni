@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Footer, FloatingHeader } from "@/components/layout";
 import { PostCover } from "@/components/blog/PostCover";
 import { PostRail } from "@/components/blog/PostRail";
+import { FigureInView } from "@/components/blog/FigureInView";
 import { coverFor } from "@/components/blog/covers";
 import { formatDate, getPost, getPostHtml, pagePosts } from "@/lib/posts";
 import "@/styles/post.css";
@@ -68,6 +69,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       </PostCover>
       {/* Compiled from the Typst source by `npm run posts`; the same file builds the PDF. */}
       <article className="post" dangerouslySetInnerHTML={{ __html: html }} />
+      <FigureInView />
       <PostRail {...coverFor(post.cover).rail} />
       <div className="landing-footer">
         <div className="landing-container">

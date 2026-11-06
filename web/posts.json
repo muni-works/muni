@@ -41,6 +41,11 @@
     "root": "../paper/ipse",
     "source": "ipse.typ",
     "cover": "growth-rings",
-    "draft": true
+    "draft": true,
+    "coverData": {
+      "from": "data/days.csv",
+      "to": "src/components/blog/covers/ipseData.ts",
+      "name": "IPSE_DAYS_CSV"
+    }
   }
 ]
