@@ -45,15 +45,27 @@ A fresh body, a K1 or a G1 in simulation, boots either with the epigenome or fro
 scratch. We measure how long each takes to reach the same competence.
 // Prereg and result: TBD.
 
-#import "../figures/figs.typ": placeholder
+#import "../figures/figs.typ": fig-e0, fig-e1e2
 #figure(
-  placeholder[E0 self-probe][The probe that reads a behavior-invariant self
-  representation while skills change.],
-  caption: [Placeholder. The E0 self-probe.],
+  fig-e0(),
+  caption: [E0 as pre-registered, before any data. No point on this figure is a
+  measurement. (A) The H1 statistic $Delta$, the median stability of the self group
+  minus that of the task group. The pass line is the 99th percentile of the shuffle
+  null. We predict the K1 record above it, the untrained network and the hand-written
+  organs below it, and the constant-behavior simulation below the K1 (H3). (B) H2: the
+  gap over monthly windows from the first scoring on 2027-02-06, scored once four
+  windows exist. Fewer than 60 runs, or fewer than three behaviors with ten runs each,
+  makes the scoring inconclusive.],
 ) <fig-e0>
 
 #figure(
-  placeholder[E2 nights][The nights design: days, sleep conditions and the
-  control.],
-  caption: [Placeholder. The E2 nights design.],
+  fig-e1e2(),
+  caption: [E1 and E2 as pre-registered, before any data. (A) E1 for falls. The
+  baseline is the dedicated fall monitor. Surprise passes if it catches within five
+  points of the baseline at no more false trips per awake hour, and it must also clear
+  the shifted-alarm shuffle and beat a persistence predictor. The axes carry no scale
+  because neither detector has been scored on the held-out tapes. (B) E2. Nights run
+  in blocks of three, one per arm, in an order a committed script fixes. We predict
+  next-day surprise orders P < R < N. H1 passes if the median paired difference R − P
+  exceeds 0.1 σ at p < 0.05 over at least ten complete blocks.],
 ) <fig-e2>

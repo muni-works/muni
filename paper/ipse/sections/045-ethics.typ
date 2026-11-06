@@ -37,7 +37,7 @@ also be bad ethics.
 *We do not name the robot.* Naming it on the first day would contradict growing it
 instead of configuring it. It gets a name when it has earned one, or when it picks one.
 
-== Open tensions
+== Open tensions <sec-tensions>
 *Inspection.* Today we debug the organs by reading all of their state, and Dojo
 streams that state live. A friend does not read your mind. One candidate rule gives
 us full visibility while the organs are hand-written. Once the robot has a

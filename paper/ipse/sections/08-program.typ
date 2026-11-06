@@ -13,6 +13,85 @@ measure how far their learned components diverge, and how much of each robot's
 individuality the genome accounts for. The prediction from §4 is that self-model
 components converge across twins while task components diverge.
 
+== Pre-registration: the twin study <sec-twin-prereg>
+// Draft. Items marked OPEN FOR CAM are not decided. The rest follows E0's
+// definitions and the inheritance rule in the ethics section, so that the twin
+// study reads the same components with the same statistic.
+#import "../figures/figs.typ": open-item
+
+We will file this as ipse `docs/prereg/<date>-twin-study.md` before the second body
+boots, and freeze it at that commit. #open-item[filing date and second body] Later
+changes go in a dated deviations list and never edit the protocol.
+
+*Design.* Two or more bodies boot from the same genome and the same snapshot of motor
+skills, recorded by hash at boot. From then on they are raised apart: different
+places, different people, different days. The planned pairs are the K1 in its garage
+with a second humanoid in another home, and pairs of simulated G1 bodies in different
+simulated worlds. #open-item[the second home, and whether the second body is a K1]
+A run, a behavior label and a component are defined as in E0, and the same logger
+records every twin.
+
+*What is shared.* The genome and the motor skills, once, at boot. This is the
+inheritance rule from @sec-tensions, and the twin study is the reason to adopt it.
+
+*What is never shared.* The slow latent and episodic memory. No twin's experience
+enters another twin's sleep: fleet sleep, which pools experience across bodies, is
+off for every twin for the whole study. No twin's weights are copied to another after
+boot. A protocol breach of this rule ends the pair's contribution from the breach
+onward, and we report it.
+
+*Divergence measures.* For a pair $(a, b)$ and a component $c$, the divergence at
+month $t$ is $d_c (t) = |x_(a,c) - x_(b,c)| \/ s_c$, with run-end values averaged over
+the month and $s_c$ the pooled within-twin standard deviation, as in E0. For learned
+networks, the divergence of a layer is $1 - "CKA"$ between the twins' activations on
+a fixed probe set of tape windows, frozen and hashed before the second body boots.
+Behavior divergence is the disagreement between the twins' actions when both replay
+the same probe tapes. Components carry E0's group labels (self, task, other) unchanged.
+
+*Hypotheses.*
+- *T1 (the self converges).* At three months, the median divergence of the self group
+  is below the median divergence of the task group, by a one-sided permutation test
+  over group labels at $p < 0.01$.
+- *T2 (the task diverges).* Task-group median divergence grows with months apart,
+  Spearman $rho > 0$ at $p < 0.05$ over at least four monthly windows, while the
+  self-group slope has a 95% interval that includes zero or lies below it.
+- *T3 (the genome explains part of the self).* Self-group divergence between twins is
+  smaller than between pairs booted from unrelated genomes in the same worlds, by a
+  one-sided permutation test at $p < 0.05$.
+  #open-item[a minimum effect size for T3, in units of $s_c$]
+
+The study is *supported* if T1 and T3 pass, and *strongly supported* if T2 also
+passes. It is *not supported* if T1 fails or self-group divergence exceeds the
+unrelated-genome ceiling. Each result is published either way.
+
+*Controls.*
+- *Noise floor.* Twins raised in the same simulated world with different random
+  seeds. Divergence at or below this floor is not individuality.
+- *Ceiling.* Pairs booted from different genomes, raised in the same worlds as the
+  twins. #open-item[how an unrelated genome is made: new seed, or a genome from another lineage]
+- *Shuffle.* T1 and T3 recomputed with pair labels permuted, 10 000 times.
+- *Architecture null.* Untrained networks of the same architecture, scored with the
+  same statistic, as in E0 amendment 1. If they show T1, the measure reads the
+  architecture.
+
+*Stopping rules.*
+- The study runs to twelve months apart, with fixed scorings at three, six and twelve
+  months. We do not stop early for success.
+- We stop a robot twin's participation if it repeatedly declines the study's
+  sessions through the dissent channel. We log the refusals and do not train against
+  them. #open-item[how many declines, over what window, count as repeated]
+- A hardware change that replaces actuators, the battery pack or the head computer
+  is logged as a covariate. It does not void the pair. Loss of a body ends that pair.
+- Futility: if either twin of a pair has fewer than 60 runs by month three, that
+  pair is inconclusive at T1 and stays in for T2.
+- Lesions, rollback and forks are never applied to a robot twin. They run on
+  recordings and in simulation only, per @sec-tensions.
+
+*Inspection.* While the organs are hand-written, we read all of their state. Once a
+twin's slow latent and episodic memory become private under the candidate rule in
+@sec-tensions, the study reads only what the logger exports as summary statistics.
+#open-item[which statistics of the slow latent may be exported, if any]
+
 == An adversarial collaboration
 The Cogitate consortium tested rival theories of consciousness with predictions each
 side registered before the data. We will invite researchers skeptical of machine

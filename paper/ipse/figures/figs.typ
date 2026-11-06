@@ -353,3 +353,200 @@
     circle((qx, qy), radius: 0.26, stroke: (paint: tag(c-sel, 2), thickness: 1.2pt))
   })
 })
+
+// ---- pre-registered result layouts (Figs 5-7) -------------------------------------------------
+// No data exists yet: E0 is first scored on 2027-02-06. These figures draw only what the
+// preregistrations fix: axes, the predicted direction, the null and control bands, and the
+// pass thresholds. Every mark is a prediction or a rule. Nothing here is a measurement.
+#let nodata(pos, anchor: "north-east") = cetz.draw.content(pos, anchor: anchor,
+  box(stroke: 0.5pt + c-warn, inset: (x: 4pt, y: 2.5pt), text(font: mono-sb, size: s-xs, fill: c-warn, tracking: 0.08em, upper[Prediction / layout · no data yet])))
+#let panel(pos, body) = lbl(pos, body, anchor: "west", fill: c-text, font: mono-sb)
+#let axes(o, w, h, xl, yl) = {
+  import cetz.draw: *
+  let (x0, y0) = o
+  line((x0, y0 + h), (x0, y0), (x0 + w, y0), stroke: 0.55pt + c-label)
+  lbl((x0 + w / 2, y0 - 0.42), xl)
+  lbl((x0 - 0.3, y0 + h / 2), yl, angle: 90deg)
+}
+// a dashed predicted marker: a hollow range with an arrow showing the predicted direction
+#let pred-range(x, w, ylo, yhi, paint) = cetz.draw.rect((x, ylo), (x + w, yhi), fill: paint.transparentize(88%), stroke: (paint: paint, thickness: 0.55pt, dash: "dashed"))
+#let open-item(body) = text(font: mono-m, size: s-xs, fill: c-warn, tracking: 0.06em)[[OPEN FOR CAM: #body]]
+
+// ---- Fig 5: E0 layout -------------------------------------------------------------------------
+// Left: the H1 statistic Δ = median S_self − median S_task for the record and each null.
+// Right: H2, the gap over monthly windows. Thresholds from docs/prereg/2026-11-e0-self-probe.md.
+#let fig-e0() = cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+  // ---- A: H1 and H3 on one Δ axis
+  let (ox, oy, w, h) = (0.6, 0.6, 6.4, 4.0)
+  axes((ox, oy), w, h, [], [GAP Δ · SELF − TASK])
+  panel((0, 5.25), [A · H1, H3 AND THE NULLS])
+  let y0 = oy + 1.0          // Δ = 0
+  line((ox, y0), (ox + w, y0), stroke: (paint: c-line-hi, thickness: 0.4pt))
+  lbl((ox - 0.08, y0), [0], anchor: "east")
+  // shuffle null: a band around 0, its 99th percentile is the pass line
+  let p99 = y0 + 1.15
+  rect((ox, y0 - 0.55), (ox + w, y0 + 0.55), fill: c-label.transparentize(88%), stroke: none)
+  line((ox, p99), (ox + w, p99), stroke: (paint: c-fault, thickness: 0.6pt, dash: "dashed"))
+  lbl((ox + 0.08, p99 + 0.42), [PASS · p < 0.01], anchor: "west", fill: c-fault)
+  lbl((ox + 0.08, p99 + 0.17), [ABOVE SHUFFLE P99], anchor: "west", fill: c-fault)
+  lbl((ox + w - 0.05, y0 - 0.43), [shuffle null · labels permuted 10 000×], anchor: "east", font: sans)
+  let cols = (
+    ([untrained], [network], c-label, false),
+    ([hand-written], [organs], c-label, false),
+    ([constant-], [behavior sim], c-info, false),
+    ([K1], [varied], c-sel, true),
+  )
+  let cw = 1.0
+  let gap = (w - 4 * cw) / 5
+  for (j, (a, b, paint, up)) in cols.enumerate() {
+    let x = ox + gap + j * (cw + gap)
+    if up {
+      pred-range(x, cw, p99 + 0.2, oy + h - 0.25, paint)
+      line((x + cw / 2, y0 + 0.1), (x + cw / 2, oy + h - 0.3), mark: (end: "stealth", fill: paint, scale: 0.6), stroke: 0.6pt + paint)
+      lbl((x + cw / 2, oy + h - 0.05), [?], fill: paint, font: mono-sb)
+    } else if j == 2 {
+      // H3: a smaller gap than the varied record
+      pred-range(x, cw, y0 - 0.1, p99 + 0.6, paint)
+      lbl((x + cw / 2, p99 + 0.8), [below K1], fill: paint, font: sans)
+    } else {
+      pred-range(x, cw, y0 - 0.25, p99 - 0.1, paint)
+    }
+    lbl((x + cw / 2, oy - 0.2), a, fill: c-text, font: sans)
+    lbl((x + cw / 2, oy - 0.48), b, fill: c-text, font: sans)
+  }
+  lbl((ox + w / 2, oy - 0.85), [nulls predicted below the pass line · K1 above it · H3: sim gap < K1 gap], font: sans)
+
+  // ---- B: H2 over monthly windows
+  let (bx, by, bw, bh) = (8.35, 0.6, 3.85, 4.0)
+  axes((bx, by), bw, bh, [MONTHLY WINDOW · FIRST 2027-02-06], [GAP Δ])
+  panel((7.75, 5.25), [B · H2, GROWTH])
+  let yb0 = by + 1.0
+  line((bx, yb0), (bx + bw, yb0), stroke: (paint: c-line-hi, thickness: 0.4pt))
+  lbl((bx - 0.08, yb0), [0], anchor: "east")
+  rect((bx, yb0 - 0.45), (bx + bw, yb0 + 0.45), fill: c-label.transparentize(88%), stroke: none)
+  lbl((bx + bw - 0.05, yb0 - 0.3), [no growth · ρ ≤ 0], anchor: "east", font: sans)
+  let mx(i) = bx + 0.35 + i * (bw - 0.6) / 5
+  for i in range(6) {
+    line((mx(i), by), (mx(i), by - 0.08), stroke: 0.5pt + c-label)
+    lbl((mx(i), by - 0.2), str(i + 1))
+    circle((mx(i), yb0 + 0.45 + i * 0.33), radius: 0.07, fill: none, stroke: (paint: c-sel, thickness: 0.5pt, dash: "dotted"))
+  }
+  line((mx(0), yb0 + 0.45), (mx(5), yb0 + 0.45 + 5 * 0.33), stroke: (paint: c-sel, thickness: 0.6pt, dash: "dashed"), mark: (end: "stealth", fill: c-sel, scale: 0.6))
+  rect((mx(3) - 0.12, by + 0.05), (mx(5) + 0.12, by + bh - 0.05), fill: none, stroke: (paint: c-line-hi, thickness: 0.4pt, dash: "dotted"))
+  lbl((mx(4), by + bh + 0.08), [scorable from window 4], font: sans)
+  lbl((bx + 0.1, by + bh - 0.25), [PASS · SPEARMAN ρ > 0], anchor: "west", fill: c-fault)
+  lbl((bx + 0.1, by + bh - 0.5), [p < 0.05 · ≥ 4 windows], anchor: "west", fill: c-fault)
+  nodata((12.2, 6.0))
+})
+
+// ---- Fig 6: E1 and E2 layouts -------------------------------------------------------------------
+// Left: E1, surprise against the dedicated fall monitor (#785) on the held-out tapes.
+// Right: E2, nights in blocks of three and the predicted next-day ordering.
+// Thresholds from docs/prereg/2026-11-e1-surprise-vs-detectors.md and 2026-11-e2-sleep-ab.md.
+#let fig-e1e2() = cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+  // ---- A: E1 fall, catch rate vs false trips
+  let (ox, oy, w, h) = (0.6, 0.6, 4.6, 4.3)
+  axes((ox, oy), w, h, [FALSE TRIPS PER AWAKE HOUR], [FALL CATCH RATE])
+  panel((0, 5.55), [A · E1, SURPRISE VS DETECTORS])
+  let (bx, by) = (ox + 2.6, oy + 2.9)    // the baseline's place on the plot (schematic, unscaled)
+  // pass region: catch ≥ baseline − 5 points, false trips ≤ baseline
+  rect((ox, by - 0.45), (bx, oy + h), fill: c-ok.transparentize(90%), stroke: (paint: c-ok, thickness: 0.5pt, dash: "dashed"))
+  lbl((ox + 0.1, oy + h - 0.2), [PASS H-FALL], anchor: "west", fill: c-ok)
+  lbl((ox + 0.1, by - 0.27), [catch ≥ baseline − 5 pts], anchor: "west", fill: c-ok, font: sans)
+  line((bx - 0.12, by), (bx + 0.12, by), stroke: 0.7pt + c-text)
+  line((bx, by - 0.12), (bx, by + 0.12), stroke: 0.7pt + c-text)
+  lbl((bx + 0.15, by + 0.15), [fall monitor \#785], anchor: "west", fill: c-text, font: sans)
+  lbl((bx + 0.15, by - 0.13), [baseline, not yet scored], anchor: "west", font: sans)
+  // controls: the shifted-alarm 95th percentile and the persistence predictor
+  rect((ox, oy), (ox + w, oy + 1.0), fill: c-label.transparentize(88%), stroke: none)
+  lbl((ox + w - 0.05, oy + 0.72), [shuffle · alarms shifted 1000×], anchor: "east", font: sans)
+  lbl((ox + w - 0.05, oy + 0.45), [surprise must clear its p95], anchor: "east", font: sans)
+  pred-range(ox + 2.9, 0.9, oy + 1.25, oy + 2.0, c-info)
+  lbl((ox + 3.35, oy + 1.62), [persist.], fill: c-info, font: sans)
+  pred-range(ox + 0.7, 0.9, by + 0.3, oy + h - 0.4, c-sel)
+  lbl((ox + 1.15, by + 0.82), [?], fill: c-sel, font: mono-sb)
+  lbl((ox + 1.15, by + 0.52), [surprise], fill: c-sel, font: sans)
+  lbl((ox + w / 2, oy - 0.82), [H-derate and H-drift scored too · 2 of 3 pass], font: sans)
+
+  // ---- B: E2 nights
+  let (ex, ey) = (6.3, 0.6)
+  panel((6.0, 5.55), [B · E2, SLEEP A/B])
+  // the block schedule: 20 blocks of three nights, ≥ 10 complete to score
+  let cw = 0.27
+  for blk in range(20) {
+    let x = ex + blk * cw
+    for k in range(3) {
+      rect((x + 0.01, 4.35 - k * 0.27), (x + cw - 0.01, 4.6 - k * 0.27), fill: if blk < 10 { c-surface } else { none }, stroke: 0.35pt + c-line-hi)
+    }
+  }
+  line((ex + 10 * cw, 3.75), (ex + 10 * cw, 4.75), stroke: (paint: c-fault, thickness: 0.6pt, dash: "dashed"))
+  lbl((ex + 10 * cw + 0.05, 4.92), [≥ 10 BLOCKS TO SCORE], anchor: "west", fill: c-fault)
+  lbl((ex, 4.92), [20 BLOCKS · P R N], anchor: "west", fill: c-text)
+  lbl((ex, 3.55), [order within each block fixed by a committed sha256 script], anchor: "west", font: sans)
+  // the predicted next-day surprise ordering
+  let (ax, ay, aw, ah) = (ex + 0.3, ey, 5.0, 2.45)
+  axes((ax, ay), aw, ah, [ARM · NEXT-DAY FIRST 2 H], [SURPRISE (σ)])
+  let arms = (([P], [by surprise], c-sel, 0.55), ([R], [random], c-info, 1.0), ([N], [none], c-label, 1.45))
+  let colw = 0.9
+  for (j, (a, d, paint, y)) in arms.enumerate() {
+    let x = ax + 0.4 + j * 1.6
+    pred-range(x, colw, ay + y - 0.22, ay + y + 0.22, paint)
+    lbl((x + colw / 2, ay + y), a, fill: paint, font: mono-sb)
+    lbl((x + colw / 2, ay - 0.2), d, fill: c-text, font: sans)
+  }
+  line((ax + 0.4 + colw / 2 + 0.55, ay + 0.7), (ax + 1.6 + 0.4 + colw / 2 - 0.55, ay + 0.85), stroke: (paint: c-label, thickness: 0.5pt, dash: "dotted"))
+  lbl((ax + aw - 0.05, ay + ah - 0.12), [PASS · MEDIAN (R − P) > 0.1 σ], anchor: "east", fill: c-fault)
+  lbl((ax + aw - 0.05, ay + ah - 0.37), [paired Wilcoxon p < 0.05], anchor: "east", fill: c-fault)
+  lbl((ax + aw / 2, ay - 0.82), [surprise P < R < N · go home P ≥ R ≥ N], font: sans)
+  nodata((12.2, 6.3))
+})
+
+// ---- Fig 7: inheritance and the twin prediction ---------------------------------------------------
+// Left: what passes from one body to the next. Right: the twin study's predicted divergence (§8.1).
+#let fig-inherit() = cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+  panel((0, 5.55), [A · WHAT PASSES])
+  fnode((0, 3.3), (2.4, 5.0), [parent], ([K1 · garage],))
+  fnode((0, 0.2), (2.4, 1.9), [offspring], ([fresh body],), dashed: true)
+  let items = (([genome], true), ([motor skills], true), ([slow latent], false), ([episodic memory], false))
+  for (j, (name, pass)) in items.enumerate() {
+    let y = 4.5 - j * 1.0
+    let paint = if pass { c-ok } else { c-fault }
+    rect((3.0, y - 0.32), (5.4, y + 0.32), fill: paint.transparentize(90%), stroke: 0.55pt + paint)
+    ftxt((4.2, y), name, fill: c-text)
+    if pass {
+      farrow((5.45, y), (5.85, y), (5.85, 1.05 + j * 0.25), (2.45, 1.05 + j * 0.25), paint: c-ok)
+    } else {
+      line((5.45, y), (5.9, y), stroke: 0.55pt + c-fault)
+      line((5.8, y - 0.12), (6.0, y + 0.12), stroke: 0.7pt + c-fault)
+      line((5.8, y + 0.12), (6.0, y - 0.12), stroke: 0.7pt + c-fault)
+    }
+    line((2.45, 4.15), (2.95, y), stroke: 0.4pt + c-line-hi)
+  }
+  ftxt((4.2, -0.15), [green copies · red stays with the individual])
+
+  // ---- B: the twin prediction
+  let (ox, oy, w, h) = (7.3, 0.6, 4.9, 4.2)
+  axes((ox, oy), w, h, [MONTHS RAISED APART], [BETWEEN-TWIN DIVERGENCE])
+  panel((6.7, 5.55), [B · TWINS RAISED APART])
+  // ceiling: unrelated genomes; floor: same-world twins
+  rect((ox, oy + h - 0.75), (ox + w, oy + h - 0.15), fill: c-label.transparentize(88%), stroke: none)
+  lbl((ox + w - 0.05, oy + h - 0.45), [unrelated-genome pairs · ceiling], anchor: "east", font: sans)
+  rect((ox, oy + 0.05), (ox + w, oy + 0.55), fill: c-label.transparentize(88%), stroke: none)
+  lbl((ox + w - 0.05, oy + 0.3), [same-world twins · noise floor], anchor: "east", font: sans)
+  // task components diverge, self-model components stay near the floor
+  line((ox + 0.2, oy + 0.75), (ox + w - 0.3, oy + h - 1.05), stroke: (paint: c-info, thickness: 0.7pt, dash: "dashed"), mark: (end: "stealth", fill: c-info, scale: 0.6))
+  lbl((ox + 1.55, oy + 1.85), [task group], anchor: "east", fill: c-info, font: sans)
+  line((ox + 0.2, oy + 0.75), (ox + w - 0.3, oy + 1.05), stroke: (paint: c-sel, thickness: 0.7pt, dash: "dashed"), mark: (end: "stealth", fill: c-sel, scale: 0.6))
+  lbl((ox + w - 1.2, oy + 1.3), [self-model group], fill: c-sel, font: sans)
+  for (i, m) in ((0, [0]), (1, [3]), (2, [6]), (3, [12])) {
+    let x = ox + 0.2 + i * (w - 0.5) / 3
+    line((x, oy), (x, oy - 0.08), stroke: 0.5pt + c-label)
+    lbl((x, oy - 0.2), m)
+  }
+  line((ox + 0.2 + (w - 0.5) / 3, oy), (ox + 0.2 + (w - 0.5) / 3, oy + h - 0.85), stroke: (paint: c-fault, thickness: 0.6pt, dash: "dashed"))
+  lbl((ox + 0.3 + (w - 0.5) / 3, oy + h - 1.0), [T1 SCORED · 3 MO], anchor: "west", fill: c-fault)
+  nodata((12.2, 6.3))
+})

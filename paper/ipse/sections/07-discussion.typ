@@ -12,9 +12,14 @@ network. The brainstem stays innate.
 from logs are vulnerable to covariate shift, so joint training on surprise is
 required, not optional.
 
-#import "../figures/figs.typ": placeholder
+#import "../figures/figs.typ": fig-inherit
 #figure(
-  placeholder[Inheritance][What passes from one robot to the next (genome, motor
-  skills) and what stays with the individual (slow latent, episodic memory).],
-  caption: [Placeholder. Inheritance across generations.],
+  fig-inherit(),
+  caption: [Inheritance, and the twin study's prediction, before any data. (A) Under
+  the candidate rule in @sec-tensions, a new body inherits the genome and the motor skills. The
+  slow latent and episodic memory stay with the individual. (B) The twin study (@sec-twin-prereg)
+  predicts that task components drift apart with time raised apart, while self-model
+  components stay near the noise floor set by twins raised in the same world. Pairs
+  booted from unrelated genomes set the ceiling. The curves are predicted directions,
+  not data.],
 ) <fig-inherit>
