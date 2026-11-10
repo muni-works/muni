@@ -5,31 +5,35 @@ We pre-register each study before it starts.
 
 == Build order <sec-build>
 We build the design in eight steps, in this order (@fig-build). Each step adds one part and has one
-exit test. Every step runs on tape before it runs on the robot, and no step changes the
-streams, the header, the tape, the door or the state log.
+exit test. Every step runs on recordings before it runs on the robot, and no step changes the
+streams, the header, the recording format, medulla or the state log. Before each step
+we file how many hours of recordings its training uses and which days are held out.
 
 + *A learned forward model in insula.* A network adds a residual to the simulator's
   one-step prediction and trains on the recorded body and efference streams. It is the
   first learned organ because its training signal is the surprise it already publishes
   and it has no path to the motors. The step passes when, on recordings from days
   outside the training set, the median body z is lower than the simulator's alone.
-+ *Organ swaps.* Networks replace the other hand-written organs one at a time, in
++ *Organ swaps.* Networks replace hand-written organs one at a time, in
   the order vestibular, occipital, the hippocampus map, cerebellum, cortex. The organs
-  that ask for motion come last. We clone each network from its organ's recorded inbox
-  and emissions, and it then trains on surprise. A swap passes when body surprise on
-  held-out tapes is no higher
-  with the network than with the code it replaces, and the same holds over a week on
-  the robot.
+  that ask for motion come last. We clone each network from its organ's recorded inputs
+  and outputs. The hand-written organ then runs beside the network without publishing,
+  and its outputs label the states the network reaches, as in DAgger @ross_2011. A swap
+  passes two tests. On held-out recordings, the network's outputs agree with the
+  replaced code within a margin. Over a week on the robot, body surprise and falls per
+  awake hour are no higher than in the week before. We file both margins before each
+  swap. Training on prediction error starts at step 4. The body driver, medulla and
+  amygdala stay hand-written, and memory is storage with nothing to learn.
 + *Precision streams.* Hypothalamus publishes arousal, fatigue and curiosity as latched
   scalars, and insula weights each channel's error by them. The step passes when, at E1's
   false-trip rate, the catch rate with precision is no lower than without it.
 + *The world model in the loop.* The multi-timescale model (@sec-time) runs as an organ.
   It reads the body and efference streams and publishes its prediction and its own
-  surprise. It has no path to the door. The step passes when its body z on held-out days is lower
+  surprise. It has no path to medulla. The step passes when its body z on held-out days is lower
   than the step 1 forward model's.
 + *Action selection by expected free energy.* The genome's priors replace
-  hypothalamus's thresholds, and the robot chooses the abstract action with the lowest
-  expected free energy over the slow latent. The door's limits and deadman do not
+  hypothalamus's thresholds, medulla keeps its own thermal guard, and the robot chooses the abstract action with the lowest
+  expected free energy over the slow latent. Medulla's limits and deadman do not
   change. This step also adds the dissent stream. When a request has higher expected free
   energy than declining it, the robot publishes a typed decline event that names the
   request, and the logger records it. The step passes when, with no threshold in the loop, battery
@@ -39,7 +43,7 @@ streams, the header, the tape, the door or the state log.
   learned organ. A small language model on the robot reads and writes it, and we remove the
   language model that plans for cortex today. The step passes when the robot completes
   the recorded spoken requests that the present cortex completes.
-+ *Sleep.* A night process replays tape windows through the learned organs and updates
++ *Sleep.* A night process replays recorded windows through the learned organs and updates
   their weights, with windows sampled as in E2's arms. Its exit test is E2.
 + *Joint training and one network.* The organs train jointly with the streams as
   auxiliary outputs, then merge. The brainstem stays hand-written. The step passes when body
@@ -59,7 +63,7 @@ epigenome is learned, and experience is versioned separately from weights. We wi
 raise several bodies from one genome in different environments: the robot in its garage,
 a second humanoid in another home, and G1 bodies in simulated worlds. We will then
 measure how far their learned components diverge, and how much of each robot's
-individuality the genome accounts for. The prediction from §4 is that self-model
+individuality the genome accounts for. The prediction from §4 is that self-group
 components converge across twins while task components diverge.
 
 == Pre-registration: the twin study <sec-twin-prereg>
@@ -90,9 +94,9 @@ onward, and we report it.
 month $t$ is $d_c (t) = |x_(a,c) - x_(b,c)| \/ s_c$, with run-end values averaged over
 the month and $s_c$ the pooled within-twin standard deviation, as in E0. For learned
 networks, the divergence of a layer is $1 - "CKA"$ between the twins' activations on
-a fixed probe set of tape windows, frozen and hashed before the second body boots.
+a fixed probe set of recorded windows, frozen and hashed before the second body boots.
 Behavior divergence is the disagreement between the twins' actions when both replay
-the same probe tapes. Components carry E0's group labels (self, task, other) unchanged.
+the same probe recordings. Components carry E0's group labels (self, task, other) unchanged.
 
 *Hypotheses.*
 - *T1 (the self converges).* At three months, the median divergence of the self group
@@ -119,7 +123,7 @@ unrelated-genome ceiling. Each result is published either way.
   twins. The filing fixes how an unrelated genome is made.
 - *Shuffle.* T1 and T3 recomputed with pair labels permuted, 10 000 times.
 - *Architecture null.* Untrained networks of the same architecture, scored with the
-  same statistic, as in E0 amendment 1. If they show T1, the measure reads the
+  same statistic, as in E0. If they show T1, the measure reads the
   architecture.
 
 *Stopping rules.*
@@ -139,24 +143,18 @@ unrelated-genome ceiling. Each result is published either way.
 twin's slow latent and episodic memory become private under the inspection rule in
 @sec-tensions, the study reads only the summary statistics the filing lists.
 
-== An adversarial collaboration
-The Cogitate consortium tested rival theories of consciousness with predictions each
-side registered before the data @cogitate_2025. We will invite researchers skeptical of machine
-selfhood to co-design the E0 probe and its nulls, and to agree in advance on what
-result would count against us.
+== Later studies
+*Adversarial collaboration.* The Cogitate consortium tested rival theories of
+consciousness with predictions each side registered before the data @cogitate_2025. We
+will invite researchers skeptical of machine selfhood to co-design the E0 probe and its
+nulls, and to agree in advance on what result would count against us.
 
-== A longitudinal cohort
-We measure each robot on a fixed schedule for years. The measures are the self-probe,
-body-schema accuracy, surprise and dissent rate. We will release every organ's inputs
-and outputs, for every day of every robot's life, as an open dataset and as the
-organ-swap benchmark, with our hand-written organs as the baseline row.
+*Cohort.* We will measure each robot on a fixed schedule for years. The measures are
+the self-probe, body-schema accuracy, surprise and dissent rate. We will release every
+organ's inputs and outputs, for every day of every robot's life, as an open dataset and
+as the organ-swap benchmark, with our hand-written organs as the baseline row.
 
-== Comparison with infant development
-Body schema, object permanence and mirror self-recognition appear at roughly known
-ages in human infants @rochat_2003 @baillargeon_1987 @amsterdam_1972. With a developmental psychology lab, we will run analogues of those
-tasks on each robot at matched developmental stages and report both curves on one axis.
-
-== Ethics as data
-An external board will review the robots' treatment and publish its decisions. The
-dissent log is data. We will report how often the robots decline and what happens when a stated preference is honored
-or overridden.
+*Infant development.* Body schema, object permanence and mirror self-recognition appear
+at roughly known ages in human infants @rochat_2003 @baillargeon_1987 @amsterdam_1972.
+With a developmental psychology lab, we will run analogues of those tasks on each robot
+at matched developmental stages and report both curves on one axis.

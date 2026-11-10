@@ -131,7 +131,7 @@
   let fmt(key) = [#calc.round(float(day(key).dist_m)) m odometer · #day(key).temp_c °C]
   note((cx, cy), cy + 2.6, [Aug 5], [arrives · day one])
   let (g0, g1) = (at("2026-08-26", 14deg), at("2026-10-08", 14deg))
-  note(((g0.at(0) + g1.at(0)) / 2, (g0.at(1) + g1.at(1)) / 2), cy + 1.2, [Aug 27 – Oct 7], [42 days · no record])
+  note(((g0.at(0) + g1.at(0)) / 2, (g0.at(1) + g1.at(1)) / 2), cy + 1.2, [Aug 27 to Oct 7], [42 days · no record])
   note(at("2026-10-09", 2deg), cy + 0.0, [Oct 9], [first walk on our own policy])
   note(at("2026-11-04", -12deg), cy - 1.2, [Nov 4], fmt("2026-11-04"), hot: true)
   note(at("2026-11-05", -26deg), cy - 2.6, [Nov 5], fmt("2026-11-05"))
@@ -164,7 +164,7 @@
   txt((6.19, 4.0), [never overridden], fill: c-fault, angle: 90deg)
   arrow((5.15, 4.0), (5.4, 4.0))
   // development: a staircase of skills
-  let steps = ([babble], [stand], [walk], [go places], [pick up])
+  let steps = ([model], [organs], [act], [speak], [sleep])
   let sx = 6.65
   let sw = 1.07
   for (j, s) in steps.enumerate() {
@@ -173,10 +173,10 @@
     rect((x, 4.85), (x + sw - 0.07, y + 0.5), fill: c-surface, stroke: 0.5pt + c-line-hi)
     txt((x + (sw - 0.07) / 2, y + 0.25), s, fill: c-text)
   }
-  lbl((sx, 6.0), [DEVELOPMENT], anchor: "west", fill: c-text, font: mono-sb)
+  lbl((sx, 6.0), [BUILD ORDER], anchor: "west", fill: c-text, font: mono-sb)
   arrow((6.43, 5.2), (6.62, 5.2))
   // life and sleep
-  node((6.65, 3.3), (11.93, 4.35), [life], ([surprise · arousal · curiosity],))
+  node((6.65, 3.3), (11.93, 4.35), [life], ([prediction error on body and world],))
   node((6.65, 1.3), (11.93, 2.35), [sleep], ([replays the day's surprises],))
   arrow((9.3, 4.8), (9.3, 4.4))
   arrow((9.3, 3.25), (9.3, 2.4))
@@ -255,7 +255,7 @@
   lbl((xe / 2, 0.875), [TYPED LATCHED BUS · THE INTERFACE STAYS], fill: c-text)
   // the body interface and the brainstem, both under the bus
   line((2.2, 0.65), (2.2, 0.2), stroke: 0.55pt + c-label)
-  fnode((0, -1.0), (4.4, 0.2), [body interface], ([robot · simulator · tape],))
+  fnode((0, -1.0), (4.4, 0.2), [body interface], ([robot · simulator · recording],))
   line((X(6) + 0.6, 0.65), (X(6) + 0.6, 0.2), stroke: 0.55pt + c-fault)
   fnode((X(4), -1.0), (xe, 0.2), [brainstem], ([innate · never learned · never overridden],), paint: c-fault)
 })
@@ -268,7 +268,7 @@
   ftxt((1.375, 1.1), [enters as observation])
   // 2 timescales: MTRSSM
   rect((3.35, 0.15), (7.9, 5.05), fill: none, stroke: (paint: c-line-hi, thickness: 0.5pt, dash: "dotted"))
-  lbl((3.5, 4.82), [MTRSSM], anchor: "west", fill: c-text, font: mono-sb)
+  lbl((3.5, 4.82), [WORLD MODEL], anchor: "west", fill: c-text, font: mono-sb)
   fnode((3.65, 3.25), (7.6, 4.45), [fast latent], ([sensorimotor dynamics],))
   fnode((3.65, 0.45), (7.6, 2.35), [slow latent · workspace], ([situation and state of being], [capacity-limited broadcast]), hot: true)
   farrow((2.8, 3.1), (3.6, 3.75))
@@ -301,7 +301,7 @@
 // ---- Fig 4: the surprise loop ---------------------------------------------------------------
 #let fig-surprise() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  fnode((0, 3.2), (2.3, 4.5), [motor door], ([sends the command],))
+  fnode((0, 3.2), (2.3, 4.5), [medulla], ([sends the command],))
   fnode((3.6, 3.2), (6.2, 4.5), [body and world], ([what happens],))
   fnode((3.6, 0.9), (6.2, 2.2), [forward model], ([one step · simulator at first],))
   farrow((2.35, 3.85), (3.55, 3.85))
@@ -532,7 +532,7 @@
   line((ox + 0.2, oy + 0.75), (ox + w - 0.3, oy + h - 1.05), stroke: (paint: c-info, thickness: 0.7pt, dash: "dashed"), mark: (end: "stealth", fill: c-info, scale: 0.6))
   lbl((ox + 1.55, oy + 1.85), [task group], anchor: "east", fill: c-info, font: sans)
   line((ox + 0.2, oy + 0.75), (ox + w - 0.3, oy + 1.05), stroke: (paint: c-sel, thickness: 0.7pt, dash: "dashed"), mark: (end: "stealth", fill: c-sel, scale: 0.6))
-  lbl((ox + w - 1.2, oy + 1.3), [self-model group], fill: c-sel, font: sans)
+  lbl((ox + w - 1.2, oy + 1.3), [self group], fill: c-sel, font: sans)
   for (i, m) in ((0, [0]), (1, [3]), (2, [6]), (3, [12])) {
     let x = ox + 0.2 + i * (w - 0.5) / 3
     line((x, oy), (x, oy - 0.08), stroke: 0.5pt + c-label)

@@ -35,7 +35,7 @@
   }
   for (j, (name, x)) in rows.enumerate() { dot((x, ys.at(j)), paint: if j == 0 { c-sel } else { c-text }) }
   ftxt((4.55, 3.6), [parent], anchor: "west")
-  ftxt((6.75, 0.9), [written by the door], anchor: "west")
+  ftxt((6.75, 0.9), [written by medulla], anchor: "west")
   // the clock, with the publication times marked on it
   farrow((2.6, 0.35), (7.6, 0.35))
   for (_, x) in rows { line((x, 0.27), (x, 0.43), stroke: thin(c-label)) }
@@ -64,8 +64,8 @@
   line((x0, 0.27), (x0, 0.43), stroke: thin(c-label))
 })
 
-// ---- the motor door on one axis ---------------------------------------------------------------
-#let fig-door() = cetz.canvas(length: 1cm, {
+// ---- medulla on one axis ---------------------------------------------------------------
+#let fig-medulla() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
   let (x0, y0) = (1.15, 2.0)
   let v(m) = y0 + m * 5.8            // metres per second to cm
@@ -87,7 +87,7 @@
   // what chunk B asks for
   line((4.0, v(0.25)), (4.9, v(0.5)), (7.0, v(0.5)), stroke: thin(c-label, dash: "dotted"))
   ftxt((5.75, v(0.5) + 0.2), [requested], anchor: "center")
-  // the velocity the door commands
+  // the velocity medulla commands
   line((x0, v(0)), (1.5, v(0)), (2.3, v(0.25)), (4.0, v(0.25)), (4.54, v(0.4)), (7.0, v(0.4)), (7.9, v(0)), (9.0, v(0)),
     stroke: (paint: c-sel, thickness: 1.3pt, join: "round"))
   line((9.3, v(0)), (10.9, v(0)), stroke: (paint: c-sel, thickness: 1.3pt))
@@ -129,7 +129,7 @@
   // what runs today: each level commands the one below it
   let lv = (
     (lg(1 / 500), 0.75, [JOINT SERVOS], [500 Hz]),
-    (lg(1 / 50), 1.5, [WALK POLICY · MOTOR DOOR], [50 Hz]),
+    (lg(1 / 50), 1.5, [WALK POLICY · MEDULLA], [50 Hz]),
     (lg(1 / 4), 2.25, [VISION GRID], [4 Hz]),
     (lg(1), 3.0, [GOALS], [1 Hz]),
   )
@@ -275,7 +275,7 @@
   import cetz.draw: *
   let steps = (
     ([FORWARD MODEL], [body z below the simulator's on held-out days]),
-    ([ORGAN SWAPS], [body surprise no higher than with the code replaced]),
+    ([ORGAN SWAPS], [agrees with the code on held-out recordings]),
     ([PRECISION STREAMS], [catch rate no lower at E1's false-trip rate]),
     ([WORLD MODEL IN LOOP], [body z below the step 1 model's on held-out days]),
     ([ACTION SELECTION], [charge and joint heat stay in range with no threshold]),
@@ -287,7 +287,7 @@
   // the scaffold every step rests on
   rect((0, 0), (12.2, 0.7), fill: c-surface, stroke: thin(c-text))
   lbl((0.2, 0.35), [THE SCAFFOLD], anchor: "west", fill: c-text, font: mono-sb)
-  ftxt((2.6, 0.35), [streams · header · tape · motor door · state log. No step changes them.], anchor: "west")
+  ftxt((2.6, 0.35), [streams · header · recording · medulla · state log. No step changes them.], anchor: "west")
   for (j, (name, test)) in steps.enumerate() {
     let x = (j + 1) * ind
     let y = 0.7 + j * hh

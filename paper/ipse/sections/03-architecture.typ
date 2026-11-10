@@ -1,28 +1,27 @@
 #import "../figures/figs.typ": fig-lifeform, fig-organs, fig-pillars
-#import "../figures/figs2.typ": fig-provenance, fig-door, fig-body, fig-timescales
+#import "../figures/figs2.typ": fig-provenance, fig-medulla, fig-body, fig-timescales
 = Architecture
 The architecture has two layers. The first is the _developmental scaffold_ (@sec-scaffold),
 a small set of rules for how the parts of a robot's mind exchange messages, keep time
 and reach the motors. It is implemented, it runs on the robot, and it is the main
-contribution of this paper. We specify it in enough detail to rebuild. The second layer
+contribution of this paper. The second layer
 is the mind grown on the scaffold (@sec-intero to @sec-genome). It is specified here and
 built in the order given in @sec-build.
-Throughout the paper the present tense describes what is implemented and has run on the
-robot, and the future tense describes what is designed. @tab-status draws the same line
-part by part, and @fig-lifeform shows the whole design.
+@tab-status separates what runs from what is designed, part by part, and @fig-lifeform
+shows the whole design.
 
 #figure(
   table(
     columns: (1.7fr, 0.9fr, 2.4fr),
     align: left,
     table.header([*Part*], [*State*], [*Scope*]),
-    [Streams, organ contract, tape], [Implemented], [Every organ exchanges messages this way, live and in replay.],
-    [Body interface], [Implemented], [The robot, a dynamics simulator of it and of a Unitree G1, a kinematic body, and a tape.],
-    [Motor door and deadman], [Implemented], [The only path to the motors.],
+    [Streams, organ contract, recording], [Implemented], [Every organ exchanges messages this way, live and in replay.],
+    [Body interface], [Implemented], [The robot, a dynamics simulator of it, a kinematic body, and a recording.],
+    [Medulla and deadman], [Implemented], [The only path to the motors.],
     [Hand-written organs], [Implemented], [@tab-organs. None is learned.],
     [Surprise stream], [Implemented], [§4.],
     [Organ-state log], [Implemented], [The measurement E0 reads.],
-    [Walk policy], [Implemented], [Learned by reinforcement in simulation. It is a controller behind the door and not a learned organ.],
+    [Walk policy], [Implemented], [Learned by reinforcement in simulation. It is a controller behind medulla and not a learned organ.],
     [Learned organs], [Steps 1 and 2], [Each organ's network starts from that organ's recorded streams.],
     [Precision signals], [Step 3], [§4.],
     [Multi-timescale world model], [Step 4], [@sec-time. Fit to recordings today.],
@@ -38,13 +37,12 @@ part by part, and @fig-lifeform shows the whole design.
 
 #figure(
   fig-lifeform(),
-  caption: [The lifeform. The genome holds what the robot is born with: frozen
+  caption: [The whole design. The genome holds what the robot is born with: frozen
   reflexes, priors over preferred interoceptive states, and the body plan. The epigenome
   holds the learned networks. Both act through the body, whose current limits and
   compliance bound every action, and every action passes the brainstem, which no learned
-  organ can override. Development climbs from babbling to picking things up, life
-  produces surprise, arousal and curiosity, and each night sleep replays the
-  day's surprises and rewrites the epigenome. Offspring inherit the genome and motor
+  organ can override. Each night sleep will replay the
+  day's surprises and rewrite the epigenome. Offspring inherit the genome and motor
   skills. Under the inheritance rule in @sec-tensions they never inherit the slow
   latent or episodic memory. The body, the brainstem and the surprise stream run today,
   and @sec-build gives the order in which the rest is built.],
@@ -52,10 +50,9 @@ part by part, and @fig-lifeform shows the whole design.
 
 == The developmental scaffold <sec-scaffold>
 A developmental program needs three things from its software before it needs any
-learning. The robot must be able to live safely with whatever mind it has today. Every
-moment of that life must be recorded in a form the same mind can relive exactly. And
-any part of the mind must be replaceable by a learned part without the rest noticing.
-The scaffold is the smallest set of rules we found that gives all three. It has seven.
+learning. The robot must live safely with whatever mind it has today. Its life must be
+recorded in a form the same mind can replay. And any part of the mind must be
+replaceable by a learned part without the rest changing. The scaffold has seven rules.
 
 + *One contract for every organ.* A part of the mind is a step function with declared
   input and output streams. Hand-written code and a trained network satisfy the same
@@ -65,10 +62,11 @@ The scaffold is the smallest set of rules we found that gives all three. It has 
 + *Every message names its cause.* A derived message carries the identity of the message
   it was computed from, so any motor command can be traced back to the sensor samples
   behind it.
-+ *Late is worse than missing.* Delivery keeps the newest message and drops the rest. A
-  message past its declared lifetime is treated as absent.
-+ *One door to the motors.* A single organ holds the authority to move the body, and the
-  type system makes that authority impossible to forge.
++ *Late is worse than missing.* An organ receives every message that arrived since its
+  last step, and it treats a message past its declared lifetime as absent.
++ *One path to the motors.* A single organ, medulla, owns the motor bus. Inside a
+  program the type system keeps other code from constructing a motor command, and
+  between processes a lease does.
 + *The body is a parameter.* Organs see a body through one interface, which a real
   robot, a simulator and a recording all implement.
 + *Failure is absence.* An organ whose needs are unmet does not run. Its streams go
@@ -100,10 +98,14 @@ This log is the only thing E0 measures (@sec-e0), and it exists because the cont
 makes every organ's state an output.
 
 The step may not read a clock, open a file or touch a socket. Everything it knows
-arrives in $M$ and $t$. That restriction is what the other rules depend on. It makes the
-organ a deterministic function of its recorded inputs, so a recording replays exactly.
-It also makes an organ's behavior a set of input and output pairs, which is the form of
-data a network needs to imitate it.
+arrives in $M$ and $t$. The other rules depend on that restriction. It makes the
+organ a deterministic function of its recorded inputs, so a recording replays through
+it. It also makes an organ's behavior a set of input and output pairs, which is the
+form of data a network needs to imitate it. There are three exceptions today. Cortex
+asks memory for recall with a synchronous query, and it calls a language model as a
+planner. The planner's reply is not recorded, and a fixed stand-in answers on replay.
+Amygdala's get-up routine calls medulla synchronously. Build step 6 removes the
+planner.
 
 === Streams and messages
 A _stream_ is a named, typed, one-way sequence of messages from one writer to any
@@ -125,7 +127,7 @@ payload.
     table.header([*Byte*], [*Field*], [*Type*], [*Meaning*]),
     [0], [body time], [u64], [Nanoseconds on the body clock at which the content was true.],
     [8], [sequence], [u64], [Counter per stream, set by the writer.],
-    [16], [source], [u16], [The writer. 0 is unregistered, 1 the body driver, 2 the motor door, 16 and up the other organs.],
+    [16], [source], [u16], [The writer. 0 is unregistered, 1 the body driver, 2 medulla, 16 and up the other organs.],
     [18], [flags], [u16], [Bit 0 says a parent is present.],
     [20], [confidence], [f32], [1 for a raw sensor sample, lower for an estimate.],
     [24], [lifetime], [u64], [Nanoseconds after body time at which the message is stale.],
@@ -151,8 +153,7 @@ the signal, and readers need no timeouts of their own.
 The parent fields give every message a provenance chain. On the robot a velocity
 command names the planned path it came from, the path names the occupancy grid, and the
 grid names a camera frame. Following the chain from any motor command yields the sensor
-samples that caused it and the delay at each stage, measured on the one clock. The
-motor door closes the loop by publishing an _efference copy_, a record of what it
+samples that caused it and the delay at each stage, measured on the one clock. Medulla, the organ that commands the motors, closes the loop by publishing an _efference copy_, a record of what it
 commanded @von_holst_1950, with the command as its parent
 (@fig-provenance).
 
@@ -166,10 +167,12 @@ commanded @von_holst_1950, with the command as its parent
 ) <fig-provenance>
 
 === Delivery
-Delivery is newest-wins at both ends. A writer never blocks. If a reader's buffer is
-full the writer drops that reader, and the reader reconnects. A reader drains its
-socket and keeps the last message of each stream. A slow organ therefore sees a recent
-world at a lower rate and never an old world at full rate.
+A writer never blocks. If a write to a reader fails, the writer disconnects that
+reader, and the reader reconnects. An organ with a tick period receives every message
+queued since its last step. An organ without one steps once per message. An organ that
+wants only the newest value of a stream reads it through a helper that keeps the last
+message. A slow organ that reads this way sees a recent world at a lower rate and never
+an old world at full rate.
 
 A stream may be _latched_. A latched stream replays its newest message to a reader that
 connects late, for as long as that message is within a declared window. Latching is how
@@ -183,23 +186,27 @@ carries a 48-byte reference to the slot. A reader that finds its slot overwritte
 fallen more than six frames behind and skips ahead. The two eyes of a stereo pair share
 a sequence number and a stamp.
 
-=== Two drivers and the tape
+=== Two drivers and the recording
 An organ is run by a _driver_, which supplies $t$ and $M$ and carries away $E$. There
 are two. The live driver connects the declared streams to sockets and reads the body
-clock. The tape driver reads a recording and takes $t$ from the recorded stamps. An
+clock. The replay driver reads a recording and takes $t$ from the recorded stamps. An
 organ with a tick period $tau$ whose first input has body time $t_0$ is stepped at
 $t_0 + k tau$ under both drivers. The organ cannot tell which driver is running it.
 
-A _tape_ is a recording of stream traffic. After a magic number and a version, it is a
+A _recording_ holds stream traffic. After a magic number and a version, it is a
 sequence of records in arrival order. Each record holds a length, the stream's name,
-the payload tag, the 48-byte header and the payload, all unmodified. The tape has no
+the payload tag, the 48-byte header and the payload, all unmodified. The recording has no
 schema of its own. A truncated final record is read as a clean end, so a recording cut
 off by a fall or a power loss is still valid. A camera record stores the reference
 together with the pixels it pointed to.
 
-Because the step is pure and the tape driver's time comes from the record, replay is
-deterministic. The same tape through the same organ gives the same outputs and the same
-logged state on every run and every machine. Three uses follow. A change to an organ is
+Because the step is pure and the replay driver's time comes from the record, replay is
+repeatable. The same recording through the same organ gives the same outputs and the
+same logged state on every run, and a test that replays each recording twice checks
+this. No test yet compares a replay with the live run that produced the recording. The
+recorder stores messages in the order they reached it, and the replay driver sorts them
+by body time, so the order of messages within one step can differ from the live order.
+Three uses follow. A change to an organ is
 tested against every recorded day before it runs on the robot. A candidate replacement
 for an organ is scored on the inputs the original saw. And a night's replay (E2) can
 present the day to the organs in any order, at any speed.
@@ -211,10 +218,9 @@ advances it by one step under a command and returns the body state. One reports 
 truth, which only a simulated body can. One reports why the last command was refused,
 if it was. Four bodies implement the interface. The first is the real robot, a Booster K1
 humanoid. The others are a rigid-body dynamics
-simulation of a described robot, a kinematic point body for fast tests, and a tape,
+simulation of a described robot, a kinematic point body for fast tests, and a recording,
 which plays back a recorded body and ignores commands. The simulator runs from the same
-description as the real robot, and a description of a Unitree G1 runs through the same
-organs unchanged.
+description as the real robot.
 
 A body's parts are the unit of capability. The description lists them (legs, arms,
 neck, eyes, microphone, speaker, inertial unit, odometry, battery), and each organ
@@ -226,46 +232,54 @@ treat a stale grid as no grid. The supervisor restarts an organ that exits, wait
 and doubling to a limit of 30 s, and resets the wait once the organ has stayed up for a
 minute.
 
-=== The motor door
-All motion passes one organ, medulla, which we call the _motor door_. Authority is enforced by the type
-system. The value that commands a body velocity has no public constructor. Only the
-door's authority can make one, and only for the current holder of the _lease_, the
-grant that says which organ may ask for motion. An organ that tried to move the body
-directly would not compile. The same holds for a learned organ, whose outputs are
+=== Medulla
+All motion passes one organ, medulla. Inside one program the type system enforces
+this. The value that commands a body velocity has no public constructor, and the lease
+it carries is a private field. Only medulla's authority can make one, and only for the
+current holder of the _lease_, the grant that says which organ may ask for motion.
+Code in that program that builds a motor command directly does not compile, and
+compile-fail tests check this. The same holds for a learned organ, whose outputs are
 requests like any other.
+
+The type system does not reach across processes. There medulla owns the motor bus. It
+grants a lease to a caller that it identifies by the operating system's peer
+credentials, and it checks each chunk by its lease id. It does not authenticate the
+source field of the header. The teleoperation receiver bypasses medulla by design and
+talks to the vendor's controller directly.
 
 Organs request motion as _chunks_. A chunk is a velocity over an interval of body time,
 with ramps in and out, a priority, and a rule for combining with other chunks (replace,
-cross-fade or add). The door ticks at 50 Hz. On each tick it blends the active chunks
+cross-fade or add). Medulla ticks at 50 Hz. On each tick it blends the active chunks
 into one velocity and clamps it to ±0.4 m/s forward, ±0.2 m/s sideways and ±0.5 rad/s
 in yaw. A value that is not finite becomes zero.
 
-The door also holds the _deadman_. If no valid chunk covers the present, the commanded
-velocity reaches zero within 300 ms of the last one, and after 2 s more the door
-commands a stand. Before each tick the door checks its own reading of the robot: the
+Medulla also holds the _deadman_. If no valid chunk covers the present, the commanded
+velocity reaches zero within 300 ms of the last one, and after 2 s more medulla
+commands a stand. Before each tick medulla checks its own reading of the robot: the
 low-level state is fresh, the legs are loaded and the walk mode is active. If the check
-fails it sends nothing, and the efference copy records the refusal and its reason. The
-door reads no other organ's opinion of safety. With the hardware emergency stop it
-forms the brainstem (@sec-genome). @fig-door draws
+fails it sends nothing, the efference copy records the refusal, and the reason goes to
+the log. Medulla accepts stop requests from hypothalamus and amygdala, which can only
+reduce motion, and it reads no other organ's opinion of safety. It keeps its own
+thermal guard on the leg joints, which warns at 70 °C and acts at 85 °C. With the hardware emergency stop it
+forms the brainstem (@sec-genome). @fig-medulla draws
 these limits on one axis.
 
 #figure(
-  fig-door(),
-  caption: [The motor door on one axis, with example chunks. Chunk A ramps in to
-  0.25 m/s. Chunk B asks for 0.5 m/s and cross-fades with A, and the door clamps the
+  fig-medulla(),
+  caption: [Medulla's command on one axis, with example chunks. Chunk A ramps in to
+  0.25 m/s. Chunk B asks for 0.5 m/s and cross-fades with A, and medulla clamps the
   blend at 0.4 m/s. When no valid chunk covers the present, the commanded velocity
-  reaches zero within 300 ms, and 2 s later the door commands a stand. The door
+  reaches zero within 300 ms, and 2 s later medulla commands a stand. Medulla
   recomputes the command on every 50 Hz tick.],
-) <fig-door>
+) <fig-medulla>
 
 === Scheduling
 Organs are assigned to three lanes by how late they may be. The _reflex_ lane has a
-processor core to itself at real-time priority and holds the body driver, the door,
-state estimation, the fall monitor and surprise. The _percept_ lane has a second core
-and holds vision and path planning. The _deliberate_ lane shares a third core at low
-priority and holds mapping, memory and goals. A slow thought cannot delay a reflex,
-because the two do not share a core, and newest-wins delivery means the reflex never
-waits for the thought's output.
+processor core to itself at real-time priority and holds the body driver, medulla,
+state estimation (vestibular), the fall monitor (amygdala) and surprise (insula). The _percept_ lane has a second core
+and holds vision (occipital) and path planning (cerebellum). The _deliberate_ lane shares a third core at low
+priority and holds mapping (the hippocampus map), memory and goals (cortex). A slow thought cannot delay a reflex,
+because the two do not share a core and a writer never blocks.
 
 === The organs
 @tab-organs lists the organs that run on the robot and the streams that join them. Each is
@@ -277,41 +291,45 @@ claim that the regions of a brain divide the work this way.
     columns: (1.25fr, 0.5fr, 0.8fr, 2.1fr, 1.6fr),
     align: left,
     table.header([*Organ*], [*Hz*], [*Lane*], [*Reads*], [*Writes*]),
-    [Body driver], [200], [reflex], [the robot], [body, head pose, left eye, right eye],
-    [Medulla (motor door)], [50], [reflex], [chunks, homeostasis], [lease, efference, thermal],
+    [Body driver], [50], [reflex], [the robot], [body, head pose, left eye, right eye],
+    [Medulla], [50], [reflex], [chunks, body, homeostasis], [lease, efference, thermal],
     [Hypothalamus], [1], [reflex], [body, lease], [homeostasis],
     [Vestibular], [50], [reflex], [body, efference, head pose, correction, body card], [odometry, pose],
     [Amygdala], [100], [reflex], [body, lease, efference], [threat],
     [Insula], [50], [reflex], [body, efference], [surprise],
     [Occipital], [4], [percept], [eyes, pose, odometry, body, head pose], [grid, tag detections, visual odometry],
     [Cerebellum], [10], [percept], [pose, grid, goal, threat, efference, body, body card], [chunks, path, status],
-    [Hippocampus map], [5], [deliberate], [odometry, tag detections, visual odometry], [correction],
+    [Hippocampus map], [msg], [deliberate], [odometry, tag detections, visual odometry], [correction],
     [Memory], [query], [deliberate], [pose, grid, tag detections], [replies],
-    [Cortex], [1], [deliberate], [threat, homeostasis, status, grid, heard speech], [goal, speech],
+    [Cortex], [10], [deliberate], [threat, homeostasis, status, grid, heard speech], [goal, speech],
   ),
   caption: [The organs on the robot. Vestibular estimates state from the inertial unit and
   joints. Amygdala monitors falls. Insula computes surprise (§4). Occipital builds an
   occupancy grid from stereo. Cerebellum plans paths and requests motion. The
-  hippocampus map corrects odometry drift. Hypothalamus watches temperature and battery
-  and can end a walk. Cortex sets goals. The _body card_ is a latched stream of slowly
-  estimated body parameters, such as turn drift and yaw gain. The body driver and
-  hypothalamus are plain processes that speak the stream protocol. The others
-  implement the step contract.],
+  hippocampus map corrects odometry drift and steps once per message (msg). Hypothalamus watches temperature and battery
+  and can end a walk. Cortex steps at 10 Hz and evaluates its rules at 1 Hz to set goals. The _body card_ is a latched stream of slowly
+  estimated body parameters, such as turn drift and yaw gain. The body driver,
+  medulla and hypothalamus are plain processes that speak the stream protocol, and
+  medulla's process wraps a step organ. The others implement the step contract.],
 ) <tab-organs>
 
-On the robot the body stream arrives at 47.4 Hz, the head pose at 96.5 Hz and each eye
-at 30.0 Hz. The supervisor uses 0.1 % of one core.
+On the robot the vendor's bus delivers low-level state at about 493 Hz. The body driver
+publishes the body stream at a setting of 50 Hz, and it arrives at 47.4 Hz. The head
+pose arrives at 96.5 Hz and each eye at 30.0 Hz. Occipital delivers a grid at 3.7 to
+6.5 Hz. The supervisor uses 0.1 % of one core, measured with the robot lying down.
 
 === From scaffold to learned organs
 The scaffold lets the robot live and record before anything is learned, and it fixes in
 advance how learning will enter (@fig-organs). An organ's recorded inbox and emissions
 are a supervised dataset for a network with the same declared streams. That network
-will first be scored on tape against the code it imitates, then run live in place of
-it. Imitation only initializes the network, because a policy fit to logged data drifts
-from that data once its own outputs change what it sees @ross_2011. After the swap each
-network will train on surprise while it runs (§4). Nothing else changes at a swap. The
-streams, the header, the tape, the door and the state log are the same before and
-after, which is what lets one experiment compare a robot's mind across the change.
+will first be scored on recordings against the code it imitates. Imitation only
+initializes the network, because a policy fit to logged data drifts from that data once
+its own outputs change what it sees @ross_2011. Build step 2 therefore runs each
+network live while the code it replaces labels the states the network reaches, and the
+network trains on those labels before it takes over (@sec-build). Training on
+prediction error starts at build step 4. Nothing else changes at a swap. The streams,
+the header, the recording, medulla and the state log are the same before and after, so
+one experiment can compare a robot's mind across the change.
 
 #figure(
   fig-organs(),
@@ -325,8 +343,9 @@ after, which is what lets one experiment compare a robot's mind across the chang
 The body state that every organ reads includes the body's own condition: battery
 voltage, current and charge, the temperature and current of each joint, processor
 temperature, and the inertial unit. These arrive on the same streams, with the same
-header, as joint angles and camera frames. The architecture has no reward channel for
-them to enter instead. @fig-body lists the channels.
+header, as joint angles and camera frames. The organs have no reward channel for
+them to enter instead. The walk policy was trained with a reward in simulation, and it
+is frozen on the robot. @fig-body lists the channels.
 
 #figure(
   fig-body(),
@@ -337,18 +356,19 @@ them to enter instead. @fig-body lists the channels.
 ) <fig-body>
 
 Today a hand-written organ, hypothalamus, turns these readings into a homeostasis
-stream, and the door ends a walk when that stream says a joint is too hot or the
-battery too low. That is a threshold and it is the part the design replaces. In the
+stream, and it asks medulla to end a walk when a hip roll joint reaches 55 °C or any
+motor reaches 60 °C. The robot has no charging action. When the battery is low it asks
+a person. That is a threshold and it is the part the design replaces. In the
 designed system a drive is a prior. The genome will assign each interoceptive channel a
 preferred distribution $tilde(p)(o)$, for example a battery charge that is rarely low
 and a joint that is rarely hot. An observation's cost is its improbability under that
 prior, $-ln tilde(p)(o)$, and the robot will choose actions whose predicted
-observations are probable under it @pezzulo_2015. Hunger for charge and aversion to
+observations are probable under it @pezzulo_2015. Seeking charge and avoiding
 heat then need no module. Each is the gradient of one term in the objective that also
 produces curiosity (§4). What a threshold decides once, at a line an engineer drew, a
 prior weighs continuously against everything else the robot predicts.
 
-The scaffold already carries what this needs. The channels are observations, the door's
+The scaffold already carries what this needs. The channels are observations, medulla's
 efference copy lets a model separate what the robot did to its body from what happened
 to it, and insula already publishes prediction error on these channels with simple
 predictors (§4).
@@ -356,10 +376,9 @@ predictors (§4).
 == Timescales <sec-time>
 A body runs on several clocks, and so does the scaffold. Joint servos close their loop
 at 500 Hz inside the motor controllers. A learned walk policy turns a velocity command
-into joint targets at about 50 Hz, a rate set by the measured 20 ms latency of the
-command path. The door blends chunks at 50 Hz. Vision delivers a grid at 4 Hz, goals
+into joint targets at about 50 Hz. Medulla blends chunks at 50 Hz. Occipital delivers a grid at 4 Hz, goals
 change at about 1 Hz, and the body's condition drifts over minutes. Each level
-commands the one below it and sees it as a slower, simpler body (@fig-timescales).
+commands the faster one below it (@fig-timescales).
 
 #figure(
   fig-timescales(),
@@ -375,11 +394,12 @@ variational autoencoders @saxena_cwvae_2021. A fast latent $z^f$ will update nea
 and carry sensorimotor dynamics. A slow latent $z^s$ will update near 1 Hz, condition
 the fast one, and carry the situation and the robot's condition:
 
-$ z^s_k tilde p(z^s_k | z^s_(k-1), macron(z)^f_k), quad
-  z^f_t tilde p(z^f_t | z^f_(t-1), a_(t-1), z^s_(k(t))), $
+$ z^s_k tilde p(z^s_k | z^s_(k-1), macron(z)^f_(k-1)), quad
+  z^f_t tilde p(z^f_t | z^f_(t-1), a_(t-1), z^s_(k(t))), quad
+  o_t tilde p(o_t | z^f_t), $
 
-where $macron(z)^f_k$ summarizes the fast latents within slow step $k$ and $k(t)$ is
-the slow step containing $t$.
+where $macron(z)^f_(k-1)$ summarizes the fast latents within slow step $k-1$, $k(t)$ is
+the slow step containing $t$, and $o_t$ is the observation.
 
 Legged dynamics change discretely when a foot lands or lifts, and a single smooth
 transition model averages across that change. The fast transition will therefore be a
@@ -389,7 +409,7 @@ belief $q(m_t)$ as the gate:
 $ p(z^f_t | dot) = sum_m q(m_t = m) thin p_m (z^f_t | dot). $
 
 The policy will share the same gate, so the model and the controller agree about which
-contact regime they are in. The gate also gives the objective a cheap epistemic term.
+contact regime they are in. The gate also gives the objective an uncertainty signal.
 Its entropy says how uncertain the robot is about its contact with the ground, and
 computing it is a sum over a few modes. Hysteresis on the belief keeps the gate from chattering between modes. The model is
 fit to recordings today, and build step 4 puts it in the loop (@fig-pillars).
@@ -399,7 +419,8 @@ The organs in @tab-organs each see a few streams. Something must decide what the
 robot is attending to, and in the scaffold that is cortex, a set of rules. The design
 replaces it with a bottleneck. The slow latent $z^s$ will be small and will be
 broadcast to every learned organ as an input stream, and organs will compete to write
-to it, as in the shared global workspace of Goyal and colleagues @goyal_gw. Because it
+to it, as in the shared global workspace of Goyal and colleagues @goyal_gw, which
+follows global workspace theory @baars_1988 @dehaene_1998. Because it
 is small, most of what the organs compute cannot enter it. What does enter is, by
 construction, what the rest of the mind is conditioned on. The same latent will key
 episodic memory, so that what is recalled is what was once broadcast.
@@ -407,19 +428,21 @@ episodic memory, so that what is recalled is what was once broadcast.
 Language enters as one faculty. A small language model running on the robot will read
 the workspace and write to it like any other organ. Its text is inner speech, a
 compact, discrete code that the workspace can use to hold a goal across time or to
-query memory. It will have no stream to the door and it will not plan. This reverses
+query memory. It will have no stream to medulla and it will not plan. This reverses
 the common arrangement in which a language model sits at the top of a robot and
 issues the plan. On the scaffold the reversal is a wiring decision. The language model
-gets the streams any organ gets, and the door accepts chunks only from the lease holder.
+gets the streams any organ gets, and medulla accepts chunks only from the lease holder.
 
 == Selfhood <sec-self>
 We do not write a self module, and no stream is named self. If the robot has a self in
 any measurable sense, it will be a property of the state the organs already keep. We
 follow Jhunjhunwala, Goldfeder and Lipson @emergent_self and look for the part of that
-state that stays the same while behavior changes around it.
+state that stays the same while behavior changes around it. The view that a self is a
+model a system keeps of itself, with no separate entity behind it, is Metzinger's
+@metzinger_2003.
 
 The scaffold makes this a measurement. Every organ exports its state by contract and
-the logger records it for each brainstem lifetime. The door's lease and cortex's goals
+the logger records it for each brainstem lifetime. Medulla's lease and cortex's goals
 label what the robot was doing, without a human. E0 (@sec-e0) then asks whether some
 components of organ state are stable across lifetimes that differ in behavior, and
 whether that stable set is larger or steadier than chance. The architectural
@@ -438,17 +461,18 @@ hot joint differently. The twin study (@sec-twin-prereg) measures how far they g
 
 The *epigenome* will be the learned networks. They start as copies of the scaffold's
 organs, change while the robot is awake, and are rewritten each night by sleep. An
-offspring can inherit them.
+offspring will inherit the genome and the learned motor skills. It will not inherit
+memory or the rest of the epigenome.
 
-The *brainstem* is the innate core that keeps the body alive: the motor door, its
+The *brainstem* is the innate core that keeps the body alive: medulla, its
 deadman and the hardware emergency stop. It is hand-written and stays so. Learned
-organs will request actions from it and will never override it, which the door's
-type-level authority already guarantees for any organ. A _brainstem lifetime_ is one
+organs will request actions from it and will never override it. Inside one program
+medulla's type-level authority enforces this, and between processes the lease does. A _brainstem lifetime_ is one
 boot of that core. It is the unit of analysis in E0.
 
 #figure(
   fig-pillars(),
-  caption: [The four pillars. Interoception enters as observation and
+  caption: [The designed mind. Interoception enters as observation and
   feeds a fast and a slow latent. The slow latent is the capacity-limited
   workspace and the key for episodic memory. The workspace recruits inner speech,
   a local language model, as one faculty. Inner speech does not plan. Build steps 4
