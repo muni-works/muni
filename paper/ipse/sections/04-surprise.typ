@@ -96,34 +96,94 @@ large within-behavior deviation, so it scores as stable.
   within-behavior deviations, so $D_c$ is large and $S_c$ is near 0.],
 ) <fig-stability>
 
-== A conjecture on self-emergence
-We write down the intuition behind the title so that it can fail. It is a conjecture
-without a proof. We assume that the interoceptive dynamics are shared
-across behaviors and that the latent has limited capacity. Both are assumptions.
+== A conjecture on self-emergence, tested in a model and not supported
+The intuition behind the title is that an agent which predicts its body across many
+behaviors gains from encoding the body once, in components every behavior reuses. We
+wrote it down so that it could fail, and then tested it.
 
 Let an agent minimize variational free energy over observations $o = (o^"int", o^"ext")$,
 where $o^"int"$ is interoception, across a distribution of behaviors $b tilde p(b)$.
-Let $x$ be its learned latent state, with components $x_c$ scored as above.
+Let $z$ be its learned latent state, with components $z_c$ scored by the stability
+measure above. The gap is $Delta = "median" S_"self" - "median" S_"task"$.
+$D_c$ needs at least two behaviors, so $Delta$ is undefined for a robot with only one.
 
-*Conjecture.* An agent that predicts interoception well across behaviors gains from
-encoding the body once, in components every behavior reuses. The stability gap between
-components that predict interoception and components that predict the task grows with
-the diversity of behaviors, measured as the entropy $H(b)$, and with the precision on
-interoceptive error.
+*Conjecture.* The gap between components that predict interoception and components
+that predict the task grows with the diversity of behaviors, measured as the entropy
+$H(b)$, and with the precision on interoceptive error. On the robot, diversity and
+operating time grow together, so E0's H2 cannot tell them apart. A model can. We ran it
+in three parts. Each part's assumptions, prediction and pass bar were written down
+before its scored runs, and each scored grid ran once.
 
-*Prediction.* With the brain build held fixed, the E0 gap
-$Delta = "median" S_"self" - "median" S_"task"$ increases with $H(b)$. $D_c$ needs at
-least two behaviors, so $Delta$ is undefined for a robot with only one. We test
-the dose response in simulation with two to seven behaviors per month, with the same
-logger as the robot, before reading the robot's first scoring.
+*Model.* The agent is the world model of §3, trained on one synthetic episode per step.
+Each run draws a hidden body state $theta$ and a task context $u$. Interoception (3
+channels) is a fixed linear plant driven by the action, scaled by $theta$. The plant is
+shared by all behaviors, but each behavior loads it differently, so interoceptive
+readings still differ by behavior. Task observations (14 channels) are $u$ seen through
+a frame specific to each behavior. Two heads read only the slow latent $s$ and the
+window's mean action: one predicts interoception, the other the task. The latent is
+limited to 8 dimensions under a KL penalty, against a demand of $2 + 2B$ for $B$
+behaviors. A run is one episode of the frozen model, and its run-end value is the
+posterior mean of $s$. A dimension is self or task by which head loses more $R^2$ when
+it is set to its mean, measured on runs not used for scoring. We then compute $S_c$,
+$Delta$, the 10 000-permutation behavior shuffle and E0's discovered-core test as E0
+defines them, with 30 runs per behavior and 20 seeds per cell. Two controls change one
+thing each: no shared interoception (a separate plant per behavior) and unlimited
+capacity (32 dimensions, no KL penalty). The first part crosses $B = 2$ to 7 with 0 to
+8000 training steps. The second asks whether the effect needs scale: $B = 2$ to 32
+trained to 100 000 steps, a body of 8 or 16 hidden dimensions with the latent grown to
+match, and interoceptive error weighted from a quarter to four times. The third repeats
+both controls at 100 000 steps on the second part's seeds.
 
-The conjecture concerns a learned latent. The first scorings of E0 score the state of
-hand-written organs, which no objective has shaped, so they give the baseline that
+*Result.* With short training the gap does not grow with variety. At 4000 steps the
+slope of $Delta$ on $ln B$ is $+0.006$ (95% bootstrap interval $-0.062$ to $+0.076$),
+none of the four pre-stated tests passes, and the slope is indistinguishable from zero
+at every training length from 500 to 8000 steps.
+
+With long training a slope appears, and the controls show it too. From $B = 2$ to 32
+the slope is $-0.018$ at 4000 steps, $+0.025$ at 30 000 and $+0.042$ ($+0.007$ to
+$+0.074$) at 100 000, which passes the second part's main test. That part had no
+controls at that length, so we stated them, with their bar, after seeing the pass and
+before running them. Neither separates (@fig-selfgap). The slope is $+0.018$ ($-0.009$
+to $+0.045$) without a shared plant and $+0.025$ ($-0.006$ to $+0.053$) with unlimited
+capacity. The main slope exceeds them by $+0.024$ ($-0.018$ to $+0.060$) and $+0.017$
+($-0.029$ to $+0.060$), and both intervals include zero. Much of the main slope is one
+cell. At $B = 2$ and 100 000 steps the interoception head fits poorly ($R^2$ 0.35) and
+$Delta$ is negative. With that cell left out, a check we chose after seeing the data,
+the main slope is $+0.012$ ($-0.023$ to $+0.043$).
+
+A larger body and higher precision do not help. At 30 000 steps, the longest those runs
+went, the slope is $+0.008$ with 8 body dimensions and $-0.023$ with 16, neither above
+zero. The slope of $Delta$ per doubling of interoceptive weight is $-0.001$ ($-0.014$ to
+$+0.010$).
+
+Sharing changes the level, not the slope. At 100 000 steps, pooled over $B$, $Delta$ is
+$+0.062$ ($+0.030$ to $+0.093$) with a shared plant and $-0.040$ ($-0.058$ to $-0.021$)
+without, and 38 of 100 seeds beat the shuffle's 99th percentile against 7 of 100.
+Unlimited capacity gives the same level, $+0.054$, so the bottleneck is not the cause.
+The discovered-core test found no core above the shuffle in any of the 2460 scored
+models. The self group was small, one or two of eight dimensions on average, so its
+median $S$ is noisy.
+
+*What we conclude.* In this model the self components are more
+stable when the body is shared, at every scale we tried. The advantage does not grow
+with the number of behaviors in a way that depends on the shared body or on limited
+capacity, and precision does not move it. This is one synthetic world, one grouping
+rule and one architecture, and the larger bodies were not trained to the longest
+length. It does not show that the robot will behave the same way. It does remove the
+reason we had to expect E0's H2 to rise with behavior diversity, so a rise on the robot
+would need another explanation, operating time among them. The first scorings of E0
+score hand-written organs, which no objective has shaped, so they are the baseline that
 later scorings are compared with.
 
-*Confound.* On a real robot, behavior diversity and
-operating time grow together. E0's H2 tests growth with operating time and cannot
-separate the two. Only the simulation can, by holding time fixed while varying diversity.
+#import "../figures/figs.typ": fig-selfgap
+#figure(
+  fig-selfgap(),
+  caption: [The self-gap model at 100 000 training steps. $Delta$, median self stability
+  minus median task stability, against the number of behaviors, mean and standard error
+  over the seeds where $Delta$ is defined (14 to 20 of 20). The conjecture predicts a
+  rising main series and flat controls. The three slopes cannot be told apart. The
+  shared plant raises the level.],
+) <fig-selfgap>
 
 #import "../figures/figs.typ": fig-surprise
 #figure(

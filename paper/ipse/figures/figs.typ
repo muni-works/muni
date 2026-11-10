@@ -542,3 +542,34 @@
   lbl((ox + 0.3 + (w - 0.5) / 3, oy + h - 1.0), [T1 SCORED · 3 MO], anchor: "west", fill: c-fault)
   nodata((12.2, 6.3))
 })
+
+// ---- Self-gap toy: Δ against behavior count at 4000 steps (data/selfgap/summary.txt) ---------
+// Mean ± s.e.m. over the seeds where Δ is defined (14 to 19 of 20 per point).
+#let fig-selfgap() = cetz.canvas(length: 1cm, {
+  import cetz.draw: *
+  let (ox, oy, w, h) = (0.9, 0.6, 7.6, 3.6)
+  let (ylo, yhi) = (-0.14, 0.16)
+  let X(i) = ox + (i + 0.5) / 5 * w
+  let Y(v) = oy + (v - ylo) / (yhi - ylo) * h
+  axes((ox, oy), w, h, [], [GAP Δ])
+  lbl((ox + w / 2, oy - 0.62), [BEHAVIORS B · STEPS FIXED AT 100 000])
+  line((ox, Y(0)), (ox + w, Y(0)), stroke: (paint: c-line-hi, thickness: 0.4pt))
+  for v in (-0.1, 0.1) { lbl((ox - 0.08, Y(v)), [#v], anchor: "east") }
+  for (i, b) in (2, 4, 8, 16, 32).enumerate() { lbl((X(i), oy - 0.15), [#b], anchor: "north") }
+  let series = (
+    ("main", c-sel, -0.08, ((-.0363, .0501), (.0719, .0360), (.0831, .0274), (.1005, .0197), (.0920, .0202))),
+    ("no shared interoception", c-info, 0.0, ((-.0598, .0530), (-.0646, .0266), (-.0326, .0206), (-.0294, .0115), (-.0160, .0080))),
+    ("unlimited capacity", c-label, 0.08, ((.0184, .0463), (.0399, .0230), (.0659, .0281), (.0703, .0228), (.0901, .0178))),
+  )
+  for (k, (name, paint, dx, pts)) in series.enumerate() {
+    let prev = none
+    for (i, (m, e)) in pts.enumerate() {
+      let x = X(i) + dx
+      line((x, Y(m - e)), (x, Y(m + e)), stroke: 0.55pt + paint)
+      circle((x, Y(m)), radius: 0.055, fill: paint, stroke: none)
+      if prev != none { line(prev, (x, Y(m)), stroke: (paint: paint.transparentize(50%), thickness: 0.45pt)) }
+      prev = (x, Y(m))
+    }
+    lbl((ox + (0, 1.1, 5.0).at(k), oy + h + 0.3), upper(name), anchor: "west", fill: paint)
+  }
+})
