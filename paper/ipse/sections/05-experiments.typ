@@ -40,7 +40,7 @@ memory's named-spot count. Everything else is reported and not tested.
 *A limit we state plainly.* We assigned those groups by hand. Jhunjhunwala and colleagues
 discover their invariant subnetwork, and we name ours in advance. A pass would show that
 our named self group is more stable than our named task group. It would not show that a
-self emerged. Today's hand-set self-group constants are excluded as zero variance, and
+self emerged. Today's hand-set self-group constants are excluded (§3 and amendment 2), and
 the state that remains is mostly filtered statistics. E0's first scorings can therefore
 speak only to the components that vary. They are not evidence about learned representations,
 since none exist.
@@ -61,7 +61,10 @@ on what the logger records and which components survive exclusion. Flattened vec
 elements are also not independent, which makes this test optimistic.
 
 *Exclusions, as filed.* A component is excluded if it has zero variance over all runs,
-is present in fewer than 20 runs, or changed log version mid-window. A run is excluded
+is present in fewer than 20 runs, or changed log version mid-window. Amendment 2, filed
+2026-11-09 before any scoring, also excludes components with zero within-behavior
+deviation, for which $D_c$ is undefined, and components only code or configuration can
+change. Each scoring names them. Learned state and state updated from data at run time are scored. A run is excluded
 only if it is shorter than 60 s awake, has a torn log, or came from a dirty build.
 Falls and aborts are not exclusions. Learned activations will be scored by CKA
 @kornblith_2019 per layer on a frozen probe set.

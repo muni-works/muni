@@ -83,9 +83,10 @@ where $o^"int"$ is interoception, across a distribution of behaviors $b tilde p(
 Let $z$ be its learned latent state, and split $z$ into components $z_c$. For each
 component, E0 defines cross-behavior drift $D_c$ as the median over behavior pairs of
 the absolute distance between behavior-conditional means, divided by the pooled
-within-behavior standard deviation. Stability is $S_c = 1 slash (1 + D_c)$. Components
-with zero variance over all runs are excluded (E0 §3), so a hand-set constant cannot
-count as stable.
+within-behavior standard deviation. Stability is $S_c = 1 slash (1 + D_c)$. E0 excludes
+components with zero variance over all runs (§3), and components with zero within-behavior
+deviation or whose value only code or configuration can change (amendment 2), so a hand-set
+value cannot count as stable.
 
 *Conjecture.* An agent that predicts interoception well across behaviors gains from
 encoding the body once, in components every behavior reuses. The stability gap between
