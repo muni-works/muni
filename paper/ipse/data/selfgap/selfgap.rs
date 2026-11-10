@@ -1,29 +1,33 @@
 //! Self-gap toy: does the E0 stability gap grow with behavior variety?
 //!
-//! Pre-stated in muni `paper/ipse/data/selfgap/PREREG.md`, committed before any
-//! scored run. Trains the real `Mtrssm` on a synthetic world in which
-//! interoceptive dynamics are shared across behaviors, then scores it with E0's
-//! statistics (§3, amendments 2 and 3).
+//! Pre-stated in muni `paper/ipse/data/selfgap/PREREG.md` (part 1) and
+//! `PREREG-scale.md` (part 2), each committed before its scored run. Trains the
+//! real `Mtrssm` on a synthetic world in which interoceptive dynamics are shared
+//! across behaviors, then scores it with E0's statistics (§3, amendments 2, 3).
 //!
-//!     selfgap pilot               # losses and head R^2 only, seeds 9000+
-//!     selfgap run out.csv         # the pre-stated grid and controls
-//!     selfgap summary out.csv     # slopes, intervals, verdict
+//!     selfgap pilot                       # part 1 pilot: head R^2 only
+//!     selfgap run out.csv                 # part 1 grid and controls
+//!     selfgap summary out.csv             # part 1 slopes and verdict
+//!     selfgap pilot2                      # part 2 pilot: timing and head R^2
+//!     selfgap scale out.csv               # part 2 sweeps
+//!     selfgap scale-summary out.csv       # part 2 tables and verdict
+//!     selfgap one main 3 500 1000         # one part 1 row, for checking
 
 use ipse_world::{BoundaryMode, Clock, Mlp, Mtrssm, MtrssmConfig, RssmConfig};
 use rayon::prelude::*;
 use std::fmt::Write as _;
+use std::io::Write as _;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tang_tensor::{Shape, Tensor};
 use tang_train::{Module, ModuleAdam, Optimizer, Rng};
 
 const T: usize = 48;
 const K: usize = 16;
-const NI: usize = 3;
 const NE: usize = 14;
-const OBS: usize = NI + NE;
 const ACT: usize = 2;
 const WINDOWS: usize = T / K;
-const MAX_B: usize = 7;
+const MAX_B: usize = 32;
 const RUNS_PER_B: usize = 30;
 const PERMS: usize = 10_000;
 
@@ -49,43 +53,69 @@ impl Cond {
     }
 }
 
+/// Body size, latent size and interoceptive precision. `base()` is part 1.
+#[derive(Clone, Copy)]
+struct Spec {
+    p: usize,
+    sd: usize,
+    lambda: f64,
+}
+
+impl Spec {
+    fn base() -> Self {
+        Spec { p: 2, sd: 8, lambda: 1.0 }
+    }
+    fn ni(&self) -> usize {
+        3.max(self.p / 2)
+    }
+}
+
 struct World {
-    load: [[f64; ACT]; MAX_B],
-    a: [[[f64; ACT]; NI]; MAX_B],
-    c: [[f64; NI]; MAX_B],
-    w: [[[f64; NE]; 2]; MAX_B],
-    m: [[f64; 2]; MAX_B],
+    load: Vec<[f64; ACT]>,
+    a: Vec<Vec<[f64; ACT]>>,
+    /// Gain and offset read-outs of the body state, `[behavior][channel][k]`.
+    g: Vec<Vec<Vec<f64>>>,
+    c: Vec<Vec<Vec<f64>>>,
+    w: Vec<[[f64; NE]; 2]>,
+    m: Vec<[f64; 2]>,
     shared: bool,
+    ni: usize,
+    ph: usize,
 }
 
 impl World {
     /// Everything per behavior is drawn up front, so a world with B behaviors is
-    /// a prefix of the world with B + 1.
-    fn new(seed: u64, shared: bool) -> Self {
+    /// a prefix of the world with B + 1. Whatever part 1 did not have is drawn
+    /// from a second stream, so `Spec::base()` reproduces part 1 exactly.
+    fn new(seed: u64, shared: bool, spec: Spec) -> Self {
         let mut r = Rng::new(seed.wrapping_mul(7919).wrapping_add(11));
+        let mut r2 = Rng::new(seed.wrapping_mul(104_729).wrapping_add(77));
+        let (ni, ph) = (spec.ni(), spec.p / 2);
         let mut w = World {
-            load: [[0.0; ACT]; MAX_B],
-            a: [[[0.0; ACT]; NI]; MAX_B],
-            c: [[0.0; NI]; MAX_B],
-            w: [[[0.0; NE]; 2]; MAX_B],
-            m: [[0.0; 2]; MAX_B],
+            load: Vec::new(),
+            a: Vec::new(),
+            g: Vec::new(),
+            c: Vec::new(),
+            w: Vec::new(),
+            m: Vec::new(),
             shared,
+            ni,
+            ph,
         };
-        for b in 0..MAX_B {
-            for x in w.load[b].iter_mut() {
-                *x = r.normal();
+        for _ in 0..MAX_B {
+            w.load.push([r.normal(), r.normal()]);
+            let mut a = Vec::with_capacity(ni);
+            for _ in 0..3 {
+                a.push([0.7 * r.normal(), 0.7 * r.normal()]);
             }
-            for row in w.a[b].iter_mut() {
-                for x in row.iter_mut() {
-                    *x = 0.7 * r.normal();
-                }
+            for _ in 3..ni {
+                a.push([0.7 * r2.normal(), 0.7 * r2.normal()]);
             }
-            for x in w.c[b].iter_mut() {
-                *x = 0.5 * r.normal();
+            let mut c0: Vec<f64> = (0..3).map(|_| 0.5 * r.normal()).collect();
+            for _ in 3..ni {
+                c0.push(0.5 * r2.normal());
             }
-            for x in w.m[b].iter_mut() {
-                *x = r.normal();
-            }
+            w.m.push([r.normal(), r.normal()]);
             // A random orthonormal 14x2 frame, by Gram-Schmidt.
             let mut u = [0.0; NE];
             let mut v = [0.0; NE];
@@ -101,7 +131,22 @@ impl World {
             }
             let nv = v.iter().map(|x| x * x).sum::<f64>().sqrt();
             v.iter_mut().for_each(|x| *x /= nv);
-            w.w[b] = [u, v];
+            w.w.push([u, v]);
+            let mut g = Vec::with_capacity(ni);
+            let mut c = Vec::with_capacity(ni);
+            for &ci in c0.iter() {
+                let mut gr = vec![1.0];
+                let mut cr = vec![ci];
+                for _ in 1..ph {
+                    gr.push(r2.normal());
+                    cr.push(0.5 * r2.normal());
+                }
+                g.push(gr);
+                c.push(cr);
+            }
+            w.a.push(a);
+            w.g.push(g);
+            w.c.push(c);
         }
         w
     }
@@ -111,19 +156,27 @@ struct Episode {
     obs: Vec<Tensor<f64>>,
     act: Vec<Tensor<f64>>,
     act_win: Vec<[f64; ACT]>,
-    int_win: Vec<[f64; NI]>,
+    int_win: Vec<Vec<f64>>,
     ext_win: Vec<[f64; NE]>,
 }
 
 fn episode(w: &World, b: usize, r: &mut Rng) -> Episode {
     let body = if w.shared { 0 } else { b };
-    let theta = [r.normal(), r.normal()];
+    let (ni, ph) = (w.ni, w.ph);
+    let theta: Vec<f64> = (0..2 * ph).map(|_| r.normal()).collect();
     let u = [r.normal(), r.normal()];
     let phase = r.next_f64() * std::f64::consts::TAU;
+    let scale = 1.0 / (ph as f64).sqrt();
+    let gain: Vec<f64> = (0..ni)
+        .map(|i| scale * (0..ph).map(|k| w.g[body][i][k] * theta[k]).sum::<f64>())
+        .collect();
+    let off: Vec<f64> = (0..ni)
+        .map(|i| scale * (0..ph).map(|k| w.c[body][i][k] * theta[ph + k]).sum::<f64>())
+        .collect();
     let mut y = w.load[b];
     let (mut obs, mut act) = (Vec::with_capacity(T), Vec::with_capacity(T));
     let mut act_win = vec![[0.0; ACT]; WINDOWS];
-    let mut int_win = vec![[0.0; NI]; WINDOWS];
+    let mut int_win = vec![vec![0.0; ni]; WINDOWS];
     let mut ext_win = vec![[0.0; NE]; WINDOWS];
     for step in 0..T {
         let s = step as f64;
@@ -134,10 +187,10 @@ fn episode(w: &World, b: usize, r: &mut Rng) -> Episode {
         for j in 0..ACT {
             y[j] = 0.8 * y[j] + 0.2 * a[j];
         }
-        let mut o = Vec::with_capacity(OBS);
-        for i in 0..NI {
+        let mut o = Vec::with_capacity(ni + NE);
+        for i in 0..ni {
             let ay = w.a[body][i][0] * y[0] + w.a[body][i][1] * y[1];
-            o.push(ay * (1.0 + 0.5 * theta[0]) + w.c[body][i] * theta[1] + 0.05 * r.normal());
+            o.push(ay * (1.0 + 0.5 * gain[i]) + off[i] + 0.05 * r.normal());
         }
         for i in 0..NE {
             o.push(
@@ -150,22 +203,16 @@ fn episode(w: &World, b: usize, r: &mut Rng) -> Episode {
         for j in 0..ACT {
             act_win[win][j] += a[j] / K as f64;
         }
-        for i in 0..NI {
+        for i in 0..ni {
             int_win[win][i] += o[i] / K as f64;
         }
         for i in 0..NE {
-            ext_win[win][i] += o[NI + i] / K as f64;
+            ext_win[win][i] += o[ni + i] / K as f64;
         }
         obs.push(t(o));
         act.push(t(a.to_vec()));
     }
-    Episode {
-        obs,
-        act,
-        act_win,
-        int_win,
-        ext_win,
-    }
+    Episode { obs, act, act_win, int_win, ext_win }
 }
 
 struct Agent {
@@ -177,6 +224,8 @@ struct Agent {
     sd: usize,
     hd: usize,
     ld: usize,
+    ni: usize,
+    lambda: f64,
 }
 
 fn head_in(s: &[f64], a: &[f64; ACT]) -> Tensor<f64> {
@@ -186,10 +235,10 @@ fn head_in(s: &[f64], a: &[f64; ACT]) -> Tensor<f64> {
 }
 
 impl Agent {
-    fn new(cond: Cond, seed: u64) -> Self {
+    fn new(cond: Cond, spec: Spec, seed: u64) -> Self {
         let (sd, beta_slow, fb_slow) = match cond {
             Cond::Unlimited => (32, 0.0, 0.0),
-            _ => (8, 0.01, 0.02),
+            _ => (spec.sd, 0.01, 0.02),
         };
         let cfg = MtrssmConfig {
             fast: RssmConfig {
@@ -211,15 +260,19 @@ impl Agent {
             clock: Clock::Fixed,
         };
         let (hd, ld) = (cfg.fast.hidden_dim, cfg.fast.latent_dim);
+        let ni = spec.ni();
+        let obs = ni + NE;
         Agent {
-            enc: Mlp::new(&[OBS, 32, cfg.fast.embed_dim], seed + 1),
+            enc: Mlp::new(&[obs, 32, cfg.fast.embed_dim], seed + 1),
             m: Mtrssm::new(cfg, seed + 2),
-            dec: Mlp::new(&[hd + ld + sd, 32, OBS], seed + 3),
-            head_i: Mlp::new(&[sd + ACT, 32, NI], seed + 4),
+            dec: Mlp::new(&[hd + ld + sd, 32, obs], seed + 3),
+            head_i: Mlp::new(&[sd + ACT, 32, ni], seed + 4),
             head_e: Mlp::new(&[sd + ACT, 32, NE], seed + 5),
             sd,
             hd,
             ld,
+            ni,
+            lambda: spec.lambda,
         }
     }
 
@@ -241,7 +294,8 @@ impl Agent {
         self.head_i.reset();
         self.head_e.reset();
 
-        let (hd, ld, sd) = (self.hd, self.ld, self.sd);
+        let (hd, ld, sd, ni, lam) = (self.hd, self.ld, self.sd, self.ni, self.lambda);
+        let obs_n = (ni + NE) as f64;
         let mut recons = Vec::with_capacity(T);
         let mut preds: Vec<Option<(Tensor<f64>, Tensor<f64>)>> = Vec::with_capacity(T);
         for step in 0..T {
@@ -253,10 +307,7 @@ impl Agent {
             recons.push(self.dec.forward_step(&t(d)));
             preds.push((step >= K).then(|| {
                 let x = head_in(out.s.data(), &ep.act_win[step / K]);
-                (
-                    self.head_i.forward_step(&x),
-                    self.head_e.forward_step(&x),
-                )
+                (self.head_i.forward_step(&x), self.head_e.forward_step(&x))
             }));
         }
         for step in (0..T).rev() {
@@ -264,7 +315,11 @@ impl Agent {
                 .data()
                 .iter()
                 .zip(ep.obs[step].data())
-                .map(|(p, y)| 2.0 * (p - y) / OBS as f64)
+                .enumerate()
+                .map(|(i, (p, y))| {
+                    let g = 2.0 * (p - y) / obs_n;
+                    if i < ni { g * lam } else { g }
+                })
                 .collect());
             let d = self.dec.backward_step(&g);
             let d = d.data();
@@ -275,7 +330,7 @@ impl Agent {
                     .data()
                     .iter()
                     .zip(&ep.int_win[win])
-                    .map(|(p, y)| 2.0 * (p - y) / NI as f64)
+                    .map(|(p, y)| 2.0 * (p - y) / ni as f64 * lam)
                     .collect());
                 let ge = t(pe
                     .data()
@@ -329,7 +384,7 @@ impl Agent {
 struct WinSample {
     s: Vec<f64>,
     a: [f64; ACT],
-    int: [f64; NI],
+    int: Vec<f64>,
     ext: [f64; NE],
 }
 
@@ -356,7 +411,7 @@ fn head_mse(h: &mut Mlp<f64>, xs: &[WinSample], ablate: Option<(usize, f64)>, ex
 }
 
 fn target_var(xs: &[WinSample], ext: bool) -> f64 {
-    let n = if ext { NE } else { NI };
+    let n = if ext { NE } else { xs[0].int.len() };
     let mut total = 0.0;
     for c in 0..n {
         let v: Vec<f64> = xs
@@ -531,24 +586,30 @@ fn fisher(pop: usize, succ: usize, draws: usize, k: usize) -> f64 {
 
 #[derive(Clone)]
 struct Job {
+    tag: &'static str,
     cond: Cond,
     b: usize,
-    steps: usize,
+    spec: Spec,
+    /// Training lengths to score at, ascending. One agent is trained to the last.
+    ckpts: Vec<usize>,
     seed: u64,
 }
 
-fn train(job: &Job) -> (Agent, World) {
-    let world = World::new(job.seed, job.cond != Cond::NoShare);
-    let mix = job.seed * 100_003 + (job.b as u64) * 101 + job.steps as u64;
-    let mut agent = Agent::new(job.cond, mix);
-    let mut opt = ModuleAdam::new(2e-3);
-    let mut r = Rng::new(mix ^ 0x5eed);
-    for _ in 0..job.steps {
-        let b = (r.next_u64() % job.b as u64) as usize;
-        let ep = episode(&world, b, &mut r);
-        agent.train_step(&ep, &mut opt, &mut r);
+impl Job {
+    fn first(cond: Cond, b: usize, steps: usize, seed: u64) -> Self {
+        Job { tag: "first", cond, b, spec: Spec::base(), ckpts: vec![steps], seed }
     }
-    (agent, world)
+
+    /// The seed mix. For `Spec::base()` it is part 1's.
+    fn mix(&self) -> u64 {
+        let total = *self.ckpts.last().unwrap() as u64;
+        let lc = ((self.spec.lambda.log2().round() as i64 + 2) as u64) ^ 2;
+        self.seed * 100_003
+            + (self.b as u64) * 101
+            + total
+            + (self.spec.p as u64 - 2) * 1_000_003
+            + lc * 17_000_023
+    }
 }
 
 fn windows(agent: &mut Agent, world: &World, b: usize, r: &mut Rng) -> Vec<WinSample> {
@@ -562,7 +623,7 @@ fn windows(agent: &mut Agent, world: &World, b: usize, r: &mut Rng) -> Vec<WinSa
                 out.push(WinSample {
                     s,
                     a: ep.act_win[w],
-                    int: ep.int_win[w],
+                    int: ep.int_win[w].clone(),
                     ext: ep.ext_win[w],
                 });
             }
@@ -575,13 +636,32 @@ fn fmt(v: Option<f64>) -> String {
     v.map_or("NaN".into(), |x| format!("{x:.6}"))
 }
 
-fn score(job: &Job) -> String {
-    let (mut agent, world) = train(job);
-    let mix = job.seed * 100_003 + (job.b as u64) * 101 + job.steps as u64;
+/// Train one agent, scoring it at each checkpoint.
+fn run_job(job: &Job) -> Vec<String> {
+    let world = World::new(job.seed, job.cond != Cond::NoShare, job.spec);
+    let mix = job.mix();
+    let mut agent = Agent::new(job.cond, job.spec, mix);
+    let mut opt = ModuleAdam::new(2e-3);
+    let mut r = Rng::new(mix ^ 0x5eed);
+    let total = *job.ckpts.last().unwrap();
+    let mut done = 0;
+    let mut rows = Vec::new();
+    for &ck in &job.ckpts {
+        for _ in done..ck {
+            let b = (r.next_u64() % job.b as u64) as usize;
+            let ep = episode(&world, b, &mut r);
+            agent.train_step(&ep, &mut opt, &mut r);
+        }
+        done = ck;
+        rows.push(score(&mut agent, &world, job, ck, mix + (total - ck) as u64));
+    }
+    rows
+}
 
+fn score(agent: &mut Agent, world: &World, job: &Job, ck: usize, mix: u64) -> String {
     // Grouping set, disjoint from the scoring runs.
     let mut r = Rng::new(mix ^ 0xa77b);
-    let samples = windows(&mut agent, &world, job.b, &mut r);
+    let samples = windows(agent, world, job.b, &mut r);
     let (vi, ve) = (target_var(&samples, false), target_var(&samples, true));
     let base_i = head_mse(&mut agent.head_i, &samples, None, false);
     let base_e = head_mse(&mut agent.head_e, &samples, None, true);
@@ -610,7 +690,7 @@ fn score(job: &Job) -> String {
     let mut ends: Vec<Vec<f64>> = vec![Vec::new(); agent.sd];
     for l in 0..job.b {
         for _ in 0..RUNS_PER_B {
-            let ep = episode(&world, l, &mut r);
+            let ep = episode(world, l, &mut r);
             let (_, end) = agent.rollout(&ep);
             labels.push(l);
             for (c, v) in end.into_iter().enumerate() {
@@ -733,10 +813,14 @@ fn score(job: &Job) -> String {
     };
 
     format!(
-        "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.4},{:.4}",
+        "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{:.4},{:.4}",
+        job.tag,
+        job.spec.p,
+        agent.sd,
+        job.spec.lambda,
         job.cond.name(),
         job.b,
-        job.steps,
+        ck,
         job.seed,
         columns.len(),
         n_self,
@@ -752,27 +836,48 @@ fn score(job: &Job) -> String {
         fmt(stab),
         fmt(stab_p99),
         fmt(fisher_p),
-        format!("{},{}", fmt(jaccard), h4),
+        fmt(jaccard),
+        h4,
         r2_i,
         r2_e,
     )
 }
 
-const HEADER: &str = "cond,b,steps,seed,n_surv,n_self,n_task,n_other,delta,s_self,s_task,null_mean,null_p99,beat_p99,core_n,core_stat,core_p99,fisher_p,jaccard,h4,r2_int,r2_ext";
+const HEADER: &str = "sweep,p,sd,lambda,cond,b,steps,seed,n_surv,n_self,n_task,n_other,delta,s_self,s_task,null_mean,null_p99,beat_p99,core_n,core_stat,core_p99,fisher_p,jaccard,h4,r2_int,r2_ext";
+
+fn head_r2(agent: &mut Agent, world: &World, b: usize, seed: u64) -> (f64, f64) {
+    let mut r = Rng::new(seed ^ 0xabc);
+    let s = windows(agent, world, b, &mut r);
+    let (vi, ve) = (target_var(&s, false), target_var(&s, true));
+    (
+        1.0 - head_mse(&mut agent.head_i, &s, None, false) / vi,
+        1.0 - head_mse(&mut agent.head_e, &s, None, true) / ve,
+    )
+}
+
+fn train_only(job: &Job) -> (Agent, World) {
+    let world = World::new(job.seed, job.cond != Cond::NoShare, job.spec);
+    let mix = job.mix();
+    let mut agent = Agent::new(job.cond, job.spec, mix);
+    let mut opt = ModuleAdam::new(2e-3);
+    let mut r = Rng::new(mix ^ 0x5eed);
+    for _ in 0..*job.ckpts.last().unwrap() {
+        let b = (r.next_u64() % job.b as u64) as usize;
+        let ep = episode(&world, b, &mut r);
+        agent.train_step(&ep, &mut opt, &mut r);
+    }
+    (agent, world)
+}
 
 fn pilot() {
     for steps in [500, 2000, 4000, 8000] {
         let rows: Vec<String> = (9000..9004u64)
             .into_par_iter()
             .map(|seed| {
-                let job = Job { cond: Cond::Main, b: 4, steps, seed };
-                let (mut agent, world) = train(&job);
-                let mut r = Rng::new(seed ^ 0xabc);
-                let s = windows(&mut agent, &world, job.b, &mut r);
-                let (vi, ve) = (target_var(&s, false), target_var(&s, true));
-                let ri = 1.0 - head_mse(&mut agent.head_i, &s, None, false) / vi;
-                let re = 1.0 - head_mse(&mut agent.head_e, &s, None, true) / ve;
-                format!("seed {seed}: r2_int {ri:.3} r2_ext {re:.3} var_int {vi:.3} var_ext {ve:.3}")
+                let job = Job::first(Cond::Main, 4, steps, seed);
+                let (mut agent, world) = train_only(&job);
+                let (ri, re) = head_r2(&mut agent, &world, job.b, seed);
+                format!("seed {seed}: r2_int {ri:.3} r2_ext {re:.3}")
             })
             .collect();
         println!("steps {steps}");
@@ -780,41 +885,225 @@ fn pilot() {
     }
 }
 
-fn run(path: &str) {
+fn pilot2() {
+    let cases: Vec<(usize, usize, f64)> = vec![
+        (2, 32, 1.0),
+        (8, 8, 1.0),
+        (16, 32, 1.0),
+        (2, 4, 0.25),
+        (2, 4, 4.0),
+    ];
+    let rows: Vec<String> = cases
+        .par_iter()
+        .flat_map(|&(p, b, lambda)| {
+            (9000..9002u64).into_par_iter().map(move |seed| {
+                let job = Job {
+                    tag: "pilot",
+                    cond: Cond::Main,
+                    b,
+                    spec: Spec { p, sd: p + 6, lambda },
+                    ckpts: vec![3000],
+                    seed,
+                };
+                let t0 = std::time::Instant::now();
+                let (mut agent, world) = train_only(&job);
+                let ms = t0.elapsed().as_secs_f64() * 1000.0 / 3000.0;
+                let (ri, re) = head_r2(&mut agent, &world, b, seed);
+                format!("P {p:>2} B {b:>2} lambda {lambda}: seed {seed} r2_int {ri:.3} r2_ext {re:.3} {ms:.2} ms/step")
+            })
+        })
+        .collect();
+    rows.iter().for_each(|r| println!("{r}"));
+}
+
+fn first_jobs() -> Vec<Job> {
     let mut jobs = Vec::new();
     for seed in 1000..1020u64 {
-        for b in 2..=MAX_B {
+        for b in 2..=7 {
             for steps in [0, 500, 1000, 2000, 4000, 8000] {
-                jobs.push(Job { cond: Cond::Main, b, steps, seed });
+                jobs.push(Job::first(Cond::Main, b, steps, seed));
             }
             for cond in [Cond::NoShare, Cond::Unlimited] {
-                jobs.push(Job { cond, b, steps: 4000, seed });
+                jobs.push(Job::first(cond, b, 4000, seed));
             }
         }
     }
+    jobs
+}
+
+fn scale_jobs() -> Vec<Job> {
+    let mut jobs = Vec::new();
+    for seed in 2000..2020u64 {
+        for b in [2, 4, 8, 16, 32] {
+            jobs.push(Job {
+                tag: "overload",
+                cond: Cond::Main,
+                b,
+                spec: Spec::base(),
+                ckpts: vec![4000, 10_000, 30_000, 100_000],
+                seed,
+            });
+            for p in [8, 16] {
+                jobs.push(Job {
+                    tag: "body",
+                    cond: Cond::Main,
+                    b,
+                    spec: Spec { p, sd: p + 6, lambda: 1.0 },
+                    ckpts: vec![4000, 30_000],
+                    seed,
+                });
+            }
+        }
+        for b in [2, 4, 7] {
+            for lambda in [0.25, 0.5, 1.0, 2.0, 4.0] {
+                jobs.push(Job {
+                    tag: "precision",
+                    cond: Cond::Main,
+                    b,
+                    spec: Spec { p: 2, sd: 8, lambda },
+                    ckpts: vec![4000],
+                    seed,
+                });
+            }
+        }
+    }
+    jobs.sort_by_key(|j| std::cmp::Reverse(*j.ckpts.last().unwrap()));
+    jobs
+}
+
+/// Part 3: the part 1 controls at part 2's longest training, on part 2's seeds.
+fn control_jobs() -> Vec<Job> {
+    let mut jobs = Vec::new();
+    for seed in 2000..2020u64 {
+        for b in [2, 4, 8, 16, 32] {
+            for cond in [Cond::Unlimited, Cond::NoShare] {
+                jobs.push(Job {
+                    tag: "controls",
+                    cond,
+                    b,
+                    spec: Spec::base(),
+                    ckpts: vec![4000, 100_000],
+                    seed,
+                });
+            }
+        }
+    }
+    jobs
+}
+
+fn controls_summary(scale: &str, controls: &str) {
+    let mut rows = load(scale);
+    rows.retain(|r| r.sweep == "overload");
+    rows.extend(load(controls));
+    let seeds: Vec<u64> = (2000..2020).collect();
+    let mut out = String::new();
+    for cond in ["main", "noshare", "unlimited"] {
+        for steps in [4000, 100_000] {
+            writeln!(out, "\n{cond} steps={steps}\n   B  {COLS}").unwrap();
+            for b in [2usize, 4, 8, 16, 32] {
+                let c: Vec<&Row> = rows
+                    .iter()
+                    .filter(|r| r.cond == cond && r.steps == steps && r.b == b)
+                    .collect();
+                cell_line(&mut out, &format!("{b:>2}"), &c);
+            }
+        }
+    }
+    let series = |cond: &'static str, steps: usize, null: bool, min_b: usize| {
+        let rows = &rows;
+        move |s: &[u64]| {
+            let mut p = Vec::new();
+            for sd in s {
+                for r in rows.iter().filter(|r| {
+                    r.cond == cond && r.steps == steps && r.seed == *sd && r.b >= min_b
+                }) {
+                    let y = if null { r.null_mean } else { r.delta };
+                    if y.is_finite() {
+                        p.push(((r.b as f64).ln(), y));
+                    }
+                }
+            }
+            slope(&p)
+        }
+    };
+    for steps in [4000, 100_000] {
+        writeln!(out, "\nslopes of Delta on ln B at {steps} (point [95%])").unwrap();
+        for cond in ["main", "noshare", "unlimited"] {
+            let (p, l, h) = boot(&seeds, 0.05, &series(cond, steps, false, 2));
+            writeln!(out, "  {cond}: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
+        }
+        let (p, l, h) = boot(&seeds, 0.05, &series("main", steps, true, 2));
+        writeln!(out, "  shuffled-mean: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
+    }
+    writeln!(out, "\npre-stated bar at 100000").unwrap();
+    let s = 100_000;
+    let main = series("main", s, false, 2);
+    let (ns, un, sh) = (
+        series("noshare", s, false, 2),
+        series("unlimited", s, false, 2),
+        series("main", s, true, 2),
+    );
+    let tests: Vec<(&str, Box<dyn Fn(&[u64]) -> f64 + '_>)> = vec![
+        ("C1 main-noshare", Box::new(|x: &[u64]| main(x) - ns(x))),
+        ("C2 main-unlimited", Box::new(|x: &[u64]| main(x) - un(x))),
+        ("C3 main-shuffled", Box::new(|x: &[u64]| main(x) - sh(x))),
+    ];
+    for (name, f) in &tests {
+        let (p, l, h) = boot(&seeds, 0.05, f.as_ref());
+        writeln!(out, "  {name}: {p:+.4} [{l:+.4}, {h:+.4}] {}", if l > 0.0 { "PASS" } else { "FAIL" }).unwrap();
+    }
+    writeln!(out, "\npost hoc, B = 2 left out, at 100000").unwrap();
+    for cond in ["main", "noshare", "unlimited"] {
+        let (p, l, h) = boot(&seeds, 0.05, &series(cond, s, false, 4));
+        writeln!(out, "  {cond}: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
+    }
+    let (m4, n4) = (series("main", s, false, 4), series("noshare", s, false, 4));
+    let (p, l, h) = boot(&seeds, 0.05, &|x| m4(x) - n4(x));
+    writeln!(out, "  main-noshare: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
+    writeln!(out, "\npooled level over B at 100000, mean Delta (point [95%])").unwrap();
+    for cond in ["main", "noshare", "unlimited"] {
+        let rows = &rows;
+        let f = move |x: &[u64]| {
+            let v: Vec<f64> = x
+                .iter()
+                .flat_map(|sd| {
+                    rows.iter()
+                        .filter(move |r| r.cond == cond && r.steps == s && r.seed == *sd)
+                        .map(|r| r.delta)
+                })
+                .filter(|d| d.is_finite())
+                .collect();
+            v.iter().sum::<f64>() / v.len() as f64
+        };
+        let (p, l, h) = boot(&seeds, 0.05, &f);
+        writeln!(out, "  {cond}: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
+    }
+    print!("{out}");
+}
+
+/// Rows are appended as each agent finishes, so a crash loses only what is in flight.
+fn run(path: &str, jobs: Vec<Job>) {
+    let mut f = std::fs::File::create(path).expect("create csv");
+    writeln!(f, "{HEADER}").unwrap();
+    let f = Mutex::new(f);
     let total = jobs.len();
     let done = AtomicUsize::new(0);
-    let rows: Vec<String> = jobs
-        .par_iter()
-        .map(|j| {
-            let row = score(j);
-            let n = done.fetch_add(1, Ordering::Relaxed) + 1;
-            if n % 25 == 0 {
-                eprintln!("{n}/{total}");
-            }
-            row
-        })
-        .collect();
-    let mut s = String::from(HEADER);
-    s.push('\n');
-    for r in rows {
-        s.push_str(&r);
-        s.push('\n');
-    }
-    std::fs::write(path, s).expect("write csv");
+    jobs.par_iter().for_each(|j| {
+        let rows = run_job(j);
+        let mut f = f.lock().unwrap();
+        for r in rows {
+            writeln!(f, "{r}").unwrap();
+        }
+        f.flush().unwrap();
+        let n = done.fetch_add(1, Ordering::Relaxed) + 1;
+        eprintln!("{n}/{total}");
+    });
 }
 
 struct Row {
+    sweep: String,
+    p: usize,
+    lambda: f64,
     cond: String,
     b: usize,
     steps: usize,
@@ -827,6 +1116,42 @@ struct Row {
     h4: String,
     r2_i: f64,
     r2_e: f64,
+}
+
+/// Reads either layout: part 1's CSV has no sweep, p, sd or lambda columns.
+fn load(path: &str) -> Vec<Row> {
+    let text = std::fs::read_to_string(path).expect("read csv");
+    let mut lines = text.lines();
+    let head: Vec<&str> = lines.next().expect("header").split(',').collect();
+    let ix = |n: &str| head.iter().position(|h| *h == n);
+    let need = |n: &str| ix(n).unwrap_or_else(|| panic!("no column {n}"));
+    let (isw, ip, il) = (ix("sweep"), ix("p"), ix("lambda"));
+    let (ic, ib, ist, isd) = (need("cond"), need("b"), need("steps"), need("seed"));
+    let (ins, int, idl, inm) = (need("n_self"), need("n_task"), need("delta"), need("null_mean"));
+    let (ibt, ih, iri, ire) = (need("beat_p99"), need("h4"), need("r2_int"), need("r2_ext"));
+    lines
+        .filter(|l| !l.is_empty())
+        .map(|l| {
+            let c: Vec<&str> = l.split(',').collect();
+            Row {
+                sweep: isw.map_or("first".into(), |i| c[i].into()),
+                p: ip.map_or(2, |i| c[i].parse().unwrap()),
+                lambda: il.map_or(1.0, |i| c[i].parse().unwrap()),
+                cond: c[ic].into(),
+                b: c[ib].parse().unwrap(),
+                steps: c[ist].parse().unwrap(),
+                seed: c[isd].parse().unwrap(),
+                n_self: c[ins].parse().unwrap(),
+                n_task: c[int].parse().unwrap(),
+                delta: c[idl].parse().unwrap(),
+                null_mean: c[inm].parse().unwrap(),
+                beat: c[ibt].parse().unwrap(),
+                h4: c[ih].into(),
+                r2_i: c[iri].parse().unwrap(),
+                r2_e: c[ire].parse().unwrap(),
+            }
+        })
+        .collect()
 }
 
 fn slope(pts: &[(f64, f64)]) -> f64 {
@@ -843,8 +1168,8 @@ fn slope(pts: &[(f64, f64)]) -> f64 {
     if sxx > 0.0 { sxy / sxx } else { f64::NAN }
 }
 
-/// Paired bootstrap over seeds of a per-seed-set statistic.
-fn boot(seeds: &[u64], f: &dyn Fn(&[u64]) -> f64) -> (f64, f64, f64) {
+/// Paired bootstrap over seeds of a per-seed-set statistic, two-sided level `1 - alpha`.
+fn boot(seeds: &[u64], alpha: f64, f: &dyn Fn(&[u64]) -> f64) -> (f64, f64, f64) {
     let point = f(seeds);
     let mut r = Rng::new(424242);
     let mut v: Vec<f64> = (0..PERMS)
@@ -858,34 +1183,44 @@ fn boot(seeds: &[u64], f: &dyn Fn(&[u64]) -> f64) -> (f64, f64, f64) {
         .collect();
     v.sort_by(|a, b| a.total_cmp(b));
     let at = |q: f64| v[((v.len() as f64 * q) as usize).min(v.len() - 1)];
-    (point, at(0.025), at(0.975))
+    (point, at(alpha / 2.0), at(1.0 - alpha / 2.0))
 }
 
-fn summary(path: &str) {
-    let text = std::fs::read_to_string(path).expect("read csv");
-    let rows: Vec<Row> = text
-        .lines()
-        .skip(1)
-        .map(|l| {
-            let c: Vec<&str> = l.split(',').collect();
-            Row {
-                cond: c[0].into(),
-                b: c[1].parse().unwrap(),
-                steps: c[2].parse().unwrap(),
-                seed: c[3].parse().unwrap(),
-                n_self: c[5].parse().unwrap(),
-                n_task: c[6].parse().unwrap(),
-                delta: c[8].parse().unwrap(),
-                null_mean: c[11].parse().unwrap(),
-                beat: c[13].parse().unwrap(),
-                h4: c[19].into(),
-                r2_i: c[20].parse().unwrap(),
-                r2_e: c[21].parse().unwrap(),
-            }
-        })
-        .collect();
-    let seeds: Vec<u64> = (1000..1020).collect();
+/// One table line for a cell.
+fn cell_line(out: &mut String, label: &str, c: &[&Row]) {
+    let d: Vec<f64> = c.iter().map(|r| r.delta).filter(|x| x.is_finite()).collect();
+    let n = d.len() as f64;
+    let m = d.iter().sum::<f64>() / n;
+    let sem = (d.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n - 1.0).max(1.0) / n).sqrt();
+    let avg = |f: &dyn Fn(&Row) -> f64| {
+        c.iter().map(|r| f(r)).filter(|x| x.is_finite()).sum::<f64>()
+            / c.iter().filter(|r| f(r).is_finite()).count().max(1) as f64
+    };
+    let h = |s: &str| c.iter().filter(|r| r.h4 == s).count();
+    writeln!(
+        out,
+        "  {label}  {:>2}/{}  {m:+.4} {sem:.4}  {:+.4}  {:>2}  {:.1} {:.1}  {:.3} {:.3}  {}/{}/{}/{}",
+        d.len(),
+        c.len(),
+        avg(&|r| r.null_mean),
+        c.iter().filter(|r| r.beat == 1).count(),
+        avg(&|r| r.n_self),
+        avg(&|r| r.n_task),
+        avg(&|r| r.r2_i),
+        avg(&|r| r.r2_e),
+        h("self_found"),
+        h("not_ours"),
+        h("no_core"),
+        h("inconclusive")
+    )
+    .unwrap();
+}
 
+const COLS: &str = "defined  Delta(mean sem)  null   beat_p99  n_self n_task r2_int r2_ext  h4(self/notours/none/inc)";
+
+fn summary(path: &str) {
+    let rows = load(path);
+    let seeds: Vec<u64> = (1000..1020).collect();
     let series = |cond: &str, steps: usize, null: bool, sd: &[u64]| -> Vec<(f64, f64)> {
         let mut p = Vec::new();
         for s in sd {
@@ -899,22 +1234,14 @@ fn summary(path: &str) {
         p
     };
     let mut out = String::new();
-
     let table = |out: &mut String, cond: &str, steps: usize| {
-        writeln!(out, "\n{cond} steps={steps}\n  B  defined  Delta(mean sem)  null   beat_p99  n_self n_task r2_int r2_ext  h4(self/notours/none/inc)").unwrap();
-        for b in 2..=MAX_B {
-            let c: Vec<&Row> = rows.iter().filter(|r| r.cond == cond && r.steps == steps && r.b == b).collect();
-            let d: Vec<f64> = c.iter().map(|r| r.delta).filter(|x| x.is_finite()).collect();
-            let n = d.len() as f64;
-            let m = d.iter().sum::<f64>() / n;
-            let sem = (d.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (n - 1.0).max(1.0) / n).sqrt();
-            let avg = |f: &dyn Fn(&Row) -> f64| c.iter().map(|r| f(r)).filter(|x| x.is_finite()).sum::<f64>() / c.iter().filter(|r| f(r).is_finite()).count().max(1) as f64;
-            let h = |s: &str| c.iter().filter(|r| r.h4 == s).count();
-            writeln!(out, "  {b}  {:>2}/{}  {m:+.4} {sem:.4}  {:+.4}  {:>2}  {:.1} {:.1}  {:.3} {:.3}  {}/{}/{}/{}",
-                d.len(), c.len(), avg(&|r| r.null_mean),
-                c.iter().filter(|r| r.beat == 1).count(),
-                avg(&|r| r.n_self), avg(&|r| r.n_task), avg(&|r| r.r2_i), avg(&|r| r.r2_e),
-                h("self_found"), h("not_ours"), h("no_core"), h("inconclusive")).unwrap();
+        writeln!(out, "\n{cond} steps={steps}\n  B  {COLS}").unwrap();
+        for b in 2..=7 {
+            let c: Vec<&Row> = rows
+                .iter()
+                .filter(|r| r.cond == cond && r.steps == steps && r.b == b)
+                .collect();
+            cell_line(out, &format!("{b}"), &c);
         }
     };
     for steps in [0, 500, 1000, 2000, 4000, 8000] {
@@ -925,21 +1252,23 @@ fn summary(path: &str) {
 
     writeln!(out, "\nvariety slope, Delta on ln B (point [95%]), main by steps").unwrap();
     for steps in [0, 500, 1000, 2000, 4000, 8000] {
-        let (p, l, h) = boot(&seeds, &|s| slope(&series("main", steps, false, s)));
+        let (p, l, h) = boot(&seeds, 0.05, &|s| slope(&series("main", steps, false, s)));
         writeln!(out, "  steps {steps:>5}: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
     }
     writeln!(out, "\noperating-time slope, Delta on log2 steps (steps>=500), main by B").unwrap();
-    for b in 2..=MAX_B {
+    for b in 2..=7 {
         let f = |s: &[u64]| {
             let mut p = Vec::new();
             for sd in s {
-                for r in rows.iter().filter(|r| r.cond == "main" && r.b == b && r.seed == *sd && r.steps >= 500 && r.delta.is_finite()) {
+                for r in rows.iter().filter(|r| {
+                    r.cond == "main" && r.b == b && r.seed == *sd && r.steps >= 500 && r.delta.is_finite()
+                }) {
                     p.push(((r.steps as f64).log2(), r.delta));
                 }
             }
             slope(&p)
         };
-        let (p, l, h) = boot(&seeds, &f);
+        let (p, l, h) = boot(&seeds, 0.05, &f);
         writeln!(out, "  B {b}: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
     }
 
@@ -954,15 +1283,149 @@ fn summary(path: &str) {
     ];
     let mut all = true;
     for (name, f) in &tests {
-        let (p, l, h) = boot(&seeds, f.as_ref());
+        let (p, l, h) = boot(&seeds, 0.05, f.as_ref());
         all &= l > 0.0;
         writeln!(out, "  {name}: {p:+.4} [{l:+.4}, {h:+.4}] {}", if l > 0.0 { "PASS" } else { "FAIL" }).unwrap();
     }
-    for (name, c, null) in [("noshare slope", "noshare", false), ("unlimited slope", "unlimited", false), ("shuffled-mean slope", "main", true)] {
-        let (p, l, h) = boot(&seeds, &|s| slope(&series(c, s4, null, s)));
+    for (name, c, null) in [
+        ("noshare slope", "noshare", false),
+        ("unlimited slope", "unlimited", false),
+        ("shuffled-mean slope", "main", true),
+    ] {
+        let (p, l, h) = boot(&seeds, 0.05, &|s| slope(&series(c, s4, null, s)));
         writeln!(out, "  {name}: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
     }
     writeln!(out, "\nVERDICT: {}", if all { "all four hold" } else { "bar not met" }).unwrap();
+    print!("{out}");
+}
+
+fn scale_summary(path: &str) {
+    let rows = load(path);
+    let seeds: Vec<u64> = (2000..2020).collect();
+    let bs = [2usize, 4, 8, 16, 32];
+    let mut out = String::new();
+
+    for steps in [4000, 10_000, 30_000, 100_000] {
+        writeln!(out, "\noverload P=2 sd=8 steps={steps}\n   B  {COLS}").unwrap();
+        for b in bs {
+            let c: Vec<&Row> = rows
+                .iter()
+                .filter(|r| r.sweep == "overload" && r.steps == steps && r.b == b)
+                .collect();
+            cell_line(&mut out, &format!("{b:>2}"), &c);
+        }
+    }
+    for p in [8, 16] {
+        for steps in [4000, 30_000] {
+            writeln!(out, "\nbody P={p} sd={} steps={steps}\n   B  {COLS}", p + 6).unwrap();
+            for b in bs {
+                let c: Vec<&Row> = rows
+                    .iter()
+                    .filter(|r| r.sweep == "body" && r.p == p && r.steps == steps && r.b == b)
+                    .collect();
+                cell_line(&mut out, &format!("{b:>2}"), &c);
+            }
+        }
+    }
+    for b in [2, 4, 7] {
+        writeln!(out, "\nprecision B={b} steps=4000\n  lambda  {COLS}").unwrap();
+        for lambda in [0.25, 0.5, 1.0, 2.0, 4.0] {
+            let c: Vec<&Row> = rows
+                .iter()
+                .filter(|r| r.sweep == "precision" && r.b == b && r.lambda == lambda)
+                .collect();
+            cell_line(&mut out, &format!("{lambda:>5}"), &c);
+        }
+    }
+
+    // Delta on ln B for one sweep, body size and checkpoint.
+    let variety = |sweep: &'static str, p: usize, steps: usize| {
+        let rows = &rows;
+        move |s: &[u64]| {
+            let mut pts = Vec::new();
+            for sd in s {
+                for r in rows.iter().filter(|r| {
+                    r.sweep == sweep && r.p == p && r.steps == steps && r.seed == *sd && r.delta.is_finite()
+                }) {
+                    pts.push(((r.b as f64).ln(), r.delta));
+                }
+            }
+            slope(&pts)
+        }
+    };
+    let verdict = |l: f64| if l > 0.0 { "PASS" } else { "FAIL" };
+
+    writeln!(out, "\nvariety slope, Delta on ln B (point [95%]), overload by checkpoint").unwrap();
+    for steps in [4000, 10_000, 30_000, 100_000] {
+        let (p, l, h) = boot(&seeds, 0.05, &variety("overload", 2, steps));
+        writeln!(out, "  steps {steps:>6}: {p:+.4} [{l:+.4}, {h:+.4}]").unwrap();
+    }
+    writeln!(out, "\nvariety slope (point [95%]), body by P and checkpoint").unwrap();
+    for p in [8, 16] {
+        for steps in [4000, 30_000] {
+            let (pt, l, h) = boot(&seeds, 0.05, &variety("body", p, steps));
+            writeln!(out, "  P {p:>2} steps {steps:>6}: {pt:+.4} [{l:+.4}, {h:+.4}]").unwrap();
+        }
+    }
+
+    writeln!(out, "\npre-stated bar").unwrap();
+    let (p, l, h) = boot(&seeds, 0.05, &variety("overload", 2, 100_000));
+    let s1 = l > 0.0;
+    writeln!(out, "  S1 overload slope at 100000: {p:+.4} [{l:+.4}, {h:+.4}] {}", verdict(l)).unwrap();
+
+    let late = |s: &[u64]| {
+        let mut d = Vec::new();
+        for sd in s {
+            for b in [8, 16, 32] {
+                let get = |steps: usize| {
+                    rows.iter()
+                        .find(|r| r.sweep == "overload" && r.b == b && r.seed == *sd && r.steps == steps)
+                        .map_or(f64::NAN, |r| r.delta)
+                };
+                let v = get(100_000) - get(4000);
+                if v.is_finite() {
+                    d.push(v);
+                }
+            }
+        }
+        d.iter().sum::<f64>() / d.len() as f64
+    };
+    let (p, l, h) = boot(&seeds, 0.05, &late);
+    let s2 = l > 0.0;
+    writeln!(out, "  S2 late reorganization, Delta(100000) - Delta(4000), B>=8: {p:+.4} [{l:+.4}, {h:+.4}] {}", verdict(l)).unwrap();
+
+    let mut s3 = false;
+    for pb in [8, 16] {
+        let (p, l, h) = boot(&seeds, 0.025, &variety("body", pb, 30_000));
+        s3 |= l > 0.0;
+        writeln!(out, "  S3 body P={pb} slope at 30000 [97.5%]: {p:+.4} [{l:+.4}, {h:+.4}] {}", verdict(l)).unwrap();
+    }
+
+    let prec = |s: &[u64]| {
+        let mut pts = Vec::new();
+        for sd in s {
+            for r in rows.iter().filter(|r| r.sweep == "precision" && r.seed == *sd && r.delta.is_finite()) {
+                pts.push((r.lambda.log2(), r.delta));
+            }
+        }
+        slope(&pts)
+    };
+    let (p, l, h) = boot(&seeds, 0.05, &prec);
+    let s4 = l > 0.0;
+    writeln!(out, "  S4 precision slope on log2 lambda: {p:+.4} [{l:+.4}, {h:+.4}] {}", verdict(l)).unwrap();
+
+    let v = if s1 || s3 {
+        "variety effect appears at scale"
+    } else if s2 && s4 {
+        "no variety effect; gap grows with training and with precision"
+    } else if s2 {
+        "no variety effect; gap grows with training (operating time)"
+    } else if s4 {
+        "no variety effect; precision widens the gap"
+    } else {
+        "absent at every scale reached"
+    };
+    writeln!(out, "\nVERDICT: {v}").unwrap();
     print!("{out}");
 }
 
@@ -970,8 +1433,28 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("pilot") => pilot(),
-        Some("run") => run(&args[2]),
+        Some("pilot2") => pilot2(),
+        Some("run") => run(&args[2], first_jobs()),
+        Some("scale") => run(&args[2], scale_jobs()),
         Some("summary") => summary(&args[2]),
-        _ => eprintln!("selfgap pilot | run out.csv | summary out.csv"),
+        Some("scale-summary") => scale_summary(&args[2]),
+        Some("controls") => run(&args[2], control_jobs()),
+        Some("controls-summary") => controls_summary(&args[2], &args[3]),
+        Some("one") => {
+            let cond = match args[2].as_str() {
+                "noshare" => Cond::NoShare,
+                "unlimited" => Cond::Unlimited,
+                _ => Cond::Main,
+            };
+            let job = Job::first(
+                cond,
+                args[3].parse().unwrap(),
+                args[4].parse().unwrap(),
+                args[5].parse().unwrap(),
+            );
+            println!("{HEADER}");
+            run_job(&job).iter().for_each(|r| println!("{r}"));
+        }
+        _ => eprintln!("selfgap pilot | run f | summary f | pilot2 | scale f | scale-summary f | one cond b steps seed"),
     }
 }

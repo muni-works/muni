@@ -561,28 +561,28 @@
 #let fig-selfgap() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
   let (ox, oy, w, h) = (0.9, 0.6, 7.6, 3.6)
-  let (ylo, yhi) = (-0.10, 0.18)
-  let X(b) = ox + (b - 1.5) / 6 * w
+  let (ylo, yhi) = (-0.14, 0.16)
+  let X(i) = ox + (i + 0.5) / 5 * w
   let Y(v) = oy + (v - ylo) / (yhi - ylo) * h
   axes((ox, oy), w, h, [], [GAP Δ])
-  lbl((ox + w / 2, oy - 0.62), [BEHAVIORS B · STEPS FIXED AT 4000])
+  lbl((ox + w / 2, oy - 0.62), [BEHAVIORS B · STEPS FIXED AT 100 000])
   line((ox, Y(0)), (ox + w, Y(0)), stroke: (paint: c-line-hi, thickness: 0.4pt))
-  for v in (-0.1, 0, 0.1) { lbl((ox - 0.08, Y(v)), [#v], anchor: "east") }
-  for b in range(2, 8) { lbl((X(b), oy - 0.15), [#b], anchor: "north") }
+  for v in (-0.1, 0.1) { lbl((ox - 0.08, Y(v)), [#v], anchor: "east") }
+  for (i, b) in (2, 4, 8, 16, 32).enumerate() { lbl((X(i), oy - 0.15), [#b], anchor: "north") }
   let series = (
-    ("main", c-sel, -0.08, ((.0271, .0437), (.0688, .0396), (.0687, .0386), (.1183, .0348), (-.0159, .0395), (.0602, .0243))),
-    ("no shared interoception", c-info, 0.0, ((-.0207, .0372), (-.0485, .0390), (-.0346, .0312), (-.0085, .0298), (-.0119, .0186), (.0120, .0186))),
-    ("unlimited capacity", c-label, 0.08, ((.0672, .0356), (.1036, .0307), (.0366, .0302), (.0556, .0269), (.0196, .0229), (.0644, .0245))),
+    ("main", c-sel, -0.08, ((-.0363, .0501), (.0719, .0360), (.0831, .0274), (.1005, .0197), (.0920, .0202))),
+    ("no shared interoception", c-info, 0.0, ((-.0598, .0530), (-.0646, .0266), (-.0326, .0206), (-.0294, .0115), (-.0160, .0080))),
+    ("unlimited capacity", c-label, 0.08, ((.0184, .0463), (.0399, .0230), (.0659, .0281), (.0703, .0228), (.0901, .0178))),
   )
   for (k, (name, paint, dx, pts)) in series.enumerate() {
     let prev = none
     for (i, (m, e)) in pts.enumerate() {
-      let x = X(i + 2) + dx
+      let x = X(i) + dx
       line((x, Y(m - e)), (x, Y(m + e)), stroke: 0.55pt + paint)
       circle((x, Y(m)), radius: 0.055, fill: paint, stroke: none)
       if prev != none { line(prev, (x, Y(m)), stroke: (paint: paint.transparentize(50%), thickness: 0.45pt)) }
       prev = (x, Y(m))
     }
-    lbl((ox + (0, 1.1, 4.4).at(k), oy + h + 0.3), upper(name), anchor: "west", fill: paint)
+    lbl((ox + (0, 1.1, 5.0).at(k), oy + h + 0.3), upper(name), anchor: "west", fill: paint)
   }
 })

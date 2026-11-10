@@ -72,7 +72,7 @@ priors over preferred interoceptive states together with their precision.
 The robot will select actions by expected free energy over the slow latent, using
 vector-quantized abstract actions to keep the search tractable @fujii_murata.
 
-== A conjecture on self-emergence, tested in a toy and not supported
+== A conjecture on self-emergence, tested in a model and not supported
 The intuition behind the title is that an agent which predicts its body across many
 behaviors gains from encoding the body once, in components every behavior reuses. We
 wrote it down so that it could fail, and then tested it.
@@ -91,9 +91,9 @@ $D_c$ needs at least two behaviors, so $Delta$ is undefined for a robot with onl
 *Conjecture.* The gap between components that predict interoception and components
 that predict the task grows with the diversity of behaviors, measured as the entropy
 $H(b)$, and with the precision on interoceptive error. On the robot, diversity and
-operating time grow together, so E0's H2 cannot tell them apart. A model can. We wrote
-down its assumptions, its prediction and its pass bar before any scored run, and ran
-the scored grid once.
+operating time grow together, so E0's H2 cannot tell them apart. A model can. We ran it
+in three parts. Each part's assumptions, prediction and pass bar were written down
+before its scored runs, and each scored grid ran once.
 
 *Model.* The agent is the world model of §3, trained on one synthetic episode per step.
 Each run draws a hidden body state $theta$ and a task context $u$. Interoception (3
@@ -107,37 +107,61 @@ behaviors. A run is one episode of the frozen model, and its run-end value is th
 posterior mean of $s$. A dimension is self or task by which head loses more $R^2$ when
 it is set to its mean, measured on runs not used for scoring. We then compute $S_c$,
 $Delta$, the 10 000-permutation behavior shuffle and E0's discovered-core test as E0
-defines them, with 30 runs per behavior. The grid crosses $B = 2$ to 7 with 0 to 8000
-training steps, 20 seeds per cell. At 4000 steps there are two controls: no shared
-interoception (a separate plant per behavior) and unlimited capacity (32 dimensions, no
-KL penalty).
+defines them, with 30 runs per behavior and 20 seeds per cell. Two controls change one
+thing each: no shared interoception (a separate plant per behavior) and unlimited
+capacity (32 dimensions, no KL penalty). The first part crosses $B = 2$ to 7 with 0 to
+8000 training steps. The second asks whether the effect needs scale: $B = 2$ to 32
+trained to 100 000 steps, a body of 8 or 16 hidden dimensions with the latent grown to
+match, and interoceptive error weighted from a quarter to four times. The third repeats
+both controls at 100 000 steps on the second part's seeds.
 
-*Result.* The gap does not grow with variety. At 4000 steps, the slope of $Delta$ on
-$ln B$ is $+0.006$ (95% bootstrap interval $-0.062$ to $+0.076$). None of the four
-pre-stated tests passes: the slope alone, or its excess over no sharing, unlimited
-capacity or the shuffle (@fig-selfgap). The slope is indistinguishable from zero at every
-training length from 500 to 8000 steps, and so is $Delta$ against $log_2$ steps at every
-$B$. Sharing does change the level. Pooled over $B$, $Delta$ is $+0.054$ with a shared
-plant and $-0.018$ without, and with a shared plant 31 of 120 seeds beat the shuffle's 99th
-percentile, against 10 of 120 without. Unlimited capacity gives the same level, $+0.059$, so in
-this model the effect comes from shared dynamics, not from the bottleneck. The
-discovered-core test found no core above the shuffle in any of 960 agents. The self
-group was also small, one or two of eight dimensions on average, so its median $S$ is noisy.
+*Result.* With short training the gap does not grow with variety. At 4000 steps the
+slope of $Delta$ on $ln B$ is $+0.006$ (95% bootstrap interval $-0.062$ to $+0.076$),
+none of the four pre-stated tests passes, and the slope is indistinguishable from zero
+at every training length from 500 to 8000 steps.
 
-*What we conclude.* We demote the claim. In the one model we built, the self components
-are a little more stable when the body is shared, but the advantage does not grow with the number of
-behaviors, and capacity pressure does not create it. This is one synthetic world, one
-grouping rule and one architecture. It does not show that the robot will behave the same way.
-It does remove the reason we had to expect E0's H2 to rise with behavior diversity, so a
-rise on the robot would need another explanation, operating time among them.
+With long training a slope appears, and the controls show it too. From $B = 2$ to 32
+the slope is $-0.018$ at 4000 steps, $+0.025$ at 30 000 and $+0.042$ ($+0.007$ to
+$+0.074$) at 100 000, which passes the second part's main test. That part had no
+controls at that length, so we stated them, with their bar, after seeing the pass and
+before running them. Neither separates (@fig-selfgap). The slope is $+0.018$ ($-0.009$
+to $+0.045$) without a shared plant and $+0.025$ ($-0.006$ to $+0.053$) with unlimited
+capacity. The main slope exceeds them by $+0.024$ ($-0.018$ to $+0.060$) and $+0.017$
+($-0.029$ to $+0.060$), and both intervals include zero. Much of the main slope is one
+cell. At $B = 2$ and 100 000 steps the interoception head fits poorly ($R^2$ 0.35) and
+$Delta$ is negative. With that cell left out, a check we chose after seeing the data,
+the main slope is $+0.012$ ($-0.023$ to $+0.043$).
+
+A larger body and higher precision do not help. At 30 000 steps, the longest those runs
+went, the slope is $+0.008$ with 8 body dimensions and $-0.023$ with 16, neither above
+zero. The slope of $Delta$ per doubling of interoceptive weight is $-0.001$ ($-0.014$ to
+$+0.010$).
+
+Sharing changes the level, not the slope. At 100 000 steps, pooled over $B$, $Delta$ is
+$+0.062$ ($+0.030$ to $+0.093$) with a shared plant and $-0.040$ ($-0.058$ to $-0.021$)
+without, and 38 of 100 seeds beat the shuffle's 99th percentile against 7 of 100.
+Unlimited capacity gives the same level, $+0.054$, so the bottleneck is not the cause.
+The discovered-core test found no core above the shuffle in any of the 2460 scored
+models. The self group was small, one or two of eight dimensions on average, so its
+median $S$ is noisy.
+
+*What we conclude.* We demote the claim. In this model the self components are more
+stable when the body is shared, at every scale we tried. The advantage does not grow
+with the number of behaviors in a way that depends on the shared body or on limited
+capacity, and precision does not move it. This is one synthetic world, one grouping
+rule and one architecture, and the larger bodies were not trained to the longest
+length. It does not show that the robot will behave the same way. It does remove the
+reason we had to expect E0's H2 to rise with behavior diversity, so a rise on the robot
+would need another explanation, operating time among them.
 
 #import "../figures/figs.typ": fig-selfgap
 #figure(
   fig-selfgap(),
-  caption: [The self-gap toy at 4000 training steps. $Delta$, median self stability minus
-  median task stability, against the number of behaviors, mean and standard error over
-  the seeds where $Delta$ is defined (14 to 19 of 20). The pre-stated prediction was a
-  rising main series and flatter controls. It is not met.],
+  caption: [The self-gap model at 100 000 training steps. $Delta$, median self stability
+  minus median task stability, against the number of behaviors, mean and standard error
+  over the seeds where $Delta$ is defined (14 to 20 of 20). The conjecture predicts a
+  rising main series and flat controls. The three slopes cannot be told apart. The
+  shared plant raises the level.],
 ) <fig-selfgap>
 
 #import "../figures/figs.typ": fig-surprise

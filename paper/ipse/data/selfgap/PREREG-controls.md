@@ -36,3 +36,9 @@ How each outcome is reported:
 Chosen after seeing part 2: the main slope with B = 2 left out. At 100 000 steps the B = 2
 cell is the only negative one and its interoceptive head R^2 fell to 0.35, so part of the
 slope may be that one cell.
+
+## Deviations and result (append only)
+
+- 2026-11-10: no setting changed. One scored run at ipse b7f99170, result in
+  `controls-summary.txt`. C1 FAIL, C2 FAIL, C3 PASS. Reported under the first outcome
+  rule: the mechanism is not supported.
