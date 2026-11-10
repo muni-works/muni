@@ -29,6 +29,7 @@
 #let tag(c, n) = if web { let (r, g, b, a) = c.rgb().components(); rgb(r, g, b, int(calc.round(a / 100% * 255)) - n) } else { c }
 #let overlay(body) = if web { body }
 
+#let planned(pos, anchor: "north-east") = cetz.draw.content(pos, anchor: anchor, box(stroke: 0.5pt + c-warn, inset: (x: 4pt, y: 2.5pt), text(font: ("IBM Plex Mono SmBld", "IBM Plex Sans SmBld"), size: 6.5pt, fill: c-warn, tracking: 0.08em, upper[Design · mostly planned])))
 #let lbl(pos, body, anchor: "center", fill: c-label, size: s-xs, font: mono-m, angle: 0deg) = cetz.draw.content(pos, anchor: anchor, angle: angle, text(font: font, size: size, fill: fill, tracking: 0.04em, body))
 
 // ---- the cover: growth rings ----------------------------------------------------
@@ -36,7 +37,7 @@
 // comes from data/days.csv; data/README.md says where each column came from.
 // Ring width   : distance walked that day (odometer path), log-scaled.
 // Ring wobble  : that day's gyro RMS; the trunk keeps every earlier day's wobble.
-// Ring color   : that day's median hottest-motor temperature, label -> orange.
+// Ring color   : that day's sample-weighted mean of segment median hottest-motor temperature, 25 C label -> 50 C orange.
 // No line      : no record of the robot that day.
 #let days = csv("../data/days.csv", row-type: dictionary)
 #let num(s) = if s == "" { none } else { float(s) }
@@ -128,7 +129,7 @@
     lbl((lx, y - 0.17), b, anchor: "west")
   }
   let day(key) = days.find(d => d.date == key)
-  let fmt(key) = [#calc.round(float(day(key).dist_m)) m walked · #day(key).temp_c °C]
+  let fmt(key) = [#calc.round(float(day(key).dist_m)) m odometer · #day(key).temp_c °C]
   note((cx, cy), cy + 2.6, [Aug 5], [arrives · day one])
   let (g0, g1) = (at("2026-08-26", 14deg), at("2026-10-08", 14deg))
   note(((g0.at(0) + g1.at(0)) / 2, (g0.at(1) + g1.at(1)) / 2), cy + 1.2, [Aug 27 – Oct 7], [42 days · no record])
@@ -140,6 +141,7 @@
 // ---- Fig 1: the lifeform ----------------------------------------------------------
 #let fig-lifeform() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
+  planned((11.93, 7.0))
   let arrow(..pts, paint: c-label, dash: none) = line(..pts, mark: (end: "stealth", fill: paint, scale: 0.6), stroke: (paint: paint, thickness: 0.55pt, dash: dash))
   let txt(pos, body, fill: c-label, anchor: "center", angle: 0deg) = lbl(pos, body, fill: fill, font: sans, anchor: anchor, angle: angle)
   let node(a, b, title, lines, hot: false, dashed: false) = {
@@ -227,8 +229,9 @@
 // ---- Fig 2: from the developmental scaffold to learned organs ----------------------------
 #let fig-organs() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  let organs = (([vestibular],), ([memory],), ([hippocampus], [map]), ([cortex],), ([occipital],), ([cerebellum],), ([amygdala],), ([medulla], [door]))
-  let w = 1.46
+  planned((12.2, 5.35))
+  let organs = (([vestibular],), ([memory],), ([hippo-], [campus], [map]), ([cortex],), ([occipital],), ([cerebellum],), ([amygdala],), ([insula],), ([body], [card]), ([medulla], [door]))
+  let w = 1.15
   let g = 0.07
   let X(i) = i * (w + g)
   // a small network glyph: three layers of nodes, fully connected
@@ -255,9 +258,9 @@
     line((x + w / 2, 1.7), (x + w / 2, 1.05), stroke: 0.55pt + c-label)
   }
   lbl((0, 3.27), box(fill: c-bg, inset: (right: 4pt, y: 2pt))[LATER · LEARNED], anchor: "west", fill: c-sel, font: mono-sb)
-  ftxt((X(5) - g / 2, 3.27), box(fill: c-bg, inset: (x: 4pt, y: 2pt))[each network is trained on its organ's recorded inputs and outputs], fill: c-label)
+  ftxt((X(6) - g / 2, 3.27), box(fill: c-bg, inset: (x: 4pt, y: 2pt))[planned · each network starts from its organ's logs], fill: c-label)
   // the bus stays
-  let xe = X(7) + w
+  let xe = X(9) + w
   rect((0, 0.7), (xe, 1.05), fill: c-surface, stroke: 0.55pt + c-label)
   lbl((xe / 2, 0.875), [TYPED LATCHED BUS · THE INTERFACE STAYS], fill: c-text)
   // the body interface and the brainstem, both under the bus
@@ -270,6 +273,7 @@
 // ---- Fig 3: the four pillars ---------------------------------------------------------------
 #let fig-pillars() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
+  planned((12.2, 6.6))
   // 1 interoception
   fnode((0, 1.4), (2.75, 3.8), [interoception], ([battery], [joint temperature], [motor current], [IMU]))
   ftxt((1.375, 1.1), [enters as observation])
@@ -308,6 +312,7 @@
 // ---- Fig 4: the surprise loop ---------------------------------------------------------------
 #let fig-surprise() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
+  planned((12.2, 6.2))
   fnode((0, 3.2), (2.3, 4.5), [medulla], ([sends the command],))
   fnode((3.6, 3.2), (6.2, 4.5), [body and world], ([what happens],))
   fnode((3.6, 0.9), (6.2, 2.2), [forward model], ([one step · phyz at first],))
@@ -388,9 +393,9 @@
   let p99 = y0 + 1.15
   rect((ox, y0 - 0.55), (ox + w, y0 + 0.55), fill: c-label.transparentize(88%), stroke: none)
   line((ox, p99), (ox + w, p99), stroke: (paint: c-fault, thickness: 0.6pt, dash: "dashed"))
-  lbl((ox + 0.08, p99 + 0.42), [PASS · p < 0.01], anchor: "west", fill: c-fault)
-  lbl((ox + 0.08, p99 + 0.17), [ABOVE SHUFFLE P99], anchor: "west", fill: c-fault)
-  lbl((ox + w - 0.05, y0 - 0.43), [shuffle null · labels permuted 10 000×], anchor: "east", font: sans)
+  lbl((ox + 0.08, p99 + 0.55), [SHUFFLE P99 · PASS LINE], anchor: "west", fill: c-fault)
+  lbl((ox + 0.08, p99 + 0.3), [+ GROUP TEST p < 0.01], anchor: "west", fill: c-fault)
+  lbl((ox + w - 0.05, y0 - 0.43), [shuffle null · behavior labels permuted 10 000×], anchor: "east", font: sans)
   let cols = (
     ([untrained], [network], c-label, false),
     ([hand-written], [organs], c-label, false),

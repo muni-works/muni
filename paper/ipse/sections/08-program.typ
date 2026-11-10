@@ -1,6 +1,6 @@
 = The program
-This paper establishes a method on one robot. The questions it opens need more than
-one robot and more than one paper. We describe the studies it is built to support,
+This paper sets out a method on one robot. The questions it opens need more than
+one robot and more than one paper. We describe the studies it is meant to support,
 and we will pre-register each before it starts.
 
 == A twin study of artificial minds
@@ -54,7 +54,9 @@ the same probe tapes. Components carry E0's group labels (self, task, other) unc
   over group labels at $p < 0.01$.
 - *T2 (the task diverges).* Task-group median divergence grows with months apart,
   Spearman $rho > 0$ at $p < 0.05$ over at least four monthly windows, while the
-  self-group slope has a 95% interval that includes zero or lies below it.
+  self-group slope is shown equivalent to zero or below it: its 90% interval lies
+  entirely below an equivalence bound $delta$. A wide interval that merely includes zero
+  does not count. #open-item[the equivalence bound $delta$, in units of $s_c$ per month]
 - *T3 (the genome explains part of the self).* Self-group divergence between twins is
   smaller than between pairs booted from unrelated genomes in the same worlds, by a
   one-sided permutation test at $p < 0.05$.
@@ -94,7 +96,7 @@ twin's slow latent and episodic memory become private under the candidate rule i
 
 == An adversarial collaboration
 The Cogitate consortium tested rival theories of consciousness with predictions each
-side registered before the data. We will invite researchers skeptical of machine
+side registered before the data @cogitate_2025. We will invite researchers skeptical of machine
 selfhood to co-design the E0 probe and its nulls, and to agree in advance on what
 result would count against us.
 
@@ -105,8 +107,8 @@ for every day of every robot's life, will be released as an open dataset and as 
 organ-swap benchmark, with our hand-written organs as the baseline row.
 
 == Comparison with infant development
-Body schema, object permanence and mirror self-recognition appear at known ages in
-human infants. With a developmental psychology lab, we will run analogues of those
+Body schema, object permanence and mirror self-recognition appear at roughly known
+ages in human infants @rochat_2003 @baillargeon_1987 @amsterdam_1972. With a developmental psychology lab, we will run analogues of those
 tasks on each robot at matched developmental stages and report both curves on one axis.
 
 == Ethics as data

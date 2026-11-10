@@ -151,17 +151,19 @@
   #v(1.6em)
   #image("images/muni-logo.svg", width: 0.95in)
   #v(0.3in)
-  #align(center, rings())
+  #align(center, rings(height: 9.6, radius: 4.5))
   #v(0.1in)
   #grid(columns: (1fr, auto), align: (left, right),
-    caps[One ring per day of the K1 · #ring-stats.n days · #ring-stats.on with a record],
-    caps(fill: c-sel)[#calc.round(ring-stats.dist) m walked])
+    caps[One ring per day · #ring-stats.n days · #ring-stats.on with a record (#ring-stats.measured measured, #(ring-stats.on - ring-stats.measured) notes only)],
+    caps(fill: c-sel)[#calc.round(ring-stats.dist) m of odometer path])
+  #v(0.25em)
+  #caps[Width distance · color motor temp 25 to 50 °C · wobble size gyro RMS, shape decorative]
   #v(1fr)
   #move(dx: -0.045 * s-display, text(font: sans-sb, size: s-display, tracking: -0.02em)[Interoceptive\ Predictive\ Self-Emergence])
   #v(0.5em)
   #line(length: 22%, stroke: 2pt + c-label)
   #v(0.7em)
-  #text(size: s-lg, fill: c-label)[Measuring behavior-invariant self-representation in a developmentally trained humanoid]
+  #text(size: s-lg, fill: c-label)[A pre-registered program to measure behavior-invariant self-representation on a humanoid robot]
   #v(0.3em)
   #caps(fill: c-sel)[ipse · Latin, “itself”]
   #v(0.5in)
@@ -174,22 +176,20 @@
     html.elem("h2", attrs: (class: "abstract-title"), [Abstract])
     abstract-text
   })
-} else {page(margin: (x: 0.75in, top: 1.1in, bottom: 1.05in))[
-  #block(width: 4.9in)[
-    #heading(outlined: false, numbering: none)[Abstract]
-    #set text(size: 10pt)
+} else [
+  #heading(outlined: false, numbering: none)[Abstract]
+  #block(below: 2em)[
     #set par(leading: 0.8em, spacing: 1.25em)
     #abstract-text
   ]
-]}
+]
 
 #include "sections/01-intro.typ"
 #include "sections/02-related.typ"
 #include "sections/03-architecture.typ"
 #include "sections/04-surprise.typ"
 #include "sections/05-experiments.typ"
-#include "sections/06-lesion.typ"
-#include "sections/045-ethics.typ"
+#include "sections/06-ethics.typ"
 #include "sections/07-discussion.typ"
 #include "sections/08-program.typ"
 

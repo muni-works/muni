@@ -11,7 +11,7 @@ An empty cell means the measurement does not exist on this machine.
 |---|---|---|
 | `date` | local day, America/New_York | from the unix time of each boot or trace segment |
 | `state` | `trace`, `digest`, `noted` or `none` (see below) | |
-| `dist_m` | odometer path that day, metres | trace days: sum of odometer deltas under 0.5 m per segment; digest days: sum of `distance_m` over the day's boots |
+| `dist_m` | odometer path that day, metres | trace days: sum of consecutive odometer deltas within each segment, dropping any single delta of 0.5 m or more as a jump; digest days: sum of `distance_m` over the day's boots |
 | `gyro_rms` | RMS of the IMU angular rate magnitude over every LowState sample that day, rad/s | traces only |
 | `temp_c` | the day's sample-weighted mean of each segment's median hottest-motor case temperature (`LowState.parallel[].temperature`; serial is always 0) | traces only |
 | `up_h` | hours of recording that day | digests only (`span_ns`) |
@@ -26,7 +26,7 @@ An empty cell means the measurement does not exist on this machine.
   - 2026-08-07, 2026-08-08: `~/Developer/ipse-k1-traces/walk/walk-*.trace` (9 segments of vendor walking).
   - 2026-10-31, 2026-11-02 to 2026-11-05: `ipse-captures/robot-stream-archive-2026-11-06/`
     and the dated session folders `ipse-captures/2026-11-0{4,5,6}-*/` (521 segments).
-- **`digest`** (21 days, 2026-08-11 to 2026-10-20): the nightly per-boot digests in
+- **`digest`** (20 days, 2026-08-11 to 2026-10-20): the nightly per-boot digests in
   `ipse-captures/archive-2026-10-20/digest-*.json` (126 boots), written by
   `crates/ipse-deploy/src/night.rs` in the ipse repo. The raw traces behind them live
   on snorlax and are not on this machine, so these days have no IMU or temperature
@@ -43,7 +43,7 @@ An empty cell means the measurement does not exist on this machine.
   simply unrecorded. These days take a sliver of width and draw no line, so the long
   stretch from 08-27 to 10-07 reads as an empty band.
 
-Totals: 93 days, 35 with a record, 28 with measurements, 470 m of odometer path.
+Totals: 93 days, 35 with a record, 27 with measurements (7 trace, 20 digest; the other 8 are from memory notes only), 470 m of odometer path.
 
 ## How the rings are drawn
 
