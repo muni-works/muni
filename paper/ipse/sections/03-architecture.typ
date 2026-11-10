@@ -1,4 +1,5 @@
 #import "../figures/figs.typ": fig-lifeform, fig-organs, fig-pillars
+#import "../figures/figs2.typ": fig-provenance, fig-door, fig-body, fig-timescales
 = Architecture
 The architecture has two layers. The first is the _developmental scaffold_ (@sec-scaffold),
 a small set of rules for how the parts of a robot's mind exchange messages, keep time
@@ -152,7 +153,17 @@ command names the planned path it came from, the path names the occupancy grid, 
 grid names a camera frame. Following the chain from any motor command yields the sensor
 samples that caused it and the delay at each stage, measured on the one clock. The
 motor door closes the loop by publishing an _efference copy_, a record of what it
-commanded @von_holst_1950, with the command as its parent.
+commanded @von_holst_1950, with the command as its parent
+(@fig-provenance).
+
+#figure(
+  fig-provenance(),
+  caption: [Provenance and staleness. Left, each message names its parent, and a derived
+  message takes its parent's body time, so every stamp in the chain is the moment the
+  camera frame was read. The marks on the clock are the times each message was written.
+  Right, each writer declares a lifetime. At 50 ms after the stamp the camera frame is
+  fresh, and readers treat the body state and the head pose as no message.],
+) <fig-provenance>
 
 === Delivery
 Delivery is newest-wins at both ends. A writer never blocks. If a reader's buffer is
@@ -235,7 +246,17 @@ commands a stand. Before each tick the door checks its own reading of the robot:
 low-level state is fresh, the legs are loaded and the walk mode is active. If the check
 fails it sends nothing, and the efference copy records the refusal and its reason. The
 door reads no other organ's opinion of safety. With the hardware emergency stop it
-forms the brainstem (@sec-genome).
+forms the brainstem (@sec-genome). @fig-door draws
+these limits on one axis.
+
+#figure(
+  fig-door(),
+  caption: [The motor door on one axis, with example chunks. Chunk A ramps in to
+  0.25 m/s. Chunk B asks for 0.5 m/s and cross-fades with A, and the door clamps the
+  blend at 0.4 m/s. When no valid chunk covers the present, the commanded velocity
+  reaches zero within 300 ms, and 2 s later the door commands a stand. The door
+  recomputes the command on every 50 Hz tick.],
+) <fig-door>
 
 === Scheduling
 Organs are assigned to three lanes by how late they may be. The _reflex_ lane has a
@@ -305,7 +326,15 @@ The body state that every organ reads includes the body's own condition: battery
 voltage, current and charge, the temperature and current of each joint, processor
 temperature, and the inertial unit. These arrive on the same streams, with the same
 header, as joint angles and camera frames. The architecture has no reward channel for
-them to enter instead.
+them to enter instead. @fig-body lists the channels.
+
+#figure(
+  fig-body(),
+  caption: [The body and what it senses of itself. The parts on the left sense and act
+  on the world. The channels on the right report the body's own condition, and they
+  arrive on the same streams with the same header. The orange circles are joints, and
+  each joint reports its temperature and current.],
+) <fig-body>
 
 Today a hand-written organ, hypothalamus, turns these readings into a homeostasis
 stream, and the door ends a walk when that stream says a joint is too hot or the
@@ -330,7 +359,15 @@ at 500 Hz inside the motor controllers. A learned walk policy turns a velocity c
 into joint targets at about 50 Hz, a rate set by the measured 20 ms latency of the
 command path. The door blends chunks at 50 Hz. Vision delivers a grid at 4 Hz, goals
 change at about 1 Hz, and the body's condition drifts over minutes. Each level
-commands the one below it and sees it as a slower, simpler body.
+commands the one below it and sees it as a slower, simpler body (@fig-timescales).
+
+#figure(
+  fig-timescales(),
+  caption: [The clocks of the body, by period. Above the axis are the loops that run on
+  the robot, and each commands the one to its left. Below the axis are the two latents
+  of the designed world model, which build step 4 adds, and the nightly sleep of build
+  step 7 (@sec-build).],
+) <fig-timescales>
 
 The designed world model follows the same division. It is a recurrent state-space model
 @hafner_rssm_2019 with latents on separate clocks, in the manner of clockwork

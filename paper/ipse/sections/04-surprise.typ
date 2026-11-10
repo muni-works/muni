@@ -1,3 +1,4 @@
+#import "../figures/figs2.typ": fig-stability
 = Prediction error and precision
 == Surprise
 The motor door publishes an efference copy, a record of what it commanded, a term from
@@ -79,10 +80,19 @@ where $o^"int"$ is interoception, across a distribution of behaviors $b tilde p(
 Let $z$ be its learned latent state, and split $z$ into components $z_c$. For each
 component, E0 defines cross-behavior drift $D_c$ as the median over behavior pairs of
 the absolute distance between behavior-conditional means, divided by the pooled
-within-behavior standard deviation. Stability is $S_c = 1 slash (1 + D_c)$. E0 excludes
+within-behavior standard deviation. Stability is $S_c = 1 slash (1 + D_c)$ (@fig-stability). E0 excludes
 components with zero variance over all runs, and components with zero within-behavior
 deviation or whose value only code or configuration can change, so a hand-set
 value cannot count as stable.
+
+#figure(
+  fig-stability(),
+  caption: [The stability measure, drawn with invented values. Each dot is the mean of
+  one behavior and each bar is the spread within it. On the left the means agree across behaviors, so
+  $D_c$ is small and $S_c$ is near 1. On the right the means differ by many
+  within-behavior deviations, so $D_c$ is large and $S_c$ is near 0. @fig-e0 shows the
+  measured values.],
+) <fig-stability>
 
 *Conjecture.* An agent that predicts interoception well across behaviors gains from
 encoding the body once, in components every behavior reuses. The stability gap between

@@ -4,7 +4,7 @@ gives the order in which we build the rest of the design and the studies that fo
 We pre-register each study before it starts.
 
 == Build order <sec-build>
-We build the design in eight steps, in this order. Each step adds one part and has one
+We build the design in eight steps, in this order (@fig-build). Each step adds one part and has one
 exit test. Every step runs on tape before it runs on the robot, and no step changes the
 streams, the header, the tape, the door or the state log.
 
@@ -44,6 +44,13 @@ streams, the header, the tape, the door or the state log.
 + *Joint training and one network.* The organs train jointly with the streams as
   auxiliary outputs, then merge. The brainstem stays hand-written. The step passes when body
   surprise and the E0 statistics are no worse after the merge than before it.
+
+#import "../figures/figs2.typ": fig-build
+#figure(
+  fig-build(),
+  caption: [The build order. Each step adds one part on top of the scaffold and the
+  steps before it, and the text beside each step is its exit test.],
+) <fig-build>
 
 == A twin study of artificial minds
 Developmental psychology separates nature from nurture by comparing identical twins
