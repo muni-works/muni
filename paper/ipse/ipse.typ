@@ -95,16 +95,16 @@
 #show link: it => if web or type(it.dest) != str { it } else { underline(stroke: 0.5pt + c-label, offset: 2pt, it) }
 #show heading: set text(font: sans, weight: 400, fill: c-text, hyphenate: false)
 #let numlabel(it) = text(font: mono-m, size: s-xs, fill: c-label, tracking: track, counter(heading).display(it.numbering))
-#show heading.where(level: 1): it => if web { it } else { block(above: 2.2em, below: 1.1em, sticky: true, width: 100%, {
+#show heading.where(level: 1): it => if web { it } else { block(above: 2.2em, below: 1.3em, sticky: true, width: 100%, {
   if it.numbering != none { place(left, dx: -1.15in, dy: 0.32em, box(width: 1.0in, align(right, numlabel(it)))) }
   text(font: sans-sb, size: s-lg, tracking: -0.01em, it.body)
 }) }
-#show heading.where(level: 2): it => if web { it } else { block(above: 1.65em, below: 0.55em, sticky: true, {
+#show heading.where(level: 2): it => if web { it } else { block(above: 1.65em, below: 1.0em, sticky: true, {
   if it.numbering == none { return text(font: sans-m, size: s-md, it.body) }
   place(left, dx: -1.15in, dy: 0.22em, box(width: 1.0in, align(right, numlabel(it))))
   text(font: sans-m, size: s-md, it.body)
 }) }
-#show heading.where(level: 3): it => if web { it } else { block(above: 1.4em, below: 0.8em, sticky: true, {
+#show heading.where(level: 3): it => if web { it } else { block(above: 1.4em, below: 0.9em, sticky: true, {
   if it.numbering == none { return text(font: sans-m, it.body) }
   place(left, dx: -1.15in, dy: 0.05em, box(width: 1.0in, align(right, numlabel(it))))
   text(font: sans-m, it.body)
