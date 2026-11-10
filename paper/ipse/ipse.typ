@@ -187,6 +187,7 @@
     #set par(leading: 0.8em, spacing: 1.25em)
     #abstract-text
   ]
+  #pagebreak()
 ]
 
 #include "sections/01-intro.typ"
