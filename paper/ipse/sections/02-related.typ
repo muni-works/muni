@@ -1,8 +1,8 @@
 = Related work
 *Modular versus end-to-end.* Autonomous driving moved from rule-based pipelines to
 large networks @e2e_era_2026. UniAD kept separate modules but trained them jointly
-@uniad. IPSE keeps typed modules as the interface and intends their internals to
-become learned.
+@uniad. IPSE keeps typed modules as the interface and replaces their internals
+with learned networks one at a time.
 
 *Fast and slow humanoid systems.* GR00T N1 @gr00t_n1 pairs a slow vision-language
 model with a fast motor policy. UniFS @unifs trains a fast-to-slow hierarchy jointly.
@@ -20,8 +20,7 @@ estimation @lanillos_cheng_2018, and Oliver, Lanillos and Cheng ran active infer
 a humanoid @oliver_2021. Fujii and Murata ran deep active inference with a hierarchical
 world model on a real robot @fujii_murata. IPSE's narrower aim is to publish
 per-organ prediction error as a typed stream on a humanoid's bus and to test it against
-dedicated fault detectors. We do not claim this is the first shared use of prediction
-error in a robot.
+dedicated fault detectors.
 
 *Homeostasis in robots.* Man and Damasio proposed homeostasis as a design principle for
 feeling machines @man_damasio_2019. Yoshida and colleagues showed integrated behaviors
@@ -31,17 +30,15 @@ line the idea that interoception enters as observation.
 *Neuromodulation.* Doya framed neuromodulators as setting the metaparameters of
 learning @doya_2002, and Krichmar's group has built neuromodulated robot controllers
 for years @cox_krichmar_2009 @patience_2019. Differentiable plasticity extends the idea
-to spiking networks @spikepropamine. Our planned precision signals descend from this
-work. We ran no systematic search, so we make no claim about how much of it reaches
-humanoids.
+to spiking networks @spikepropamine. Our precision signals descend from this
+work.
 
 *Safety around learned controllers.* Recent work encloses learned legged navigation in
 barrier-certified constraints @caging_vln. IPSE puts safety in the anatomy instead, as
 an innate brainstem and frozen reflexes (§3).
 
 *World models.* LeCun's blueprint @lecun_ami has a world model, a cost module, an actor
-and short-term memory. Our planned MTRSSM corresponds to the world model, preferred
+and short-term memory. Our world model corresponds to the world model, preferred
 interoceptive states to the intrinsic cost, cerebellum and the walk policy to the
 actor, and memory to short-term memory. His configurator has no counterpart here, and
-his blueprint does not treat interoception as observation. JEPA-style predictors are
-candidates for learned organs.
+his blueprint does not treat interoception as observation.

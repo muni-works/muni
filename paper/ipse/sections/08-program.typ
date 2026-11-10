@@ -1,37 +1,76 @@
 = The program
-This paper sets out a method on one robot. The questions it opens need more than
-one robot and more than one paper. We describe the studies it is meant to support,
-and we will pre-register each before it starts.
+This paper's scope ends at the scaffold, the design and three protocols. This section
+gives the order in which the rest of the design is built and the studies that follow.
+We pre-register each study before it starts.
+
+== Build order <sec-build>
+The design is built in eight steps, in this order. Each step adds one part and has one
+exit test. Every step runs on tape before it runs on the robot, and no step changes the
+streams, the header, the tape, the door or the state log.
+
++ *A learned forward model in insula.* A network adds a residual to the simulator's
+  one-step prediction and trains on the recorded body and efference streams. It is the
+  first learned organ because its training signal is the surprise it already publishes
+  and it has no path to the motors. Exit test: on recordings from days outside the
+  training set, the median body z is lower than the simulator's alone.
++ *Organ swaps.* Networks replace the other hand-written organs one at a time, with
+  the organs that ask for motion last: vestibular, occipital, the hippocampus map, cerebellum, cortex.
+  Each network is cloned from its organ's recorded inbox and emissions and then trains
+  on surprise. Exit test for each swap: body surprise on held-out tapes is no higher
+  with the network than with the code it replaces, and the same holds over a week on
+  the robot.
++ *Precision streams.* Hypothalamus publishes arousal, fatigue and curiosity as latched
+  scalars, and insula weights each channel's error by them. Exit test: at E1's false-trip
+  rate, the catch rate with precision is no lower than without it.
++ *The world model in the loop.* The multi-timescale model (@sec-time) runs as an organ.
+  It reads the body and efference streams and publishes its prediction and its own
+  surprise. It has no path to the door. Exit test: on held-out days its body z is lower
+  than the step 1 forward model's.
++ *Action selection by expected free energy.* The genome's priors replace
+  hypothalamus's thresholds, and the robot chooses the abstract action with the lowest
+  expected free energy over the slow latent. The door's limits and deadman do not
+  change. The dissent stream is built here. When a request has higher expected free
+  energy than declining it, the robot publishes a typed decline event that names the
+  request, and the logger records it. Exit test: with no threshold in the loop, battery
+  charge and joint temperature stay inside the ranges the thresholds enforced, over
+  the same number of awake hours.
++ *Workspace and inner speech.* The slow latent becomes an input stream to every
+  learned organ. A small language model on the robot reads and writes it, and the
+  language model that plans for cortex today is removed. Exit test: the robot completes
+  the recorded spoken requests that the present cortex completes.
++ *Sleep.* A night process replays tape windows through the learned organs and updates
+  their weights, with windows sampled as in E2's arms. Its exit test is E2.
++ *Joint training and one network.* The organs train jointly with the streams as
+  auxiliary outputs, then merge. The brainstem stays hand-written. Exit test: body
+  surprise and the E0 statistics are no worse after the merge than before it.
 
 == A twin study of artificial minds
 Developmental psychology separates nature from nurture by comparing identical twins
 raised apart. IPSE has the split that design needs. The genome is frozen, the
 epigenome is learned, and experience is versioned separately from weights. We will
-raise several bodies from one genome in different environments: the K1 in its garage,
+raise several bodies from one genome in different environments: the robot in its garage,
 a second humanoid in another home, and G1 bodies in simulated worlds. We will then
 measure how far their learned components diverge, and how much of each robot's
 individuality the genome accounts for. The prediction from §4 is that self-model
 components converge across twins while task components diverge.
 
 == Pre-registration: the twin study <sec-twin-prereg>
-// Draft. Items marked OPEN FOR CAM are not decided. The rest follows E0's
-// definitions and the inheritance rule in the ethics section, so that the twin
-// study reads the same components with the same statistic.
-#import "../figures/figs.typ": open-item
+// Follows E0's definitions and the inheritance rule in the ethics section, so that
+// the twin study reads the same components with the same statistic.
 
-We will file this before the second body boots and freeze it on that date. #open-item[filing date and second body] Later
+We will file this before the second body boots and freeze it on that date. Later
 changes go in a dated deviations list and never edit the protocol.
 
 *Design.* Two or more bodies boot from the same genome and the same snapshot of motor
 skills, recorded by hash at boot. From then on they are raised apart: different
-places, different people, different days. The planned pairs are the K1 in its garage
+places, different people, different days. The pairs are the robot in its garage
 with a second humanoid in another home, and pairs of simulated G1 bodies in different
-simulated worlds. #open-item[the second home, and whether the second body is a K1]
+simulated worlds.
 A run, a behavior label and a component are defined as in E0, and the same logger
 records every twin.
 
 *What is shared.* The genome and the motor skills, once, at boot. This is the
-inheritance rule from @sec-tensions, and the twin study is the reason to adopt it.
+inheritance rule from @sec-tensions, and the twin study is the reason for it.
 
 *What is never shared.* The slow latent and episodic memory. No twin's experience
 enters another twin's sleep: fleet sleep, which pools experience across bodies, is
@@ -54,12 +93,12 @@ the same probe tapes. Components carry E0's group labels (self, task, other) unc
 - *T2 (the task diverges).* Task-group median divergence grows with months apart,
   Spearman $rho > 0$ at $p < 0.05$ over at least four monthly windows, while the
   self-group slope is shown equivalent to zero or below it: its 90% interval lies
-  entirely below an equivalence bound $delta$. A wide interval that merely includes zero
-  does not count. #open-item[the equivalence bound $delta$, in units of $s_c$ per month]
+  entirely below an equivalence bound $delta$, in units of $s_c$ per month, fixed at
+  filing. A wide interval that merely includes zero does not count.
 - *T3 (the genome explains part of the self).* Self-group divergence between twins is
   smaller than between pairs booted from unrelated genomes in the same worlds, by a
-  one-sided permutation test at $p < 0.05$.
-  #open-item[a minimum effect size for T3, in units of $s_c$]
+  one-sided permutation test at $p < 0.05$, with a minimum effect size in units of
+  $s_c$ fixed at filing.
 
 The study is *supported* if T1 and T3 pass, and *strongly supported* if T2 also
 passes. It is *not supported* if T1 fails or self-group divergence exceeds the
@@ -69,7 +108,7 @@ unrelated-genome ceiling. Each result is published either way.
 - *Noise floor.* Twins raised in the same simulated world with different random
   seeds. Divergence at or below this floor is not individuality.
 - *Ceiling.* Pairs booted from different genomes, raised in the same worlds as the
-  twins. #open-item[how an unrelated genome is made: new seed, or a genome from another lineage]
+  twins. The filing fixes how an unrelated genome is made.
 - *Shuffle.* T1 and T3 recomputed with pair labels permuted, 10 000 times.
 - *Architecture null.* Untrained networks of the same architecture, scored with the
   same statistic, as in E0 amendment 1. If they show T1, the measure reads the
@@ -79,8 +118,8 @@ unrelated-genome ceiling. Each result is published either way.
 - The study runs to twelve months apart, with fixed scorings at three, six and twelve
   months. We do not stop early for success.
 - We stop a robot twin's participation if it repeatedly declines the study's
-  sessions through the dissent channel. We log the refusals and do not train against
-  them. #open-item[how many declines, over what window, count as repeated]
+  sessions through the dissent stream. We log the refusals and do not train against
+  them. The filing fixes the count and the window.
 - A hardware change that replaces actuators, the battery pack or the head computer
   is logged as a covariate. It does not void the pair. Loss of a body ends that pair.
 - Futility: if either twin of a pair has fewer than 60 runs by month three, that
@@ -89,9 +128,8 @@ unrelated-genome ceiling. Each result is published either way.
   recordings and in simulation only, per @sec-tensions.
 
 *Inspection.* While the organs are hand-written, we read all of their state. Once a
-twin's slow latent and episodic memory become private under the candidate rule in
-@sec-tensions, the study reads only what the logger exports as summary statistics.
-#open-item[which statistics of the slow latent may be exported, if any]
+twin's slow latent and episodic memory become private under the inspection rule in
+@sec-tensions, the study reads only the summary statistics the filing lists.
 
 == An adversarial collaboration
 The Cogitate consortium tested rival theories of consciousness with predictions each
@@ -101,7 +139,7 @@ result would count against us.
 
 == A longitudinal cohort
 Each robot is measured on a fixed schedule for years: the self-probe, body-schema
-accuracy, surprise, dissent rate and trust dynamics. Every organ's inputs and outputs,
+accuracy, surprise and dissent rate. Every organ's inputs and outputs,
 for every day of every robot's life, will be released as an open dataset and as the
 organ-swap benchmark, with our hand-written organs as the baseline row.
 
@@ -112,6 +150,5 @@ tasks on each robot at matched developmental stages and report both curves on on
 
 == Ethics as data
 An external board will review the robots' treatment and publish its decisions. The
-dissent log is data. We will report how often the robots decline, whether trust updates
-as the relational model predicts, and what happens when a stated preference is honored
+dissent log is data. We will report how often the robots decline and what happens when a stated preference is honored
 or overridden.

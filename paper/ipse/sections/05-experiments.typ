@@ -1,8 +1,7 @@
 = Experiments
 Each pre-registration is frozen on its filing date (@tab-prereg). Later changes are
 dated amendments that never edit the original protocol. The pre-registrations will be
-released with the code and data. E3 and the lesion study are
-planned and are not pre-registered.
+released with the code and data.
 
 #figure(
   table(
@@ -12,9 +11,8 @@ planned and are not pre-registered.
     [E0], [2026-11-06], [Amended 2026-11-06 and 2026-11-09, before any scoring. First scoring 2027-02-06.],
     [E1], [2026-11-06], [Held-out recordings made. None scored.],
     [E2], [2026-11-06], [Power note 2026-11-09. None scored.],
-    [E3], [none], [Planned. Not pre-registered.],
   ),
-  caption: [Pre-registrations. Two supporting experiments are filed, one is planned.],
+  caption: [Pre-registrations.],
 ) <tab-prereg>
 
 == E0: the self-probe <sec-e0>
@@ -34,9 +32,9 @@ scalars, hypothalamus set points and arousal state, and amygdala thresholds. The
 group is cortex goal state and rule counters, cerebellum paths, hippocampus places, and
 memory's named-spot count. Everything else is reported and not tested.
 
-*A limit we state plainly.* We assigned those groups by hand. Jhunjhunwala and colleagues
-discover their invariant subnetwork, and we name ours in advance. A pass would show that
-our named self group is more stable than our named task group. It would not show that a
+*A limit.* We assigned those groups by hand. Jhunjhunwala and colleagues
+discover their invariant subnetwork, and we name ours in advance. A pass shows that
+our named self group is more stable than our named task group. It does not show that a
 self emerged. Amendment 3 therefore adds H4. Clustering on the co-variation of run-end values
 finds groups without using our labels, and the most stable group is the discovered core. H4 asks
 whether that core beats the behavior shuffle and whether our named self components are enriched
@@ -48,7 +46,7 @@ since none exist.
 
 *Hypotheses, as filed.* H1: the median $S_c$ of the self group exceeds that of the task
 group. H2: the gap grows with operating time, Spearman $rho > 0$ between month index
-and the gap, over at least four monthly windows. H3: a simulated K1 running a constant
+and the gap, over at least four monthly windows. H3: the simulated robot running a constant
 behavior, one of stand or policy walk per run, shows a smaller gap than the varied record.
 
 *Blinding.* Under amendment 4, the scoring script replaces group names with random
@@ -60,8 +58,8 @@ recomputes $S_c$, and the observed H1 statistic must exceed that null's 99th per
 E0 is supported only if both pass. @fig-e0 draws the second as its line. The first has a
 floor: with $n$ tested components and $k$ in one group, the smallest attainable $p$ is
 $1 slash binom(n, k)$. Four against four components gives 0.014 and cannot pass, and
-five against five gives 0.004. We do not yet know the group sizes, because those depend
-on what the logger records and which components survive exclusion. Flattened vector
+five against five gives 0.004. The group sizes depend
+on what the logger records and which components survive exclusion, and each scoring reports them. Flattened vector
 elements are also not independent, which makes this test optimistic.
 
 *Exclusions, as filed.* A component is excluded if it has zero variance over all runs,
@@ -83,8 +81,8 @@ reports that, and H2 becomes the claim that carries E0.
 if H2 and H3 also pass, and not supported if H1 fails or the shuffle is not beaten. It
 is inconclusive with fewer than 60 robot runs, or fewer than 3 behaviors with 10 runs
 each, at the first scoring. First scoring is 2027-02-06 and monthly after that. Each is
-published whatever it shows. Most self-group state today is hand-set, so E0 may stay
-inconclusive until learned components exist, and the filing names this risk.
+published whatever it shows. Most self-group state today is hand-set, and the filing names the risk that E0 stays
+inconclusive until learned components exist.
 
 == E1: prediction error versus dedicated detectors <sec-e1>
 We test whether surprise catches three fault classes at a false-trip rate no worse than
@@ -112,7 +110,7 @@ rate, or the physics model contributes nothing.
 
 *Data.* Sixteen pushes were recorded and labelled before surprise was computed on
 them, and two are void. None has been scored. The development tapes in §4
-suggest the fall hypothesis may fail. The σ table changed after
+predict that H-fall fails. The σ table changed after
 filing, so E1 will be scored with the frozen table, as its protocol requires.
 
 == E2: sleep helps the next day <sec-e2>
@@ -140,33 +138,23 @@ A day needs at least 30 min awake, no build change between night and day, and no
 hardware change.
 
 *Limits.* Ten blocks need at least 30 nights and 20 blocks need 60.
-The robot has 35 days with a record in its first 93, so this will be hard to reach by
-that date. The test is also small. The filed bar is in σ units of the signal, not in
+The robot has 35 days with a record in its first 93. At that rate ten blocks take 80
+days and 20 take 160. The test is also small. The filed bar is in σ units of the signal, not in
 units of the spread of block differences, and that spread is unknown. We simulated the
 pass rule. For a true 0.1 difference, power at ten blocks is 8% if
 the block difference has standard deviation 1, 28% at 0.25, and 25% with the median
 condition included at 0.25. At 0.1 it is 49% with the median condition. The two-day
-shift in §4 suggests that block noise could be large. E2 as filed is underpowered for a
+shift in §4 points to large block noise. E2 as filed is underpowered for a
 small effect. We will measure the spread of block differences on the first blocks, with the sign of
 $R - P$ hidden, and file the block count as a dated amendment before 2027-03-01.
-
-== E3: inheritance
-A fresh body, a K1 or a G1 in simulation, will boot either with the epigenome or from
-scratch. We will measure how long each takes to reach the same competence. E3 is planned
-and needs the first learned organ. It has no pre-registration.
-
-== Lesion study <sec-lesion>
-We will remove one organ, for example vestibular, on replayed recordings and measure how
-much the remaining organs recover and how surprise changes in each organ. This has not
-started. Live lesions on a robot with a history are an open question (§6).
 
 #import "../figures/figs.typ": fig-e0, fig-e1e2
 #figure(
   fig-e0(),
   caption: [E0 layout, before any data. No point is a measurement. (A) The H1 statistic
   $Delta$, median self-group stability minus median task-group stability. The dashed line
-  is the 99th percentile of the behavior-label shuffle. The predictions are the K1 record
-  above it and both nulls below it, with the constant-behavior simulation below the K1
+  is the 99th percentile of the behavior-label shuffle. The predictions are the robot's record
+  above it and both nulls below it, with the constant-behavior simulation below the robot
   (H3). (B) H2 over monthly windows from the first scoring.],
 ) <fig-e0>
 

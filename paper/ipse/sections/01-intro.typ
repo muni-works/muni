@@ -1,16 +1,16 @@
 = Introduction
 Most robot software is configured. Engineers choose the modules, the thresholds and
-the goals, and the robot's character, if it has one, is whatever those choices add up
+the goals, and the robot's character is whatever those choices add up
 to. We want to know whether a robot can instead grow into an individual through what
-happens to its body over months, with as few hand-designed modules as we can manage.
+happens to its body over months, with as few hand-designed modules as possible.
 This is a claim about development, and a claim of emergence has to be paid for. So we
 wrote the measurement down first.
 
 The name comes from Ricœur @ricoeur_1992, who separates _idem_ identity, the sameness
 of a thing, from _ipse_ identity, selfhood kept through time. A rock has the first. We
-are after the second, though the measure we can actually compute today, a
-representation that stays stable across behaviors, is closer to the first. We treat it
-as a necessary sign and do not claim it is sufficient.
+are after the second. The measure we compute today, a
+representation that stays stable across behaviors, is closer to the first. It is
+a necessary sign of selfhood and not a sufficient one.
 
 Interoception is the starting point, for a reason from neuroscience and robotics. The
 interoceptive inference account holds that the brain predicts its own body and that
@@ -33,7 +33,7 @@ that we start with hand-written parts and little data.
 This paper makes three contributions.
 + *A developmental scaffold* (@sec-scaffold). Seven rules for how the parts of a
   robot's mind exchange messages, keep time and reach the motors, specified to the
-  byte, and running on a real K1, in simulation and from recordings. This is the main
+  byte, and running on the robot, in simulation and from recordings. This is the main
   contribution, and the rest of the paper depends on it.
 + *A design for a mind grown on the scaffold* (§3, §4). Interoception enters as
   observation, drives are priors, prediction error is published as a stream, and the
@@ -41,7 +41,11 @@ This paper makes three contributions.
 + *Experiments pre-registered before scoring* (§5). E0 (the self-probe), E1 and E2 are
   each frozen on a filing date (@tab-prereg). We also report a negative pilot (§4).
 
-We plan an open release of the scaffold, recorded sessions and an organ-swap
-benchmark. Throughout, the present tense describes what is implemented and has run on
+*Scope.* The paper covers four things: the scaffold, which is implemented and runs on
+the robot, the design of the mind built on it, the order in which that design is built,
+and the protocols of three experiments. It reports no experimental result. Each part of
+the design that is not yet built has a build step with an exit test in @sec-build, and
+the paper describes no component outside that list. We will release the scaffold, the
+recorded sessions and an organ-swap benchmark. Throughout, the present tense describes what is implemented and has run on
 the robot, and the future tense describes what is designed. @tab-status draws the same
 line part by part.

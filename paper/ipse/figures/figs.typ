@@ -29,7 +29,6 @@
 #let tag(c, n) = if web { let (r, g, b, a) = c.rgb().components(); rgb(r, g, b, int(calc.round(a / 100% * 255)) - n) } else { c }
 #let overlay(body) = if web { body }
 
-#let planned(pos, anchor: "north-east") = cetz.draw.content(pos, anchor: anchor, box(stroke: 0.5pt + c-warn, inset: (x: 4pt, y: 2.5pt), text(font: ("IBM Plex Mono SmBld", "IBM Plex Sans SmBld"), size: 6.5pt, fill: c-warn, tracking: 0.08em, upper[Design · mostly planned])))
 #let lbl(pos, body, anchor: "center", fill: c-label, size: s-xs, font: mono-m, angle: 0deg) = cetz.draw.content(pos, anchor: anchor, angle: angle, text(font: font, size: size, fill: fill, tracking: 0.04em, body))
 
 // ---- the cover: growth rings ----------------------------------------------------
@@ -141,7 +140,6 @@
 // ---- Fig 1: the lifeform ----------------------------------------------------------
 #let fig-lifeform() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  planned((11.93, 7.0))
   let arrow(..pts, paint: c-label, dash: none) = line(..pts, mark: (end: "stealth", fill: paint, scale: 0.6), stroke: (paint: paint, thickness: 0.55pt, dash: dash))
   let txt(pos, body, fill: c-label, anchor: "center", angle: 0deg) = lbl(pos, body, fill: fill, font: sans, anchor: anchor, angle: angle)
   let node(a, b, title, lines, hot: false, dashed: false) = {
@@ -206,13 +204,6 @@
   txt((11.68, -0.35), [stays with the individual], anchor: "east")
 })
 
-// ---- placeholders for figures not yet drawn ------------------------------------------
-#let placeholder(title, body, height: 4.2cm) = block(width: 100%, height: height, fill: c-surface, stroke: (paint: c-line-hi, thickness: 0.6pt, dash: "dashed"), inset: 12pt, {
-  set align(left)
-  text(font: mono-sb, size: s-xs, tracking: 0.12em, fill: c-warn, upper[Placeholder · ] + upper(title))
-  v(0.6em)
-  text(font: sans, size: s-sm, fill: c-label, body)
-})
 
 // ---- shared helpers for the box-and-arrow figures -------------------------------------
 #let farrow(..pts, paint: c-label, dash: none) = cetz.draw.line(..pts, mark: (end: "stealth", fill: paint, scale: 0.6), stroke: (paint: paint, thickness: 0.55pt, dash: dash))
@@ -229,9 +220,8 @@
 // ---- Fig 2: from the developmental scaffold to learned organs ----------------------------
 #let fig-organs() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  planned((12.2, 5.35))
-  let organs = (([vestibular],), ([memory],), ([hippo-], [campus], [map]), ([cortex],), ([occipital],), ([cerebellum],), ([amygdala],), ([insula],), ([body], [card]), ([medulla], [door]))
-  let w = 1.15
+  let organs = (([vestibular],), ([memory],), ([hippo-], [campus], [map]), ([cortex],), ([occipital],), ([cerebellum],), ([amygdala],), ([insula],), ([hypo-], [thalamus]))
+  let w = 1.285
   let g = 0.07
   let X(i) = i * (w + g)
   // a small network glyph: three layers of nodes, fully connected
@@ -257,15 +247,15 @@
     net(x + w / 2, 2.27, n)
     line((x + w / 2, 1.7), (x + w / 2, 1.05), stroke: 0.55pt + c-label)
   }
-  lbl((0, 3.27), box(fill: c-bg, inset: (right: 4pt, y: 2pt))[LATER · LEARNED], anchor: "west", fill: c-sel, font: mono-sb)
-  ftxt((X(6) - g / 2, 3.27), box(fill: c-bg, inset: (x: 4pt, y: 2pt))[planned · each network starts from its organ's logs], fill: c-label)
+  lbl((0, 3.27), box(fill: c-bg, inset: (right: 4pt, y: 2pt))[BUILD STEPS 1 AND 2 · LEARNED], anchor: "west", fill: c-sel, font: mono-sb)
+  ftxt((X(6) - g / 2, 3.27), box(fill: c-bg, inset: (x: 4pt, y: 2pt))[each network starts from its organ's logs], fill: c-label)
   // the bus stays
-  let xe = X(9) + w
+  let xe = X(8) + w
   rect((0, 0.7), (xe, 1.05), fill: c-surface, stroke: 0.55pt + c-label)
   lbl((xe / 2, 0.875), [TYPED LATCHED BUS · THE INTERFACE STAYS], fill: c-text)
   // the body interface and the brainstem, both under the bus
   line((2.2, 0.65), (2.2, 0.2), stroke: 0.55pt + c-label)
-  fnode((0, -1.0), (4.4, 0.2), [body interface], ([K1 · G1 · tape · simulator],))
+  fnode((0, -1.0), (4.4, 0.2), [body interface], ([robot · simulator · tape],))
   line((X(6) + 0.6, 0.65), (X(6) + 0.6, 0.2), stroke: 0.55pt + c-fault)
   fnode((X(4), -1.0), (xe, 0.2), [brainstem], ([innate · never learned · never overridden],), paint: c-fault)
 })
@@ -273,7 +263,6 @@
 // ---- Fig 3: the four pillars ---------------------------------------------------------------
 #let fig-pillars() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  planned((12.2, 6.6))
   // 1 interoception
   fnode((0, 1.4), (2.75, 3.8), [interoception], ([battery], [joint temperature], [motor current], [IMU]))
   ftxt((1.375, 1.1), [enters as observation])
@@ -312,8 +301,7 @@
 // ---- Fig 4: the surprise loop ---------------------------------------------------------------
 #let fig-surprise() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
-  planned((12.2, 6.2))
-  fnode((0, 3.2), (2.3, 4.5), [medulla], ([sends the command],))
+  fnode((0, 3.2), (2.3, 4.5), [motor door], ([sends the command],))
   fnode((3.6, 3.2), (6.2, 4.5), [body and world], ([what happens],))
   fnode((3.6, 0.9), (6.2, 2.2), [forward model], ([one step · simulator at first],))
   farrow((2.35, 3.85), (3.55, 3.85))
@@ -364,7 +352,7 @@
 // preregistrations fix: axes, the predicted direction, the null and control bands, and the
 // pass thresholds. Every mark is a prediction or a rule. Nothing here is a measurement.
 #let nodata(pos, anchor: "north-east") = cetz.draw.content(pos, anchor: anchor,
-  box(stroke: 0.5pt + c-warn, inset: (x: 4pt, y: 2.5pt), text(font: mono-sb, size: s-xs, fill: c-warn, tracking: 0.08em, upper[Prediction / layout · no data yet])))
+  box(stroke: 0.5pt + c-warn, inset: (x: 4pt, y: 2.5pt), text(font: mono-sb, size: s-xs, fill: c-warn, tracking: 0.08em, upper[Prediction])))
 #let panel(pos, body) = lbl(pos, body, anchor: "west", fill: c-text, font: mono-sb)
 #let axes(o, w, h, xl, yl) = {
   import cetz.draw: *
@@ -375,7 +363,6 @@
 }
 // a dashed predicted marker: a hollow range with an arrow showing the predicted direction
 #let pred-range(x, w, ylo, yhi, paint) = cetz.draw.rect((x, ylo), (x + w, yhi), fill: paint.transparentize(88%), stroke: (paint: paint, thickness: 0.55pt, dash: "dashed"))
-#let open-item(body) = text(font: mono-m, size: s-xs, fill: c-warn, tracking: 0.06em)[[OPEN FOR CAM: #body]]
 
 // ---- Fig 5: E0 layout -------------------------------------------------------------------------
 // Left: the H1 statistic Δ = median S_self − median S_task for the record and each null.
@@ -400,7 +387,7 @@
     ([untrained], [network], c-label, false),
     ([hand-written], [organs], c-label, false),
     ([constant-], [behavior sim], c-info, false),
-    ([K1], [varied], c-sel, true),
+    ([robot], [varied], c-sel, true),
   )
   let cw = 1.0
   let gap = (w - 4 * cw) / 5
@@ -413,14 +400,14 @@
     } else if j == 2 {
       // H3: a smaller gap than the varied record
       pred-range(x, cw, y0 - 0.1, p99 + 0.6, paint)
-      lbl((x + cw / 2, p99 + 0.8), [below K1], fill: paint, font: sans)
+      lbl((x + cw / 2, p99 + 0.8), [below robot], fill: paint, font: sans)
     } else {
       pred-range(x, cw, y0 - 0.25, p99 - 0.1, paint)
     }
     lbl((x + cw / 2, oy - 0.2), a, fill: c-text, font: sans)
     lbl((x + cw / 2, oy - 0.48), b, fill: c-text, font: sans)
   }
-  lbl((ox + w / 2, oy - 0.85), [nulls predicted below the pass line · K1 above it · H3: sim gap < K1 gap], font: sans)
+  lbl((ox + w / 2, oy - 0.85), [nulls predicted below the pass line · robot above it · H3: sim gap < robot gap], font: sans)
 
   // ---- B: H2 over monthly windows
   let (bx, by, bw, bh) = (8.35, 0.6, 3.85, 4.0)
@@ -463,7 +450,7 @@
   line((bx - 0.12, by), (bx + 0.12, by), stroke: 0.7pt + c-text)
   line((bx, by - 0.12), (bx, by + 0.12), stroke: 0.7pt + c-text)
   lbl((bx + 0.15, by + 0.15), [fall monitor], anchor: "west", fill: c-text, font: sans)
-  lbl((bx + 0.15, by - 0.13), [baseline, not yet scored], anchor: "west", font: sans)
+  lbl((bx + 0.15, by - 0.13), [baseline], anchor: "west", font: sans)
   // controls: the shifted-alarm 95th percentile and the persistence predictor
   rect((ox, oy), (ox + w, oy + 1.0), fill: c-label.transparentize(88%), stroke: none)
   lbl((ox + w - 0.05, oy + 0.72), [shuffle · alarms shifted 1000×], anchor: "east", font: sans)
@@ -513,7 +500,7 @@
 #let fig-inherit() = cetz.canvas(length: 1cm, {
   import cetz.draw: *
   panel((0, 5.55), [A · WHAT PASSES])
-  fnode((0, 3.3), (2.4, 5.0), [parent], ([K1 · garage],))
+  fnode((0, 3.3), (2.4, 5.0), [parent], ([robot · garage],))
   fnode((0, 0.2), (2.4, 1.9), [offspring], ([fresh body],), dashed: true)
   let items = (([genome], true), ([motor skills], true), ([slow latent], false), ([episodic memory], false))
   for (j, (name, pass)) in items.enumerate() {

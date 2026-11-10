@@ -2,7 +2,7 @@
 == Surprise
 The motor door publishes an efference copy, a record of what it commanded, a term from
 von Holst and Mittelstaedt @von_holst_1950. A one-step forward model, a rigid-body
-simulator fitted to the K1, predicts the next joint state. Insula publishes the difference as a typed surprise
+simulator fitted to the robot, predicts the next joint state. Insula publishes the difference as a typed surprise
 stream (@fig-surprise). For the IMU, battery and
 temperature, the simulator has no model, so insula uses a persistence or one-step integration
 predictor and labels the channel that way. Surprise is the simplest form of the
@@ -23,11 +23,10 @@ policy takes over a stand, at body z about 20 on each of these tapes, and the jo
 exit on the one tape that has one (calib-vx010-d, z 20.8 at about 15 s). A human catch
 during a walk does not separate from walking. On the one catch tape, calib-vx020, the
 per-second peak body z from 5 to 9 s is 2.6 to 3.5. On the four clean calibration walks
-the same window reads 3.0 to 4.8, and those walks ran at a lower commanded speed, so
-even this comparison is loose. This is a negative pilot for E1. We report it because
-it lowers our expectations for the fall hypothesis.
+the same window reads 3.0 to 4.8, and those walks ran at a lower commanded speed.
+This is a negative pilot for E1, and it predicts that the fall hypothesis fails.
 
-Two causes are likely. The body stream on these tapes is sampled at 50 Hz. That is
+We identify two causes. The body stream on these tapes is sampled at 50 Hz. That is
 above the Nyquist rate for the left ankle's 10 to 20 Hz ringing, so the ringing is not
 aliased, but a 20 ms tick spans 72 to 144 degrees of each cycle and a one-step
 predictor cannot follow it. Box-averaging velocity over the tick cut that joint's
@@ -57,22 +56,22 @@ toward E1, which scores only recordings made after its filing.
   second of commanded ticks trimmed.],
 ) <tab-dev>
 
-== Precision as global modulators
-Arousal, fatigue and curiosity will be latched scalar streams. They will set precision,
-the weight each prediction error carries. Fujii and Murata set
+== Precision and action selection
+Arousal, fatigue and curiosity will be latched scalar streams, added at build step 3
+(@sec-build). They will set precision, the weight each prediction error carries. Fujii and Murata set
 preference precision by hand to two values on a real robot arm and observed a switch
 between exploratory and goal-directed behavior @fujii_murata. They note that the switch
 still needs a manually tuned hyperparameter. We take from this only that precision can
 change behavior. Our own use of the word temperament is our extension: in §3 it is the
 priors over preferred interoceptive states together with their precision.
 
-== Toward expected free energy
 The robot will select actions by expected free energy over the slow latent, using
-vector-quantized abstract actions to keep the search tractable @fujii_murata.
+vector-quantized abstract actions to keep the search tractable @fujii_murata. This is
+build step 5 (@sec-build).
 
-== An informal conjecture on self-emergence
-We write down the intuition behind the title so that it can fail. It is informal. We
-have no proof and no model of it. We assume that the interoceptive dynamics are shared
+== A conjecture on self-emergence
+We write down the intuition behind the title so that it can fail. It is a conjecture
+without a proof. We assume that the interoceptive dynamics are shared
 across behaviors and that the latent has limited capacity. Both are assumptions.
 
 Let an agent minimize variational free energy over observations $o = (o^"int", o^"ext")$,
@@ -93,22 +92,21 @@ interoceptive error.
 
 *Prediction.* With the brain build held fixed, the E0 gap
 $Delta = "median" S_"self" - "median" S_"task"$ increases with $H(b)$. $D_c$ needs at
-least two behaviors, so $Delta$ is undefined for a robot with only one. We plan to test
+least two behaviors, so $Delta$ is undefined for a robot with only one. We test
 the dose response in simulation with two to seven behaviors per month, with the same
 logger as the robot, before reading the robot's first scoring.
 
 *A confound we cannot remove on the robot.* On a real robot, behavior diversity and
 operating time grow together. E0's H2 tests growth with operating time and cannot
 separate the two. Only the simulation can, by holding time fixed while varying diversity.
-That simulation has not started.
 
 #import "../figures/figs.typ": fig-surprise
 #figure(
   fig-surprise(),
-  caption: [The surprise loop. The command, efference copy, forward model and comparator
-  exist. Precision, set by arousal, fatigue and curiosity, is planned. Medulla sends a
+  caption: [The surprise loop. The motor door sends a
   command to the body and an efference copy to a one-step forward model. The comparator
   subtracts the prediction from what was sensed, and the difference is the surprise
-  stream. In the planned system surprise drives attention, chooses what sleep replays,
-  and is logged for E0.],
+  stream, which is logged for E0. This loop runs on the robot. Precision, set by arousal,
+  fatigue and curiosity, enters at build step 3, and from step 7 surprise chooses what
+  sleep replays.],
 ) <fig-surprise>

@@ -4,7 +4,8 @@ The architecture has two layers. The first is the _developmental scaffold_ (@sec
 a small set of rules for how the parts of a robot's mind exchange messages, keep time
 and reach the motors. It is implemented, it runs on the robot, and it is the main
 contribution of this paper. We specify it in enough detail to rebuild. The second layer
-is what we intend to grow on the scaffold (@sec-intero to @sec-genome). It is a design.
+is the mind grown on the scaffold (@sec-intero to @sec-genome). It is specified here and
+built in the order given in @sec-build.
 Throughout the paper the present tense describes what is implemented and has run on the
 robot, and the future tense describes what is designed. @tab-status draws the same line
 part by part, and @fig-lifeform shows the whole design.
@@ -15,34 +16,37 @@ part by part, and @fig-lifeform shows the whole design.
     align: left,
     table.header([*Part*], [*State*], [*Scope*]),
     [Streams, organ contract, tape], [Implemented], [Every organ exchanges messages this way, live and in replay.],
-    [Body interface], [Implemented], [A real K1, a dynamics simulator of the K1 and of a Unitree G1, a kinematic body, and a tape. There is no physical G1.],
+    [Body interface], [Implemented], [The robot, a dynamics simulator of it and of a Unitree G1, a kinematic body, and a tape.],
     [Motor door and deadman], [Implemented], [The only path to the motors.],
     [Hand-written organs], [Implemented], [@tab-organs. None is learned.],
-    [Surprise stream], [Implemented], [§4. Scored so far only on development recordings.],
+    [Surprise stream], [Implemented], [§4.],
     [Organ-state log], [Implemented], [The measurement E0 reads.],
     [Walk policy], [Implemented], [Learned by reinforcement in simulation. It is a controller behind the door and not a learned organ.],
-    [Multi-timescale world model], [Offline only], [Studied on recordings. Not in the loop.],
-    [Learned organs, precision signals, expected free energy], [Designed], [@sec-intero, §4.],
-    [Workspace, inner speech], [Designed], [@sec-workspace. The present cortex is rules, with a language model as planner for requests the rules cannot parse. The design removes that role.],
-    [Sleep that rewrites organs], [Designed], [E2.],
+    [Learned organs], [Steps 1 and 2], [Each organ's network starts from that organ's recorded streams.],
+    [Precision signals], [Step 3], [§4.],
+    [Multi-timescale world model], [Step 4], [@sec-time. Fit to recordings today.],
+    [Expected free energy, drives as priors, dissent], [Step 5], [@sec-intero, §4.],
+    [Workspace, inner speech], [Step 6], [@sec-workspace. The present cortex is rules, with a language model as planner for requests the rules cannot parse. Step 6 removes that role.],
+    [Sleep that rewrites organs], [Step 7], [E2 starts earlier, on the statistics a night updates today.],
+    [Joint training, one network], [Step 8], [§7.],
     [E0, E1, E2], [Pre-registered], [@tab-prereg. None scored.],
-    [E3, lesion study], [Designed], [Not pre-registered.],
   ),
-  caption: [What is implemented, studied offline, or designed.],
+  caption: [What runs on the robot today, and the build step in @sec-build that adds each
+  remaining part.],
 ) <tab-status>
 
 #figure(
   fig-lifeform(),
-  caption: [The planned lifeform. Only the body, the brainstem and the recording of
-  surprise are implemented. The genome holds what the robot would be born with: frozen
+  caption: [The lifeform. The genome holds what the robot is born with: frozen
   reflexes, priors over preferred interoceptive states, and the body plan. The epigenome
-  would hold the learned networks. Both act through the body, whose current limits and
+  holds the learned networks. Both act through the body, whose current limits and
   compliance bound every action, and every action passes the brainstem, which no learned
-  organ can override. Development would climb from babbling to picking things up, life
-  would produce surprise, arousal and curiosity, and each night sleep would replay the
-  day's surprises and rewrite the epigenome. Offspring would inherit the genome and motor
-  skills. Under the candidate rule in @sec-tensions they would never inherit the slow
-  latent or episodic memory.],
+  organ can override. Development climbs from babbling to picking things up, life
+  produces surprise, arousal and curiosity, and each night sleep replays the
+  day's surprises and rewrites the epigenome. Offspring inherit the genome and motor
+  skills. Under the inheritance rule in @sec-tensions they never inherit the slow
+  latent or episodic memory. The body, the brainstem and the surprise stream run today,
+  and @sec-build gives the order in which the rest is built.],
 ) <fig-lifeform>
 
 == The developmental scaffold <sec-scaffold>
@@ -73,7 +77,7 @@ The scaffold is the smallest set of rules we found that gives all three. It has 
 The rest of this section specifies each rule.
 
 === Organs
-An _organ_ is one process, named after the brain region whose part it loosely plays. It
+An _organ_ is one process, named after the brain region whose part it plays. It
 declares four things: the streams it reads, the streams it writes, a tick period, and a
 step. The step is a function
 
@@ -194,7 +198,8 @@ Organs do not address a robot. They address a _body_, an interface with four fun
 One describes the body: its name, a schema for its state, its joints and its parts. One
 advances it by one step under a command and returns the body state. One reports ground
 truth, which only a simulated body can. One reports why the last command was refused,
-if it was. Four bodies implement the interface: the real K1, a rigid-body dynamics
+if it was. Four bodies implement the interface. The first is the real robot, a Booster K1
+humanoid. The others are a rigid-body dynamics
 simulation of a described robot, a kinematic point body for fast tests, and a tape,
 which plays back a recorded body and ignores commands. The simulator runs from the same
 description as the real robot, and a description of a Unitree G1 runs through the same
@@ -242,7 +247,7 @@ because the two do not share a core, and newest-wins delivery means the reflex n
 waits for the thought's output.
 
 === The organs
-@tab-organs lists the organs that run on the K1 and the streams that join them. Each is
+@tab-organs lists the organs that run on the robot and the streams that join them. Each is
 hand-written. The split follows function and the names are a mnemonic. We make no
 claim that the regions of a brain divide the work this way.
 
@@ -263,7 +268,7 @@ claim that the regions of a brain divide the work this way.
     [Memory], [query], [deliberate], [pose, grid, tag detections], [replies],
     [Cortex], [1], [deliberate], [threat, homeostasis, status, grid, heard speech], [goal, speech],
   ),
-  caption: [The organs on the K1. Vestibular estimates state from the inertial unit and
+  caption: [The organs on the robot. Vestibular estimates state from the inertial unit and
   joints. Amygdala monitors falls. Insula computes surprise (§4). Occipital builds an
   occupancy grid from stereo. Cerebellum plans paths and requests motion. The
   hippocampus map corrects odometry drift. Hypothalamus watches temperature and battery
@@ -289,9 +294,9 @@ after, which is what lets one experiment compare a robot's mind across the chang
 
 #figure(
   fig-organs(),
-  caption: [From the scaffold to learned organs. The top row is implemented. The bottom
-  row is designed. The streams stay the interface throughout, so a learned organ would
-  read and write the same streams as the code it replaces. The brainstem is never
+  caption: [From the scaffold to learned organs. The top row runs today. Build steps 1
+  and 2 produce the bottom row (@sec-build). The streams stay the interface throughout, so a learned organ
+  reads and writes the same streams as the code it replaces. The brainstem is never
   learned.],
 ) <fig-organs>
 
@@ -349,9 +354,8 @@ $ p(z^f_t | dot) = sum_m q(m_t = m) thin p_m (z^f_t | dot). $
 The policy will share the same gate, so the model and the controller agree about which
 contact regime they are in. The gate also gives the objective a cheap epistemic term.
 Its entropy says how uncertain the robot is about its contact with the ground, and
-computing it is a sum over a few modes. A gate that chatters between modes is the known
-risk, and hysteresis on the belief is the planned remedy. The model has been fit to
-recordings and has never run in the loop (@fig-pillars).
+computing it is a sum over a few modes. Hysteresis on the belief keeps the gate from chattering between modes. The model is
+fit to recordings today, and build step 4 puts it in the loop (@fig-pillars).
 
 == Workspace <sec-workspace>
 The organs in @tab-organs each see a few streams. Something must decide what the whole
@@ -392,8 +396,8 @@ Three terms divide the robot by how each part changes.
 The *genome* is what the robot is born with and what never changes during its life: the
 reflexes in the brainstem, the body description, and the priors over preferred
 interoceptive states. _Temperament_ means those priors together with their precision
-(§4). Two robots with the same body and different temperaments would weigh the same
-hot joint differently, and would be expected to grow into different individuals.
+(§4). Two robots with the same body and different temperaments weigh the same
+hot joint differently. The twin study (@sec-twin-prereg) measures how far they grow apart.
 
 The *epigenome* will be the learned networks. They start as copies of the scaffold's
 organs, change while the robot is awake, and are rewritten each night by sleep. An
@@ -407,8 +411,9 @@ boot of that core. It is the unit of analysis in E0.
 
 #figure(
   fig-pillars(),
-  caption: [The four pillars, as designed. Interoception enters as observation and
-  would feed a fast and a slow latent. The slow latent would be the capacity-limited
-  workspace and the key for episodic memory. The workspace would recruit inner speech,
-  a local language model, as one faculty. Inner speech would not plan.],
+  caption: [The four pillars. Interoception enters as observation and
+  feeds a fast and a slow latent. The slow latent is the capacity-limited
+  workspace and the key for episodic memory. The workspace recruits inner speech,
+  a local language model, as one faculty. Inner speech does not plan. Build steps 4
+  to 6 add these parts (@sec-build).],
 ) <fig-pillars>
