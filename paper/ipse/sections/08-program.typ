@@ -19,8 +19,7 @@ components converge across twins while task components diverge.
 // study reads the same components with the same statistic.
 #import "../figures/figs.typ": open-item
 
-We will file this as ipse `docs/prereg/<date>-twin-study.md` before the second body
-boots, and freeze it at that commit. #open-item[filing date and second body] Later
+We will file this before the second body boots and freeze it on that date. #open-item[filing date and second body] Later
 changes go in a dated deviations list and never edit the protocol.
 
 *Design.* Two or more bodies boot from the same genome and the same snapshot of motor

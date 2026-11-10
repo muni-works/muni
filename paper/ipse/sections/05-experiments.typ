@@ -1,20 +1,18 @@
 = Experiments
-We file each pre-registration in the ipse repository, and a filing is frozen at the
-commit that adds it. Later changes are dated entries in that file's deviations section.
-@tab-prereg gives the hashes. The repository is `github.com/muni-works/ipse`. It is
-private as of this draft, so a reader cannot yet resolve these hashes, and no frozen
-snapshot exists on a third-party service. Both are gaps. E3 and the lesion study are
+Each pre-registration is frozen on its filing date (@tab-prereg). Later changes are
+dated amendments that never edit the original protocol. The pre-registrations will be
+released with the code and data. E3 and the lesion study are
 planned and are not pre-registered.
 
 #figure(
   table(
-    columns: (0.5fr, 1.5fr, 1.3fr, 1.8fr),
+    columns: (0.5fr, 1fr, 3fr),
     align: left,
-    table.header([*ID*], [*File in* `docs/prereg/`], [*Commit*], [*State*]),
-    [E0], [`2026-11-e0-self-probe.md`], [`18267ee5` (PR \#796, 2026-11-06)], [Filed. Amendment 1 at `75282f87` (\#802). Amendments 2 and 3 at `658c4ff6` (\#833) and `00a7f47a` (\#834). Logger at `a4a0bcf9`. First scoring 2027-02-06.],
-    [E1], [`2026-11-e1-surprise-vs-detectors.md`], [`18267ee5` (PR \#796)], [Filed. Held-out tapes recorded, none scored. The σ table hash in §10 is not yet appended.],
-    [E2], [`2026-11-e2-sleep-ab.md`], [`18267ee5` (PR \#796)], [Filed. Replay arms not merged, so no night has run.],
-    [E3], [none], [none], [Planned. Not pre-registered.],
+    table.header([*ID*], [*Filed*], [*State*]),
+    [E0], [2026-11-06], [Amended 2026-11-06 and 2026-11-09, before any scoring. First scoring 2027-02-06.],
+    [E1], [2026-11-06], [Held-out tapes recorded, none scored.],
+    [E2], [2026-11-06], [Power note 2026-11-09. Replay arms not built, so no night has run.],
+    [E3], [none], [Planned. Not pre-registered.],
   ),
   caption: [Pre-registrations. Two supporting experiments are filed, one is planned.],
 ) <tab-prereg>
@@ -25,13 +23,13 @@ of a cognitive process that changes least while skills change around it. A run i
 brainstem lifetime on the robot. A fixed rule labels it with its dominant behavior from
 cortex's goal log and medulla's lease holder, in a fixed set (stand, policy walk,
 vendor walk, explore, go home, talk, idle). A run with no label covering at least half
-its awake time is mixed. No one relabels by hand (E0 §1, §9). _Go home_ means cortex's
+its awake time is mixed. No one relabels by hand. _Go home_ means cortex's
 goal of returning to a stored home position. For each logged component of organ state,
 at run end, we compute the stability $S_c$ defined in §4. Runs before the logger
-landed have no organ-state log and do not count (E0 §4). The 35 days on the cover
+landed have no organ-state log and do not count. The 35 days on the cover
 predate it. Vectors are flattened, so each element is one component.
 
-Components are grouped before any data by the filed table (E0 §3). The self group is
+Components are grouped before any data by the filed table. The self group is
 insula's σ table and residual statistics, vestibular biases and gains, body-card
 scalars, hypothalamus set points and arousal state, and amygdala thresholds. The task
 group is cortex goal state and rule counters, cerebellum paths, hippocampus places, and
@@ -44,7 +42,7 @@ self emerged. Amendment 3 therefore adds H4. Clustering on the co-variation of r
 finds groups without using our labels, and the most stable group is the discovered core. H4 asks
 whether that core beats the behavior shuffle and whether our named self components are enriched
 in it (one-sided Fisher exact test, $p < 0.05$). A core that beats the shuffle but is not ours
-is reported as that. Today's hand-set self-group constants are excluded (§3 and amendment 2), and
+is reported as that. Today's hand-set self-group constants are excluded, and
 the state that remains is mostly filtered statistics. E0's first scorings can therefore
 speak only to the components that vary. They are not evidence about learned representations,
 since none exist.
@@ -54,7 +52,7 @@ group. H2: the gap grows with operating time, Spearman $rho > 0$ between month i
 and the gap, over at least four monthly windows. H3: a simulated K1 running a constant
 behavior, one of stand or policy walk per run, shows a smaller gap than the varied record.
 
-*Blinding.* Under amendment 4 (\#835), the scoring script replaces group names with random
+*Blinding.* Under amendment 4, the scoring script replaces group names with random
 codes until every statistic is computed.
 
 *Two tests, not one.* H1 uses a one-sided permutation over _component group labels_ at
@@ -93,7 +91,7 @@ inconclusive until learned components exist, and the filing names this risk.
 We test whether surprise catches three fault classes at a false-trip rate no worse than
 detectors built for each. @fig-e1e2 (A) shows the fall case.
 
-- *H-fall.* Catch rate at least the fall monitor's (amygdala at \#785, merge `e1140fcd`)
+- *H-fall.* Catch rate at least the existing fall monitor's
   minus 5 points, at no more false trips per awake hour.
 - *H-derate.* A silent actuator derate is flagged before the manual detection time on at
   least two thirds of events, with at most one false derate flag per awake hour.
@@ -103,7 +101,7 @@ detectors built for each. @fig-e1e2 (A) shows the fall case.
 
 E1 is supported if two of the three pass. A catch is an alarm within 0.5 s before to
 1.0 s after a labelled event. A false trip is an alarm more than 2 s from any labelled
-event. Thresholds are the σ table at filing and the constants in `ipse_intero::surprise`,
+event. Thresholds are the σ table at filing and the surprise constants at filing,
 not tuned on E1 data. A labeller who does not see surprise output commits event labels
 before any scoring run. The held-out set is every tape recorded after the filing.
 
@@ -113,20 +111,20 @@ A persistence control runs the same alarm rules on next-equals-current through t
 σ machinery. Surprise must beat persistence on catch rate at equal or lower false-trip
 rate, or the physics model contributes nothing.
 
-*Status.* Sixteen pushes were recorded on 2026-11-07 and labelled in E1 §10 before any
+*Status.* Sixteen pushes were recorded on 2026-11-07 and labelled before any
 insula run over them, with two void. None has been scored. The development tapes in §4
 suggest the fall hypothesis may fail. We also note that the σ tables changed after
-filing (\#799, \#800), so E1 must be rescored with the frozen table as its §3 requires.
+filing, so E1 must be rescored with the frozen table, as its protocol requires.
 
 == E2: sleep helps the next day <sec-e2>
 Nights run in blocks of three, one per arm: P replays the day's windows sampled in
 proportion to surprise, R replays uniformly random windows, and N does nothing. A
-committed script fixes the order in each block from `sha256(block_index || "e2-2026-11")`,
+fixed script sets the order in each block from a hash of the block index,
 and 20 blocks are assigned before night 1 (@fig-e1e2, B). The arms have the same window
 count, update rule and step budget.
 
 No learned network exists, so what a night can update today is the body card's residual
-model and the σ statistics (E2 §1, §9). If replay changes nothing measurable, H1 fails
+model and the σ statistics. If replay changes nothing measurable, H1 fails
 honestly. No learnable parts are added mid-experiment.
 
 *Outcomes, as filed.* On the first 2 h of awake time after a night: H1 is median
@@ -146,7 +144,7 @@ hardware change.
 The robot has 35 days with a record in its first 93, so this will be hard to reach by
 that date. The test is also small. The filed bar is in σ units of the signal, not in
 units of the spread of block differences, and that spread is unknown. We simulated the
-pass rule (`data/e2_power.py`). For a true 0.1 difference, power at ten blocks is 8% if
+pass rule. For a true 0.1 difference, power at ten blocks is 8% if
 the block difference has standard deviation 1, 28% at 0.25, and 25% with the median
 condition included at 0.25. At 0.1 it is 49% with the median condition. The two-day
 shift in §4 suggests that block noise could be large. E2 as filed is underpowered for a

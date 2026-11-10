@@ -32,7 +32,7 @@ possible. The price is that we start with hand-written organs and little data.
 + *Interoception as an observation stream.* An organ called insula publishes prediction
   error from the fitted body model and from simple predictors of interoceptive channels.
 + *Pre-registrations filed before scoring.* E0 (the self-probe), E1 and E2, each frozen
-  at a commit hash in @tab-prereg, with the organ-state logger E0 needs.
+  on its filing date (@tab-prereg), with the organ-state logger E0 needs.
 
 *What is planned.* Precision signals that replace hand-set thresholds, learned organs,
 expected free energy action selection, E3, a lesion study, and an open release of the

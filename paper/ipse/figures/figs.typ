@@ -462,7 +462,7 @@
   lbl((ox + 0.1, by - 0.27), [catch ≥ baseline − 5 pts], anchor: "west", fill: c-ok, font: sans)
   line((bx - 0.12, by), (bx + 0.12, by), stroke: 0.7pt + c-text)
   line((bx, by - 0.12), (bx, by + 0.12), stroke: 0.7pt + c-text)
-  lbl((bx + 0.15, by + 0.15), [fall monitor \#785], anchor: "west", fill: c-text, font: sans)
+  lbl((bx + 0.15, by + 0.15), [fall monitor], anchor: "west", fill: c-text, font: sans)
   lbl((bx + 0.15, by - 0.13), [baseline, not yet scored], anchor: "west", font: sans)
   // controls: the shifted-alarm 95th percentile and the persistence predictor
   rect((ox, oy), (ox + w, oy + 1.0), fill: c-label.transparentize(88%), stroke: none)
@@ -489,7 +489,7 @@
   line((ex + 10 * cw, 3.75), (ex + 10 * cw, 4.75), stroke: (paint: c-fault, thickness: 0.6pt, dash: "dashed"))
   lbl((ex + 10 * cw + 0.05, 4.92), [≥ 10 BLOCKS TO SCORE], anchor: "west", fill: c-fault)
   lbl((ex, 4.92), [20 BLOCKS · P R N], anchor: "west", fill: c-text)
-  lbl((ex, 3.55), [order within each block fixed by a committed sha256 script], anchor: "west", font: sans)
+  lbl((ex, 3.55), [order within each block fixed in advance by a hash], anchor: "west", font: sans)
   // the predicted next-day surprise ordering
   let (ax, ay, aw, ah) = (ex + 0.3, ey, 5.0, 2.45)
   axes((ax, ay), aw, ah, [ARM · NEXT-DAY FIRST 2 H], [SURPRISE (σ)])

@@ -3,7 +3,7 @@
 Medulla publishes an efference copy, a record of what it commanded, a term from von
 Holst and Mittelstaedt @von_holst_1950. A one-step forward model, the fitted phyz K1,
 predicts the next joint state. Insula publishes the difference as a typed surprise
-stream (@fig-surprise; ipse \#797, merge `bd5b0bbf`). For the IMU, battery and
+stream (@fig-surprise). For the IMU, battery and
 temperature, phyz has no model, so insula uses a persistence or one-step integration
 predictor and labels the channel that way. Surprise is the simplest form of the
 free-energy signal, and it is available before any world model is learned.
@@ -13,11 +13,11 @@ torque), $z = (x_"measured" - x_"predicted") slash sigma$, with $sigma$ the per-
 per-channel standard deviation of the model's own residuals on six fit walks recorded
 2026-11-03. A joint's surprise is its largest $|z|$ across channels. The body scalar is
 the RMS of that over joints. The fitted parameters come from a CEM and contact-adjoint
-fit on walks (ipse \#588). That fit did not beat its control on held-out walks (\#598),
+fit on walks. That fit did not beat its control on held-out walks,
 so the forward model is known to be imperfect.
 
-*Development data, not a result.* We replayed all 39 recorded tapes through insula
-(ipse \#797, \#799, \#800). @tab-dev lists the 8 tapes with joint prediction. The rest
+*Development data, not a result.* We replayed all 39 recorded tapes through insula.
+@tab-dev lists the 8 tapes with joint prediction. The rest
 ran under the vendor walk, which publishes no joint targets, and insula reports no
 joint prediction for them. Without labels, joint surprise picks up the jolt when our
 policy takes over a stand, at body z about 20 on each of these tapes, and the jolt on
@@ -32,11 +32,11 @@ Two causes are likely. The body stream on these tapes is sampled at 50 Hz. That 
 above the Nyquist rate for the left ankle's 10 to 20 Hz ringing, so the ringing is not
 aliased, but a 20 ms tick spans 72 to 144 degrees of each cycle and a one-step
 predictor cannot follow it. Box-averaging velocity over the tick cut that joint's
-velocity $sigma$ from 13.1 to 3.70 rad/s at 50 Hz (ipse `docs/logs/insula/body-rate.md`).
+velocity $sigma$ from 13.1 to 3.70 rad/s at 50 Hz.
 At 500 Hz it is 1.42. Quiet walking also reads a body z of 1.6 to 1.8 instead of 1. We
 attribute that to a shift between the fit walks (2026-11-03) and these tapes
 (2026-11-05): within a day, held-out walks score 0.83 and 0.92 on the median body z,
-and across days 1.35 (`docs/logs/insula/dayshift.md`). None of these tapes counts
+and across days 1.35. None of these tapes counts
 toward E1, which scores only recordings made after its filing.
 
 #figure(
@@ -53,11 +53,10 @@ toward E1, which scores only recordings made after its filing.
     [turn-wz030], [586], [8], [0.93],
     [calib-vx020 (catch)], [377], [5], [left out],
   ),
-  caption: [Development tapes with joint prediction, all from 2026-11-05. Joint ticks and
-  alarms are from ipse `docs/logs/insula/tape/batch.log`. Median body z is the
-  leave-one-walk-out figure on the same day, from `dayshift.md`, with the first and last
-  second of commanded ticks trimmed. The tape notes in the repo say 9 of 39 tapes are
-  under our policy. The batch log shows 8 with joint prediction, and we use the log.],
+  caption: [Development tapes with joint prediction, all from 2026-11-05. Median body z is the
+  leave-one-walk-out figure on the same day, with the first and last
+  second of commanded ticks trimmed. Our session notes count 9 of 39 tapes under our policy. The replay log shows
+  8 with joint prediction, and we use the log.],
 ) <tab-dev>
 
 == Precision as global modulators
@@ -84,8 +83,8 @@ Let $z$ be its learned latent state, and split $z$ into components $z_c$. For ea
 component, E0 defines cross-behavior drift $D_c$ as the median over behavior pairs of
 the absolute distance between behavior-conditional means, divided by the pooled
 within-behavior standard deviation. Stability is $S_c = 1 slash (1 + D_c)$. E0 excludes
-components with zero variance over all runs (§3), and components with zero within-behavior
-deviation or whose value only code or configuration can change (amendment 2), so a hand-set
+components with zero variance over all runs, and components with zero within-behavior
+deviation or whose value only code or configuration can change, so a hand-set
 value cannot count as stable.
 
 *Conjecture.* An agent that predicts interoception well across behaviors gains from

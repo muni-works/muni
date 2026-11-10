@@ -1,8 +1,7 @@
 #import "../figures/figs.typ": fig-lifeform, fig-organs, fig-pillars
 = Architecture
 @fig-lifeform shows the design we are aiming at. Most of it does not exist yet.
-@tab-status separates what is built from what is planned, as of ipse main at commit
-`ae382460` (2026-11-07). In this section the present tense describes the built parts
+@tab-status separates what is built from what is planned, as of 2026-11-07. In this section the present tense describes the built parts
 and the future tense describes the rest.
 
 #figure(
@@ -10,16 +9,16 @@ and the future tense describes the rest.
     columns: (1.55fr, 0.78fr, 2.4fr),
     align: left,
     table.header([*Part*], [*Status*], [*Evidence or note*]),
-    [Typed latched bus], [Built], [Stage 1 of `docs/architecture.md`, \#753 to \#793.],
-    [Medulla door, deadman], [Built, on robot], [Ran in the 2026-11-07 sessions recorded in E1 §10.],
-    [Insula surprise stream], [Built, on robot], [Ran on the K1 on 2026-11-07 (E1 §10). Scored so far only on development tapes.],
+    [Typed latched bus], [Built], [All organs exchange messages on it.],
+    [Medulla door, deadman], [Built, on robot], [Ran in the 2026-11-07 robot sessions.],
+    [Insula surprise stream], [Built, on robot], [Ran on the K1 on 2026-11-07. Scored so far only on development tapes.],
     [Eight other step organs], [Built], [Binaries call the step runtime. Exercised in the stack test and on tape.],
     [Hypothalamus], [Built, on robot], [Hand-written. Outside the step runtime.],
     [Body interface], [Built], [Real K1, phyz simulator, tape, and a _simulated_ G1. There is no physical G1.],
-    [Organ-state logger], [Built], [`ORGAN_STATE_VERSION = 1`, commit `a4a0bcf9`.],
+    [Organ-state logger], [Built], [Records each organ's state per run, separate from weights.],
     [Walk policy], [Built, on robot], [Learned by reinforcement. It is a controller, not a learned organ.],
     [Sleep on step organs], [Planned], [Dream replays bodies. It does not yet drive the step organs. E2's arms are not merged.],
-    [MTRSSM], [Replay only], [`ipse-world` library and offline studies. Not in the robot stack.],
+    [MTRSSM], [Replay only], [Offline studies only. Not in the robot stack.],
     [Learned organs], [Planned], [None exist. Every organ is hand-written.],
     [Precision modulators], [Planned], [No arousal, fatigue or curiosity stream exists.],
     [Expected free energy], [Planned], [No action selection uses it.],
@@ -28,7 +27,7 @@ and the future tense describes the rest.
     [E0, E1, E2], [Filed], [@tab-prereg. None scored.],
     [E3, lesion study, release], [Planned], [No pre-registration. Not started.],
   ),
-  caption: [What is built, replayed only, or planned, as of ipse main `ae382460`.],
+  caption: [What is built, replayed only, or planned, as of 2026-11-07.],
 ) <tab-status>
 
 #figure(
