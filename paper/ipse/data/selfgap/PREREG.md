@@ -107,3 +107,7 @@ prints losses and head R^2. It does not compute Delta. Model settings may change
 pilot stage and any change is logged below.
 
 ## Deviations (append only)
+
+- 2026-11-09, after the pilot, before the scored run: no setting changed. The pilot
+  printed head R^2 of about 0.9 for interoception and 0.5 for the task at B = 4. Scored
+  run: ipse e42528d2, one run, result in `summary.txt`.

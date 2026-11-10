@@ -72,10 +72,10 @@ priors over preferred interoceptive states together with their precision.
 The robot will select actions by expected free energy over the slow latent, using
 vector-quantized abstract actions to keep the search tractable @fujii_murata.
 
-== An informal conjecture on self-emergence
-We write down the intuition behind the title so that it can fail. It is informal. We
-have no proof and no model of it. We assume that the interoceptive dynamics are shared
-across behaviors and that the latent has limited capacity. Both are assumptions.
+== A conjecture on self-emergence, tested in a toy and not supported
+The intuition behind the title is that an agent which predicts its body across many
+behaviors gains from encoding the body once, in components every behavior reuses. We
+wrote it down so that it could fail, and then tested it.
 
 Let an agent minimize variational free energy over observations $o = (o^"int", o^"ext")$,
 where $o^"int"$ is interoception, across a distribution of behaviors $b tilde p(b)$.
@@ -85,24 +85,60 @@ the absolute distance between behavior-conditional means, divided by the pooled
 within-behavior standard deviation. Stability is $S_c = 1 slash (1 + D_c)$. E0 excludes
 components with zero variance over all runs, and components with zero within-behavior
 deviation or whose value only code or configuration can change, so a hand-set
-value cannot count as stable.
+value cannot count as stable. The gap is $Delta = "median" S_"self" - "median" S_"task"$.
+$D_c$ needs at least two behaviors, so $Delta$ is undefined for a robot with only one.
 
-*Conjecture.* An agent that predicts interoception well across behaviors gains from
-encoding the body once, in components every behavior reuses. The stability gap between
-components that predict interoception and components that predict the task grows with
-the diversity of behaviors, measured as the entropy $H(b)$, and with the precision on
-interoceptive error.
+*Conjecture.* The gap between components that predict interoception and components
+that predict the task grows with the diversity of behaviors, measured as the entropy
+$H(b)$, and with the precision on interoceptive error. On the robot, diversity and
+operating time grow together, so E0's H2 cannot tell them apart. A model can. We wrote
+down its assumptions, its prediction and its pass bar before any scored run, and ran
+the scored grid once.
 
-*Prediction.* With the brain build held fixed, the E0 gap
-$Delta = "median" S_"self" - "median" S_"task"$ increases with $H(b)$. $D_c$ needs at
-least two behaviors, so $Delta$ is undefined for a robot with only one. We plan to test
-the dose response in simulation with two to seven behaviors per month, with the same
-logger as the robot, before reading the robot's first scoring.
+*Model.* The agent is the world model of §3, trained on one synthetic episode per step.
+Each run draws a hidden body state $theta$ and a task context $u$. Interoception (3
+channels) is a fixed linear plant driven by the action, scaled by $theta$. The plant is
+shared by all behaviors, but each behavior loads it differently, so interoceptive
+readings still differ by behavior. Task observations (14 channels) are $u$ seen through
+a frame specific to each behavior. Two heads read only the slow latent $s$ and the
+window's mean action: one predicts interoception, the other the task. The latent is
+limited to 8 dimensions under a KL penalty, against a demand of $2 + 2B$ for $B$
+behaviors. A run is one episode of the frozen model, and its run-end value is the
+posterior mean of $s$. A dimension is self or task by which head loses more $R^2$ when
+it is set to its mean, measured on runs not used for scoring. We then compute $S_c$,
+$Delta$, the 10 000-permutation behavior shuffle and E0's discovered-core test as E0
+defines them, with 30 runs per behavior. The grid crosses $B = 2$ to 7 with 0 to 8000
+training steps, 20 seeds per cell. At 4000 steps there are two controls: no shared
+interoception (a separate plant per behavior) and unlimited capacity (32 dimensions, no
+KL penalty).
 
-*A confound we cannot remove on the robot.* On a real robot, behavior diversity and
-operating time grow together. E0's H2 tests growth with operating time and cannot
-separate the two. Only the simulation can, by holding time fixed while varying diversity.
-That simulation has not started.
+*Result.* The gap does not grow with variety. At 4000 steps, the slope of $Delta$ on
+$ln B$ is $+0.006$ (95% bootstrap interval $-0.062$ to $+0.076$). None of the four
+pre-stated tests passes: the slope alone, or its excess over no sharing, unlimited
+capacity or the shuffle (@fig-selfgap). The slope is indistinguishable from zero at every
+training length from 500 to 8000 steps, and so is $Delta$ against $log_2$ steps at every
+$B$. Sharing does change the level. Pooled over $B$, $Delta$ is $+0.054$ with a shared
+plant and $-0.018$ without, and with a shared plant 31 of 120 seeds beat the shuffle's 99th
+percentile, against 10 of 120 without. Unlimited capacity gives the same level, $+0.059$, so in
+this model the effect comes from shared dynamics, not from the bottleneck. The
+discovered-core test found no core above the shuffle in any of 960 agents. The self
+group was also small, one or two of eight dimensions on average, so its median $S$ is noisy.
+
+*What we conclude.* We demote the claim. In the one model we built, the self components
+are a little more stable when the body is shared, but the advantage does not grow with the number of
+behaviors, and capacity pressure does not create it. This is one synthetic world, one
+grouping rule and one architecture. It does not show that the robot will behave the same way.
+It does remove the reason we had to expect E0's H2 to rise with behavior diversity, so a
+rise on the robot would need another explanation, operating time among them.
+
+#import "../figures/figs.typ": fig-selfgap
+#figure(
+  fig-selfgap(),
+  caption: [The self-gap toy at 4000 training steps. $Delta$, median self stability minus
+  median task stability, against the number of behaviors, mean and standard error over
+  the seeds where $Delta$ is defined (14 to 19 of 20). The pre-stated prediction was a
+  rising main series and flatter controls. It is not met.],
+) <fig-selfgap>
 
 #import "../figures/figs.typ": fig-surprise
 #figure(
