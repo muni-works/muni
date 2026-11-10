@@ -1,17 +1,16 @@
 = Prediction error and precision
 == Surprise
-Medulla publishes an efference copy, a record of what it commanded, a term from von
-Holst and Mittelstaedt @von_holst_1950. A one-step forward model, the fitted phyz K1,
-predicts the next joint state. Insula publishes the difference as a typed surprise
+The motor door publishes an efference copy, a record of what it commanded, a term from
+von Holst and Mittelstaedt @von_holst_1950. A one-step forward model, a rigid-body
+simulator fitted to the K1, predicts the next joint state. Insula publishes the difference as a typed surprise
 stream (@fig-surprise). For the IMU, battery and
-temperature, phyz has no model, so insula uses a persistence or one-step integration
+temperature, the simulator has no model, so insula uses a persistence or one-step integration
 predictor and labels the channel that way. Surprise is the simplest form of the
 free-energy signal, and it is available before any world model is learned.
 
 *Definition of z.* For each joint and each of three channels (position, velocity,
 torque), $z = (x_"measured" - x_"predicted") slash sigma$, with $sigma$ the per-joint,
-per-channel standard deviation of the model's own residuals on six fit walks recorded
-2026-11-03. A joint's surprise is its largest $|z|$ across channels. The body scalar is
+per-channel standard deviation of the model's own residuals on six fit walks. A joint's surprise is its largest $|z|$ across channels. The body scalar is
 the RMS of that over joints. The fitted parameters come from a CEM and contact-adjoint
 fit on walks. That fit did not beat its control on held-out walks,
 so the forward model is known to be imperfect.
@@ -34,8 +33,8 @@ aliased, but a 20 ms tick spans 72 to 144 degrees of each cycle and a one-step
 predictor cannot follow it. Box-averaging velocity over the tick cut that joint's
 velocity $sigma$ from 13.1 to 3.70 rad/s at 50 Hz.
 At 500 Hz it is 1.42. Quiet walking also reads a body z of 1.6 to 1.8 instead of 1. We
-attribute that to a shift between the fit walks (2026-11-03) and these tapes
-(2026-11-05): within a day, held-out walks score 0.83 and 0.92 on the median body z,
+attribute that to a shift between the fit walks and these tapes, which were recorded
+two days later. Within a day, held-out walks score 0.83 and 0.92 on the median body z,
 and across days 1.35. None of these tapes counts
 toward E1, which scores only recordings made after its filing.
 
@@ -53,15 +52,14 @@ toward E1, which scores only recordings made after its filing.
     [turn-wz030], [586], [8], [0.93],
     [calib-vx020 (catch)], [377], [5], [left out],
   ),
-  caption: [Development tapes with joint prediction, all from 2026-11-05. Median body z is the
+  caption: [Development tapes with joint prediction, all from one day. Median body z is the
   leave-one-walk-out figure on the same day, with the first and last
-  second of commanded ticks trimmed. Our session notes count 9 of 39 tapes under our policy. The replay log shows
-  8 with joint prediction, and we use the log.],
+  second of commanded ticks trimmed.],
 ) <tab-dev>
 
 == Precision as global modulators
 Arousal, fatigue and curiosity will be latched scalar streams. They will set precision,
-the weight each prediction error carries. None of them exists yet. Fujii and Murata set
+the weight each prediction error carries. Fujii and Murata set
 preference precision by hand to two values on a real robot arm and observed a switch
 between exploratory and goal-directed behavior @fujii_murata. They note that the switch
 still needs a manually tuned hyperparameter. We take from this only that precision can

@@ -315,7 +315,7 @@
   planned((12.2, 6.2))
   fnode((0, 3.2), (2.3, 4.5), [medulla], ([sends the command],))
   fnode((3.6, 3.2), (6.2, 4.5), [body and world], ([what happens],))
-  fnode((3.6, 0.9), (6.2, 2.2), [forward model], ([one step · phyz at first],))
+  fnode((3.6, 0.9), (6.2, 2.2), [forward model], ([one step · simulator at first],))
   farrow((2.35, 3.85), (3.55, 3.85))
   ftxt((2.95, 4.07), [command])
   farrow((1.25, 3.15), (1.25, 1.55), (3.55, 1.55), paint: c-sel)

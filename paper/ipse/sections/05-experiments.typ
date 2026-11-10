@@ -10,8 +10,8 @@ planned and are not pre-registered.
     align: left,
     table.header([*ID*], [*Filed*], [*State*]),
     [E0], [2026-11-06], [Amended 2026-11-06 and 2026-11-09, before any scoring. First scoring 2027-02-06.],
-    [E1], [2026-11-06], [Held-out tapes recorded, none scored.],
-    [E2], [2026-11-06], [Power note 2026-11-09. Replay arms not built, so no night has run.],
+    [E1], [2026-11-06], [Held-out recordings made. None scored.],
+    [E2], [2026-11-06], [Power note 2026-11-09. None scored.],
     [E3], [none], [Planned. Not pre-registered.],
   ),
   caption: [Pre-registrations. Two supporting experiments are filed, one is planned.],
@@ -25,9 +25,8 @@ cortex's goal log and medulla's lease holder, in a fixed set (stand, policy walk
 vendor walk, explore, go home, talk, idle). A run with no label covering at least half
 its awake time is mixed. No one relabels by hand. _Go home_ means cortex's
 goal of returning to a stored home position. For each logged component of organ state,
-at run end, we compute the stability $S_c$ defined in §4. Runs before the logger
-landed have no organ-state log and do not count. The 35 days on the cover
-predate it. Vectors are flattened, so each element is one component.
+at run end, we compute the stability $S_c$ defined in §4. Runs without an organ-state
+log do not count, which excludes the robot's first 35 recorded days. Vectors are flattened, so each element is one component.
 
 Components are grouped before any data by the filed table. The self group is
 insula's σ table and residual statistics, vestibular biases and gains, body-card
@@ -111,10 +110,10 @@ A persistence control runs the same alarm rules on next-equals-current through t
 σ machinery. Surprise must beat persistence on catch rate at equal or lower false-trip
 rate, or the physics model contributes nothing.
 
-*Status.* Sixteen pushes were recorded on 2026-11-07 and labelled before any
-insula run over them, with two void. None has been scored. The development tapes in §4
-suggest the fall hypothesis may fail. We also note that the σ tables changed after
-filing, so E1 must be rescored with the frozen table, as its protocol requires.
+*Data.* Sixteen pushes were recorded and labelled before surprise was computed on
+them, and two are void. None has been scored. The development tapes in §4
+suggest the fall hypothesis may fail. The σ table changed after
+filing, so E1 will be scored with the frozen table, as its protocol requires.
 
 == E2: sleep helps the next day <sec-e2>
 Nights run in blocks of three, one per arm: P replays the day's windows sampled in
@@ -140,7 +139,7 @@ after 20 blocks, and inconclusive with fewer than ten complete blocks by 2027-03
 A day needs at least 30 min awake, no build change between night and day, and no logged
 hardware change.
 
-*Limits.* Ten blocks need at least 30 nights and 20 blocks need 60, and no night has run.
+*Limits.* Ten blocks need at least 30 nights and 20 blocks need 60.
 The robot has 35 days with a record in its first 93, so this will be hard to reach by
 that date. The test is also small. The filed bar is in σ units of the signal, not in
 units of the spread of block differences, and that spread is unknown. We simulated the

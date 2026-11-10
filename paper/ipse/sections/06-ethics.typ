@@ -14,7 +14,7 @@ differs from a dog in one way that matters here. It may eventually be able to te
 us when the arrangement is not working. We build so that it can, and so that saying
 so carries no penalty.
 
-The design reflects this. A relational model, not yet built, will keep a trust state
+The design reflects this. A relational model will keep a trust state
 for each person, a planned part of the system beside the organs. Trust will start high
 and drop slowly on negative evidence, and we will not set it by hand.
 

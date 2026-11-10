@@ -21,21 +21,27 @@ argued that robots built around homeostasis may have feelings in a functional se
 stayed stable while a robot learned varied tasks @emergent_self, which gives us a
 statistic to borrow.
 
-The timing is practical. Each organ in our system is a pure function of its state and
-timestamped inputs, so a robot's day can be recorded and replayed through the same
-code. That makes the robot's life a dataset and makes before-and-after comparisons
-possible. The price is that we start with hand-written organs and little data.
+Before any of this can be tested, three practical things must be true. The robot must
+live safely with whatever mind it has today. Its life must be recorded in a form that
+mind can relive exactly. And any part of the mind must be replaceable by a learned part
+without the rest changing. We built that first, and we call it the developmental
+scaffold. Each part of the mind is a pure function of its state and timestamped inputs,
+so a robot's day can be recorded and replayed through the same code. That makes the
+robot's life a dataset and makes before-and-after comparisons possible. The price is
+that we start with hand-written parts and little data.
 
-*What exists.* This paper reports three things that exist today:
-+ *A developmental scaffold.* A typed bus, organs written as pure step functions, and
-  one body interface that serves a real K1, a simulated G1, a simulator and a tape.
-+ *Interoception as an observation stream.* An organ called insula publishes prediction
-  error from the fitted body model and from simple predictors of interoceptive channels.
-+ *Pre-registrations filed before scoring.* E0 (the self-probe), E1 and E2, each frozen
-  on its filing date (@tab-prereg), with the organ-state logger E0 needs.
+This paper makes three contributions.
++ *A developmental scaffold* (@sec-scaffold). Seven rules for how the parts of a
+  robot's mind exchange messages, keep time and reach the motors, specified to the
+  byte, and running on a real K1, in simulation and from recordings. This is the main
+  contribution, and the rest of the paper depends on it.
++ *A design for a mind grown on the scaffold* (§3, §4). Interoception enters as
+  observation, drives are priors, prediction error is published as a stream, and the
+  self is measured in state the organs already keep.
++ *Experiments pre-registered before scoring* (§5). E0 (the self-probe), E1 and E2 are
+  each frozen on a filing date (@tab-prereg). We also report a negative pilot (§4).
 
-*What is planned.* Precision signals that replace hand-set thresholds, learned organs,
-expected free energy action selection, E3, a lesion study, and an open release of the
-bus, the step runtime, recorded sessions and an organ-swap benchmark. The release has
-no date or license yet. @tab-status marks the status of each part, and we use the
-future tense for anything not merged.
+We plan an open release of the scaffold, recorded sessions and an organ-swap
+benchmark. Throughout, the present tense describes what is implemented and has run on
+the robot, and the future tense describes what is designed. @tab-status draws the same
+line part by part.

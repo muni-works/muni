@@ -104,6 +104,11 @@
   place(left, dx: -1.15in, dy: 0.22em, box(width: 1.0in, align(right, numlabel(it))))
   text(font: sans-m, size: s-md, it.body)
 }) }
+#show heading.where(level: 3): it => if web { it } else { block(above: 1.4em, below: 0.8em, sticky: true, {
+  if it.numbering == none { return text(font: sans-m, it.body) }
+  place(left, dx: -1.15in, dy: 0.05em, box(width: 1.0in, align(right, numlabel(it))))
+  text(font: sans-m, it.body)
+}) }
 #show raw: set text(font: mono, size: 1em)
 #set list(marker: box(baseline: -0.07em, rect(width: 0.36em, height: 0.36em, fill: c-label, stroke: none)), indent: 0em, body-indent: 0.85em, spacing: 1.15em)
 
