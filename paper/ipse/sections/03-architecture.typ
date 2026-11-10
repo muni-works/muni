@@ -64,9 +64,9 @@ recording of a session's bus traffic, which the same organ code can replay
 deterministically. Phyz is our differentiable physics simulator. The scaffold lets the
 robot live and record before anything is learned. The recorded inputs and outputs are
 intended as data for the networks that would replace the organs (@fig-organs). Copying
-an organ from its logs alone is not enough, because a policy learned from logged data
-drifts away from the data once it acts on the world @ross_2011. §7 states the
-limitation.
+an organ from its logs only initializes its network, because a policy learned from logged
+data drifts away from the data once it acts on the world @ross_2011. Each network then
+trains on surprise while it runs.
 
 #figure(
   fig-organs(),

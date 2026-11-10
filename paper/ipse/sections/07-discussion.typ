@@ -10,11 +10,10 @@ then train jointly, keeping the bus as auxiliary outputs, and finally merge into
 network. The brainstem stays innate. @fig-inherit shows the inheritance rule this
 implies and the prediction the twin study would test.
 
-*Limits.* This is one robot in one indoor garage, with little data. @fig-organs draws
-each network as trained on its organ's logs. Logged behavior alone is vulnerable to
-covariate shift, which DAgger addresses by collecting data under the learned policy
-@ross_2011. Log-only cloning would at best be a starting point, and how much joint
-training on surprise is needed is an open design choice.
+*Limits.* This is one robot in one indoor garage, with little data. Logged behavior alone is
+vulnerable to covariate shift, which DAgger addresses by collecting data under the learned
+policy @ross_2011. We use cloning from logs (@fig-organs) only to initialize each network,
+which then trains on surprise. How much of that training each organ needs is unmeasured.
 
 #import "../figures/figs.typ": fig-inherit
 #figure(

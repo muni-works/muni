@@ -11,7 +11,7 @@ planned and are not pre-registered.
     columns: (0.5fr, 1.5fr, 1.3fr, 1.8fr),
     align: left,
     table.header([*ID*], [*File in* `docs/prereg/`], [*Commit*], [*State*]),
-    [E0], [`2026-11-e0-self-probe.md`], [`18267ee5` (PR \#796, 2026-11-06)], [Filed. Amendment 1 at `75282f87` (\#802). Logger at `a4a0bcf9`. First scoring 2027-02-06.],
+    [E0], [`2026-11-e0-self-probe.md`], [`18267ee5` (PR \#796, 2026-11-06)], [Filed. Amendment 1 at `75282f87` (\#802). Amendments 2 and 3 at `658c4ff6` (\#833) and `00a7f47a` (\#834). Logger at `a4a0bcf9`. First scoring 2027-02-06.],
     [E1], [`2026-11-e1-surprise-vs-detectors.md`], [`18267ee5` (PR \#796)], [Filed. Held-out tapes recorded, none scored. The σ table hash in §10 is not yet appended.],
     [E2], [`2026-11-e2-sleep-ab.md`], [`18267ee5` (PR \#796)], [Filed. Replay arms not merged, so no night has run.],
     [E3], [none], [none], [Planned. Not pre-registered.],
@@ -40,7 +40,11 @@ memory's named-spot count. Everything else is reported and not tested.
 *A limit we state plainly.* We assigned those groups by hand. Jhunjhunwala and colleagues
 discover their invariant subnetwork, and we name ours in advance. A pass would show that
 our named self group is more stable than our named task group. It would not show that a
-self emerged. Today's hand-set self-group constants are excluded (§3 and amendment 2), and
+self emerged. Amendment 3 therefore adds H4. Clustering on the co-variation of run-end values
+finds groups without using our labels, and the most stable group is the discovered core. H4 asks
+whether that core beats the behavior shuffle and whether our named self components are enriched
+in it (one-sided Fisher exact test, $p < 0.05$). A core that beats the shuffle but is not ours
+is reported as that. Today's hand-set self-group constants are excluded (§3 and amendment 2), and
 the state that remains is mostly filtered statistics. E0's first scorings can therefore
 speak only to the components that vary. They are not evidence about learned representations,
 since none exist.
@@ -49,6 +53,9 @@ since none exist.
 group. H2: the gap grows with operating time, Spearman $rho > 0$ between month index
 and the gap, over at least four monthly windows. H3: a simulated K1 running a constant
 behavior, one of stand or policy walk per run, shows a smaller gap than the varied record.
+
+*Blinding.* Under amendment 4 (\#835), the scoring script replaces group names with random
+codes until every statistic is computed.
 
 *Two tests, not one.* H1 uses a one-sided permutation over _component group labels_ at
 $p < 0.01$. A separate control permutes _behavior labels across runs_ 10 000 times and
@@ -143,7 +150,8 @@ pass rule (`data/e2_power.py`). For a true 0.1 difference, power at ten blocks i
 the block difference has standard deviation 1, 28% at 0.25, and 25% with the median
 condition included at 0.25. At 0.1 it is 49% with the median condition. The two-day
 shift in §4 suggests that block noise could be large. E2 as filed is underpowered for a
-small effect.
+small effect. We will measure the spread of block differences on the first blocks, with the sign of
+$R - P$ hidden, and file the block count as a dated amendment before 2027-03-01.
 
 == E3: inheritance
 A fresh body, a K1 or a G1 in simulation, will boot either with the epigenome or from
