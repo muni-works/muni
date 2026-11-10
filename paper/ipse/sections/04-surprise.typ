@@ -62,7 +62,7 @@ Arousal, fatigue and curiosity will be latched scalar streams, added at build st
 preference precision by hand to two values on a real robot arm and observed a switch
 between exploratory and goal-directed behavior @fujii_murata. They note that the switch
 still needs a manually tuned hyperparameter. We take from this only that precision can
-change behavior. Our own use of the word temperament is our extension: in §3 it is the
+change behavior. Our use of the word temperament is our extension. In §3 it is the
 priors over preferred interoceptive states together with their precision.
 
 The robot will select actions by expected free energy over the slow latent, using

@@ -56,7 +56,7 @@ codes until every statistic is computed.
 $p < 0.01$. A separate control permutes _behavior labels across runs_ 10 000 times and
 recomputes $S_c$, and the observed H1 statistic must exceed that null's 99th percentile.
 E0 is supported only if both pass. @fig-e0 draws the second as its line. The first has a
-floor: with $n$ tested components and $k$ in one group, the smallest attainable $p$ is
+floor. With $n$ tested components and $k$ in one group, the smallest attainable $p$ is
 $1 slash binom(n, k)$. Four against four components gives 0.014 and cannot pass, and
 five against five gives 0.004. The group sizes depend
 on what the logger records and which components survive exclusion, and each scoring reports them. Flattened vector

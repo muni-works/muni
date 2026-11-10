@@ -41,8 +41,8 @@ This paper makes three contributions.
 + *Experiments pre-registered before scoring* (§5). E0 (the self-probe), E1 and E2 are
   each frozen on a filing date (@tab-prereg). We also report a negative pilot (§4).
 
-*Scope.* The paper covers four things: the scaffold, which is implemented and runs on
-the robot, the design of the mind built on it, the order in which that design is built,
+*Scope.* The paper covers the scaffold, which runs on
+the robot, the design of the mind built on it, the order in which we build that design,
 and the protocols of three experiments. It reports no experimental result. Each part of
 the design that is not yet built has a build step with an exit test in @sec-build, and
 the paper describes no component outside that list. We will release the scaffold, the

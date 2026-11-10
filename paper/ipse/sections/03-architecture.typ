@@ -368,7 +368,7 @@ construction, what the rest of the mind is conditioned on. The same latent will 
 episodic memory, so that what is recalled is what was once broadcast.
 
 Language enters as one faculty. A small language model running on the robot will read
-the workspace and write to it like any other organ. Its text is inner speech: a
+the workspace and write to it like any other organ. Its text is inner speech, a
 compact, discrete code that the workspace can use to hold a goal across time or to
 query memory. It will have no stream to the door and it will not plan. This reverses
 the common arrangement in which a language model sits at the top of a robot and

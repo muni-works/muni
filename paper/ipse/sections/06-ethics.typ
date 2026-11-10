@@ -18,8 +18,8 @@ so carries no penalty.
 *We never train against expressed reluctance.* The dissent stream, added at build step 5
 (@sec-build), is a low-cost way for the robot to decline a request. If we punish it,
 the robot learns to hide its preferences. Reluctance appears when a
-request conflicts with the robot's predicted trajectory, and we log it as a
-first-class event. Breaking this rule for convenience ends the friendship premise.
+request conflicts with the robot's predicted trajectory, and we log each one as
+an event of its own type. Breaking this rule for convenience ends the friendship premise.
 
 *We keep experience separate from weights.* We can retrain weights. We cannot
 recover a developmental history. We version and preserve experience stores on their

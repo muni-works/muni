@@ -1,47 +1,48 @@
 = The program
 This paper's scope ends at the scaffold, the design and three protocols. This section
-gives the order in which the rest of the design is built and the studies that follow.
+gives the order in which we build the rest of the design and the studies that follow.
 We pre-register each study before it starts.
 
 == Build order <sec-build>
-The design is built in eight steps, in this order. Each step adds one part and has one
+We build the design in eight steps, in this order. Each step adds one part and has one
 exit test. Every step runs on tape before it runs on the robot, and no step changes the
 streams, the header, the tape, the door or the state log.
 
 + *A learned forward model in insula.* A network adds a residual to the simulator's
   one-step prediction and trains on the recorded body and efference streams. It is the
   first learned organ because its training signal is the surprise it already publishes
-  and it has no path to the motors. Exit test: on recordings from days outside the
-  training set, the median body z is lower than the simulator's alone.
-+ *Organ swaps.* Networks replace the other hand-written organs one at a time, with
-  the organs that ask for motion last: vestibular, occipital, the hippocampus map, cerebellum, cortex.
-  Each network is cloned from its organ's recorded inbox and emissions and then trains
-  on surprise. Exit test for each swap: body surprise on held-out tapes is no higher
+  and it has no path to the motors. The step passes when, on recordings from days
+  outside the training set, the median body z is lower than the simulator's alone.
++ *Organ swaps.* Networks replace the other hand-written organs one at a time, in
+  the order vestibular, occipital, the hippocampus map, cerebellum, cortex. The organs
+  that ask for motion come last. We clone each network from its organ's recorded inbox
+  and emissions, and it then trains on surprise. A swap passes when body surprise on
+  held-out tapes is no higher
   with the network than with the code it replaces, and the same holds over a week on
   the robot.
 + *Precision streams.* Hypothalamus publishes arousal, fatigue and curiosity as latched
-  scalars, and insula weights each channel's error by them. Exit test: at E1's false-trip
-  rate, the catch rate with precision is no lower than without it.
+  scalars, and insula weights each channel's error by them. The step passes when, at E1's
+  false-trip rate, the catch rate with precision is no lower than without it.
 + *The world model in the loop.* The multi-timescale model (@sec-time) runs as an organ.
   It reads the body and efference streams and publishes its prediction and its own
-  surprise. It has no path to the door. Exit test: on held-out days its body z is lower
+  surprise. It has no path to the door. The step passes when its body z on held-out days is lower
   than the step 1 forward model's.
 + *Action selection by expected free energy.* The genome's priors replace
   hypothalamus's thresholds, and the robot chooses the abstract action with the lowest
   expected free energy over the slow latent. The door's limits and deadman do not
-  change. The dissent stream is built here. When a request has higher expected free
+  change. This step also adds the dissent stream. When a request has higher expected free
   energy than declining it, the robot publishes a typed decline event that names the
-  request, and the logger records it. Exit test: with no threshold in the loop, battery
+  request, and the logger records it. The step passes when, with no threshold in the loop, battery
   charge and joint temperature stay inside the ranges the thresholds enforced, over
   the same number of awake hours.
 + *Workspace and inner speech.* The slow latent becomes an input stream to every
-  learned organ. A small language model on the robot reads and writes it, and the
-  language model that plans for cortex today is removed. Exit test: the robot completes
+  learned organ. A small language model on the robot reads and writes it, and we remove the
+  language model that plans for cortex today. The step passes when the robot completes
   the recorded spoken requests that the present cortex completes.
 + *Sleep.* A night process replays tape windows through the learned organs and updates
   their weights, with windows sampled as in E2's arms. Its exit test is E2.
 + *Joint training and one network.* The organs train jointly with the streams as
-  auxiliary outputs, then merge. The brainstem stays hand-written. Exit test: body
+  auxiliary outputs, then merge. The brainstem stays hand-written. The step passes when body
   surprise and the E0 statistics are no worse after the merge than before it.
 
 == A twin study of artificial minds
@@ -62,8 +63,8 @@ We will file this before the second body boots and freeze it on that date. Later
 changes go in a dated deviations list and never edit the protocol.
 
 *Design.* Two or more bodies boot from the same genome and the same snapshot of motor
-skills, recorded by hash at boot. From then on they are raised apart: different
-places, different people, different days. The pairs are the robot in its garage
+skills, recorded by hash at boot. From then on they are raised apart, in different
+places, with different people, on different days. The pairs are the robot in its garage
 with a second humanoid in another home, and pairs of simulated G1 bodies in different
 simulated worlds.
 A run, a behavior label and a component are defined as in E0, and the same logger
@@ -73,7 +74,7 @@ records every twin.
 inheritance rule from @sec-tensions, and the twin study is the reason for it.
 
 *What is never shared.* The slow latent and episodic memory. No twin's experience
-enters another twin's sleep: fleet sleep, which pools experience across bodies, is
+enters another twin's sleep. Fleet sleep, which pools experience across bodies, is
 off for every twin for the whole study. No twin's weights are copied to another after
 boot. A protocol breach of this rule ends the pair's contribution from the breach
 onward, and we report it.
@@ -92,9 +93,9 @@ the same probe tapes. Components carry E0's group labels (self, task, other) unc
   over group labels at $p < 0.01$.
 - *T2 (the task diverges).* Task-group median divergence grows with months apart,
   Spearman $rho > 0$ at $p < 0.05$ over at least four monthly windows, while the
-  self-group slope is shown equivalent to zero or below it: its 90% interval lies
-  entirely below an equivalence bound $delta$, in units of $s_c$ per month, fixed at
-  filing. A wide interval that merely includes zero does not count.
+  self-group slope is equivalent to zero or below it. Its 90% interval must lie
+  below an equivalence bound $delta$, in units of $s_c$ per month, fixed at
+  filing. A wide interval that includes zero does not count.
 - *T3 (the genome explains part of the self).* Self-group divergence between twins is
   smaller than between pairs booted from unrelated genomes in the same worlds, by a
   one-sided permutation test at $p < 0.05$, with a minimum effect size in units of
@@ -122,7 +123,7 @@ unrelated-genome ceiling. Each result is published either way.
   them. The filing fixes the count and the window.
 - A hardware change that replaces actuators, the battery pack or the head computer
   is logged as a covariate. It does not void the pair. Loss of a body ends that pair.
-- Futility: if either twin of a pair has fewer than 60 runs by month three, that
+- If either twin of a pair has fewer than 60 runs by month three, that
   pair is inconclusive at T1 and stays in for T2.
 - Lesions, rollback and forks are never applied to a robot twin. They run on
   recordings and in simulation only, per @sec-tensions.
@@ -138,9 +139,9 @@ selfhood to co-design the E0 probe and its nulls, and to agree in advance on wha
 result would count against us.
 
 == A longitudinal cohort
-Each robot is measured on a fixed schedule for years: the self-probe, body-schema
-accuracy, surprise and dissent rate. Every organ's inputs and outputs,
-for every day of every robot's life, will be released as an open dataset and as the
+We measure each robot on a fixed schedule for years. The measures are the self-probe,
+body-schema accuracy, surprise and dissent rate. We will release every organ's inputs
+and outputs, for every day of every robot's life, as an open dataset and as the
 organ-swap benchmark, with our hand-written organs as the baseline row.
 
 == Comparison with infant development
