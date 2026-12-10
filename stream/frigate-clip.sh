@@ -30,9 +30,24 @@ done
 # Join the segments as-is first: each starts at t=0, and decoding the concat
 # straight into filters froze on the first frame.
 joined=$(mktemp --suffix=.mp4)
-ffmpeg -loglevel error -y -f concat -safe 0 -i "$list" -c copy "$joined"
-ffmpeg -loglevel error -y -ss $(( t0 - first )) -t "$secs" -i "$joined" \
-  -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2" \
-  -c:v libx264 -preset ultrafast -crf 22 -c:a aac -b:a 96k "$out"
-rm -f "$list" "$joined"
+ffmpeg -loglevel error -y -f concat -safe 0 -i "$list" -c copy -an "$joined"
+# Sound: the segments' audio timestamps also restart at 0 and joined the
+# same way the encode never ends. Decode each to raw samples and append.
+pcm=$(mktemp --suffix=.pcm)
+has_audio=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$(sed -n "1s/^file '\(.*\)'$/\1/p" "$list")")
+if [ -n "$has_audio" ]; then
+  sed "s/^file '\(.*\)'$/\1/" "$list" | while read -r f; do
+    ffmpeg -loglevel error -i "$f" -vn -ac 1 -ar 16000 -f s16le - </dev/null
+  done > "$pcm"
+fi
+off=$(( t0 - first ))
+vf="scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2"
+if [ -s "$pcm" ]; then
+  ffmpeg -loglevel error -y -ss "$off" -t "$secs" -i "$joined" \
+    -f s16le -ar 16000 -ac 1 -ss "$off" -t "$secs" -i "$pcm" \
+    -map 0:v -map 1:a -vf "$vf" -c:v libx264 -preset ultrafast -crf 22 -c:a aac -b:a 96k "$out"
+else
+  ffmpeg -loglevel error -y -ss "$off" -t "$secs" -i "$joined" -vf "$vf" -c:v libx264 -preset ultrafast -crf 22 "$out"
+fi
+rm -f "$list" "$joined" "$pcm"
 echo "$out: $cam from $start, ${secs}s" >&2

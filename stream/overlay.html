@@ -173,11 +173,11 @@ body.preview .frame.mini { background: radial-gradient(ellipse at 50% 70%, #2a26
 .scene-robot .title { display: none; }
 .scene-robot .note:not(:last-child) { display: none; }
 body.preview.scene-screen #live::before { background: repeating-linear-gradient(0deg, #111114 0 28px, #131317 28px 29px); }
-.scene-screen .notes, .scene-close .notes { bottom: 430px; }
+.has-pip .notes { bottom: 430px; }
 /* With the robot in the panel there's no room above the PiP; the ticker carries notes. */
-.scene-screen #now.hasrobot ~ .notes, .scene-close #now.hasrobot ~ .notes { display: none; }
+.has-pip #now.hasrobot ~ .notes { display: none; }
 /* Less room above the PiP: newest note only. */
-.scene-screen .note:not(:last-child), .scene-close .note:not(:last-child) { display: none; }
+.has-pip .note:not(:last-child) { display: none; }
 
 /* ── full cards: starting / brb / end ────────────────────────────── */
 .card { position: absolute; inset: 0; background: var(--bg); overflow: hidden; }
@@ -301,14 +301,18 @@ function load() {
 const pad = (n) => String(n).padStart(2, "0");
 const today = () => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
+const PIP_LABELS = { "screen-main": "screen", "cam-close": "cam", "cam-wide": "wide", "cam-g4": "overhead", "cam-robot": "robot · eyes" };
+
 function render() {
   const card = CARDS[state.scene];
   $("live").classList.toggle("hidden", !!card);
   $("card").classList.toggle("hidden", !card);
-  // screen: the screen full frame, the room in the PiP. close: the
-  // close-up full frame, the screen in the PiP. Same frame either way.
-  // The robot scene: its eyes fill the frame, the room in the corner.
-  const pip = { screen: "cam", close: "screen", robot: "wide" }[state.scene];
+  // kino picks the PiP (state.pip, a feed id or null) by where the action
+  // is; before it says, each scene's usual pairing.
+  const pip = "pip" in state
+    ? state.pip && (PIP_LABELS[state.pip] || state.pip.replace(/^cam-/, ""))
+    : { screen: "cam", close: "screen", wide: "screen", robot: "wide" }[state.scene];
+  document.body.classList.toggle("has-pip", !!pip && !card);
   document.body.classList.toggle("scene-screen", state.scene === "screen");
   document.body.classList.toggle("scene-close", state.scene === "close");
   document.body.classList.toggle("scene-robot", state.scene === "robot");
@@ -317,7 +321,8 @@ function render() {
   // The robot's camera is in these scenes in OBS whether or not its state
   // feed is up, so its frame always is too.
   const robotUp = state.robot && typeof state.robot === "object";
-  document.querySelector(".frame.mini").style.display = ["wide", "close", "screen"].includes(state.scene) ? "" : "none";
+  // The robot's eyes come in through the dynamic PiP now, not a window of their own.
+  document.querySelector(".frame.mini").style.display = "none";
   $("miniLabel").textContent = `${(robotUp && state.robot.id) || params.get("robot") || "k1"} · eyes`;
   $("pipLabel").textContent = pip || "";
 
