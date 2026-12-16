@@ -1,0 +1,4 @@
+(footprint "A1_TVS_trial" (version 20240108) (generator "vcad") (layer "F.Cu")
+ (pad "1" smd rect (at 2.45 0) (size 2.3 2.4) (layers "F.Cu" "F.Paste" "F.Mask"))
+ (pad "2" smd rect (at -2.45 0) (size 2.3 2.4) (layers "F.Cu" "F.Paste" "F.Mask"))
+)

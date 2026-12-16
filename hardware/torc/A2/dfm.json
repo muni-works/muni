@@ -1,0 +1,217 @@
+{
+  "profile": "generic_4layer",
+  "profile_name": "Generic 4-layer (mainstream multilayer)",
+  "pack_version": "1",
+  "copper_weight_oz": 1.0,
+  "copper_layer_count": 4,
+  "passed": true,
+  "error_count": 0,
+  "warning_count": 1,
+  "rules": [
+    {
+      "rule": "min_trace_width",
+      "passed": true,
+      "applicable": true,
+      "severity": "error",
+      "units": "mm",
+      "limit": 0.127,
+      "measured": 0.15,
+      "violations": 0,
+      "message": "narrowest trace 0.150mm ≥ 0.127mm (1oz)",
+      "locations": []
+    },
+    {
+      "rule": "min_clearance",
+      "passed": true,
+      "applicable": true,
+      "severity": "error",
+      "units": "mm",
+      "limit": 0.127,
+      "measured": 0.14999999999999997,
+      "violations": 0,
+      "message": "tightest spacing 0.150mm ≥ 0.127mm (1oz)",
+      "locations": []
+    },
+    {
+      "rule": "min_drill",
+      "passed": true,
+      "applicable": true,
+      "severity": "error",
+      "units": "mm",
+      "limit": 0.2,
+      "measured": 0.2,
+      "violations": 0,
+      "message": "smallest drill 0.200mm ≥ 0.200mm",
+      "locations": []
+    },
+    {
+      "rule": "min_annular_ring",
+      "passed": true,
+      "applicable": true,
+      "severity": "error",
+      "units": "mm",
+      "limit": 0.13,
+      "measured": 0.15000000000000002,
+      "violations": 0,
+      "message": "narrowest ring 0.150mm ≥ 0.130mm",
+      "locations": []
+    },
+    {
+      "rule": "copper_to_edge",
+      "passed": true,
+      "applicable": true,
+      "severity": "error",
+      "units": "mm",
+      "limit": 0.25,
+      "measured": 1.9251500765372271,
+      "violations": 0,
+      "message": "nearest copper 1.925mm ≥ 0.250mm from edge",
+      "locations": []
+    },
+    {
+      "rule": "hole_to_hole",
+      "passed": true,
+      "applicable": true,
+      "severity": "error",
+      "units": "mm",
+      "limit": 0.5,
+      "measured": 0.501999999999998,
+      "violations": 0,
+      "message": "closest holes 0.502mm ≥ 0.500mm apart",
+      "locations": []
+    },
+    {
+      "rule": "soldermask_dam",
+      "passed": true,
+      "applicable": true,
+      "severity": "warning",
+      "units": "mm",
+      "limit": 0.1,
+      "measured": 0.1400000000000091,
+      "violations": 0,
+      "message": "thinnest mask web 0.140mm ≥ 0.100mm",
+      "locations": []
+    },
+    {
+      "rule": "soldermask_sliver",
+      "passed": true,
+      "applicable": true,
+      "severity": "warning",
+      "units": "mm",
+      "limit": 0.13,
+      "measured": 0.1400000000000091,
+      "violations": 0,
+      "message": "thinnest mask web 0.140mm ≥ 0.130mm",
+      "locations": []
+    },
+    {
+      "rule": "silk_over_pad",
+      "passed": true,
+      "applicable": true,
+      "severity": "warning",
+      "units": "mm",
+      "limit": 0.15,
+      "measured": 0.20338735511424955,
+      "violations": 0,
+      "message": "silk-to-pad clearance 0.203mm ≥ 0.150mm",
+      "locations": []
+    },
+    {
+      "rule": "acid_trap",
+      "passed": true,
+      "applicable": true,
+      "severity": "warning",
+      "units": "deg",
+      "limit": 90.0,
+      "measured": 89.99999999999949,
+      "violations": 0,
+      "message": "sharpest copper angle 90.0° ≥ 90.0°",
+      "locations": []
+    },
+    {
+      "rule": "via_in_pad",
+      "passed": false,
+      "applicable": true,
+      "severity": "warning",
+      "units": "count",
+      "limit": 0.0,
+      "measured": 12.0,
+      "violations": 12,
+      "message": "12 via(s) land inside an SMD pad (requires filled/capped via service)",
+      "locations": [
+        {
+          "x": 30.0,
+          "y": 40.35,
+          "label": "via in U1 pad 49"
+        },
+        {
+          "x": 22.25,
+          "y": 30.4,
+          "label": "via in U2 pad 41"
+        },
+        {
+          "x": 30.0,
+          "y": 30.0,
+          "label": "via in U3 pad 17"
+        },
+        {
+          "x": 41.77,
+          "y": 12.9,
+          "label": "via in Q1 pad 4"
+        },
+        {
+          "x": 31.45,
+          "y": 17.23,
+          "label": "via in Q4 pad 4"
+        },
+        {
+          "x": 21.85,
+          "y": 18.88,
+          "label": "via in Q6 pad 4"
+        },
+        {
+          "x": 42.67,
+          "y": 36.975,
+          "label": "via in U4 pad 7"
+        },
+        {
+          "x": 27.54682557005477,
+          "y": 55.822221009616605,
+          "label": "via in J6 pad 2"
+        },
+        {
+          "x": 25.45,
+          "y": 48.55,
+          "label": "via in U5 pad 1"
+        },
+        {
+          "x": 25.45,
+          "y": 50.15,
+          "label": "via in U5 pad 3"
+        },
+        {
+          "x": 25.58,
+          "y": 51.1,
+          "label": "via in C25 pad 1"
+        },
+        {
+          "x": 25.38,
+          "y": 53.2,
+          "label": "via in D2 pad 2"
+        }
+      ]
+    },
+    {
+      "rule": "max_copper_layers",
+      "passed": true,
+      "applicable": true,
+      "severity": "error",
+      "units": "layers",
+      "limit": 4.0,
+      "measured": 4.0,
+      "violations": 0,
+      "message": "4-layer board within 4-layer max",
+      "locations": []
+    }
+  ]
+}

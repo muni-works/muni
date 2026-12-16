@@ -1,0 +1,21 @@
+Rust router: 3 open before pass, 21 segments + 6 vias, incomplete: []
+Removed (0, 0) (contained traces, vias); remaining []
+Drill spacing: 60/34 +0.0309 mm
+Drill spacing: 69/7 +0.0400 mm
+Drill spacing: 78/8 +0.0221 mm
+Drill spacing: 81/11 +0.0044 mm
+Drill spacing: 96/94 +0.0449 mm
+Drill spacing: 126/63 +0.0015 mm
+Drill spacing: 136/125 +0.0270 mm
+Drill spacing: 143/134 +0.0449 mm
+64 parts; 55 nets; 685 segments; 144 vias; 0 DRC issues; split/absent: []
+All eight trunk checks pass without traces under 0.70 mm; not a current rating.
+Negative control: original 2.5 mm J4 escape rejected by EdgeClearance.
+GHA: 26.55 mm of trace (excludes via barrels)
+GHB: 23.75 mm of trace (excludes via barrels)
+GHC: 17.18 mm of trace (excludes via barrels)
+GLA: 23.11 mm of trace (excludes via barrels)
+GLB: 16.14 mm of trace (excludes via barrels)
+GLC: 12.69 mm of trace (excludes via barrels)
+USB_DP: 20.55 mm of trace (excludes via barrels)
+USB_DM: 19.13 mm of trace (excludes via barrels)

@@ -1,0 +1,4 @@
+(footprint "A0_0805_C2" (version 20240108) (generator "vcad") (layer "F.Cu")
+  (pad "1" smd rect (at -1.02 0) (size 1 1.25) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (pad "2" smd rect (at 1.02 0) (size 1 1.25) (layers "F.Cu" "F.Paste" "F.Mask"))
+)

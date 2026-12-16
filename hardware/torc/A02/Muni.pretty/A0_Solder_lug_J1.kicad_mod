@@ -1,0 +1,3 @@
+(footprint "A0_Solder_lug_J1" (version 20240108) (generator "vcad") (layer "F.Cu")
+  (pad "1" thru_hole circle (at 0 0) (size 3 3) (drill 1.7) (layers "*.Cu" "*.Mask"))
+)
