@@ -1,0 +1,14 @@
+Inventory 63 symbols, 269 pads; matrix 211 pads, 34 designators. Package winding and encoder checks passed.
+Priced 12 placements: USD 39.56000 singles; USD 28.14612 tier per board; 100-board lot USD 2814.61.
+Bus 48.0V: divider 1.920V nominal, 1.957V worst high (1%); capacitor energy 0.1083J at 94uF nominal.
+Bus 54.6V: divider 2.184V nominal, 2.226V worst high (1%); capacitor energy 0.1401J at 94uF nominal.
+Bus 60.0V: divider 2.400V nominal, 2.447V worst high (1%); capacitor energy 0.1692J at 94uF nominal.
+Bus 72.0V: divider 2.880V nominal, 2.936V worst high (1%); capacitor energy 0.2436J at 94uF nominal.
+Bus 75.0V: divider 3.000V nominal, 3.058V worst high (1%); capacitor energy 0.2644J at 94uF nominal.
+20A constant two-switch example: FET pair 2.80W at 3.5mOhm each; one 1mOhm shunt 0.40W; shunt drop 20mV.
+60A constant two-switch example: FET pair 25.20W at 3.5mOhm each; one 1mOhm shunt 3.60W; shunt drop 60mV.
+At 70 nC per FET and 20kHz: 8.40mA total gate charge rate, 0.084 W delivered at 10V.
+At 87 nC per FET and 20kHz: 10.44mA total gate charge rate, 0.104 W delivered at 10V.
+Alternate fill GND In1Cu: 34 polygon rings including holes, signed area 1083.23mm2 inclusive of existing same-net copper
+Alternate fill VBUS48 In2Cu: 5 polygon rings including holes, signed area 411.05mm2 inclusive of existing same-net copper
+Alternate native DRC 0, split nets 0. No KiCad fill validation.

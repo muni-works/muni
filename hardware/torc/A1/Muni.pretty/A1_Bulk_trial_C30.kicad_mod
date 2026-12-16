@@ -1,0 +1,4 @@
+(footprint "A1_Bulk_trial_C30" (version 20240108) (generator "vcad") (layer "F.Cu")
+  (pad "1" thru_hole circle (at -1.75 -0) (size 1.85 1.85) (drill 0.85) (layers "*.Cu" "*.Mask"))
+  (pad "2" thru_hole circle (at 1.75 -0) (size 1.85 1.85) (drill 0.85) (layers "*.Cu" "*.Mask"))
+)

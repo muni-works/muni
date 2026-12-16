@@ -5,6 +5,7 @@ Python/loon sources and rendered with vcad; the numbers are modelled, not measur
 
 | folder | what |
 |---|---|
+| [torc/](torc/) | 60 mm Si motor controller: Loon, Rust, KiCad checks and A2 bridge return study. Not for fabrication or power. |
 | [`gripper/`](gripper/) | gripper v2: EL05 rack-and-pinion parallel gripper for the rose fork-v9 tool roll, 1/8" sheet, swappable tips |
 | [`bench/`](bench/) | bench v2 cell: 1500 × 1000 × 1000 4040 cell, two arms upright on a plinth on SBR16 rails, fixtures and panels |
 | [`bench-shallow/`](bench-shallow/) | the 1500 × 500 × 1000 box as the spine module, three bays docked in front (the paper's first bench) |

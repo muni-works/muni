@@ -1,0 +1,7 @@
+(footprint "A1_SOT23-5_trial_U5" (version 20240108) (generator "vcad") (layer "F.Cu")
+  (pad "1" smd rect (at -1.25 -0.95) (size 1 0.55) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (pad "2" smd rect (at -1.25 -0) (size 1 0.55) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (pad "3" smd rect (at -1.25 0.95) (size 1 0.55) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (pad "4" smd rect (at 1.25 0.95) (size 1 0.55) (layers "F.Cu" "F.Paste" "F.Mask"))
+  (pad "5" smd rect (at 1.25 -0.95) (size 1 0.55) (layers "F.Cu" "F.Paste" "F.Mask"))
+)

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Muni")(type "KiCad")(uri "${KIPRJMOD}/Muni.pretty")(options "")(descr "Muni trial land patterns; not production approved"))
+)

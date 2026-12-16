@@ -1,0 +1,6 @@
+(footprint "A1_COMBO_trial_J4" (version 20240108) (generator "vcad") (layer "F.Cu")
+  (pad "1" thru_hole circle (at -2.45 -0) (size 3.7 3.7) (drill 2) (layers "*.Cu" "*.Mask"))
+  (pad "2" thru_hole circle (at 2.45 -0) (size 3.7 3.7) (drill 2) (layers "*.Cu" "*.Mask"))
+  (pad "3" thru_hole circle (at -1.12 -3.05) (size 1.35 1.35) (drill 0.7) (layers "*.Cu" "*.Mask"))
+  (pad "4" thru_hole circle (at 1.12 -3.05) (size 1.35 1.35) (drill 0.7) (layers "*.Cu" "*.Mask"))
+)

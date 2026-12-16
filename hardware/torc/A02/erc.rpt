@@ -1,0 +1,9 @@
+ERC report (2026-12-15T19:22:53-0500, Encoding UTF8)
+
+***** Sheet /
+[pin_to_pin]: Pins of type Open collector and Tri-state are connected
+    ; warning
+    @(58.42 mm, 67.31 mm): Symbol U2 Pin 27 [SDO, Open collector, Line]
+    @(54.61 mm, 151.13 mm): Symbol U3 Pin 7 [MISO, Tri-state, Line]
+
+ ** ERC messages: 1  Errors 0  Warnings 1

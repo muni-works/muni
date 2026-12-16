@@ -1,0 +1,64 @@
+ref,value,footprint,side,qty,population,pricing_candidate,unit_1_usd,tier_qty,unit_tier_usd,price_url
+U1,"STM32G474CEU6",Muni:A1_UFQFPN48_trial_U1, F,1,candidate,STM32G474CEU6,10.03000,100,6.58890,https://www.digikey.com/en/products/detail/stmicroelectronics/STM32G474CEU6/10326774
+U2,"DRV8353S",Muni:A1_WQFN40_trial_U2, F,1,candidate,DRV8353SRTAR,5.28000,100,3.37170,https://www.digikey.com/en/products/detail/texas-instruments/DRV8353SRTAR/10448389
+U3,"MA732",Muni:A1_QFN16_trial_U3, B,1,candidate,MA732GQ-Z,4.32000,100,3.24770,https://www.digikey.com/en/products/detail/monolithic-power-systems-inc/MA732GQ-Z/15196210
+C1,"100n",Muni:A1_0603_C1, B,1,candidate,UNPRICED,,,,
+C2,"47n 100V",Muni:A1_0805_C2, F,1,candidate,UNPRICED,,,,
+C3,"1u",Muni:A1_0805_C2, F,1,candidate,UNPRICED,,,,
+C4,"100n 100V",Muni:A1_0805_C2, F,1,candidate,UNPRICED,,,,
+C5,"1u 25V",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C6,"1u 10V",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C7,"100n",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C8,"100n",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C9,"100n",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C10,"100n",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C11,"1u",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C12,"4u7",Muni:A1_0805_C2, F,1,candidate,UNPRICED,,,,
+C13,"100n",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R1,"10k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R2,"4k7",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R3,"10k",Muni:A1_0603_R3, F,1,candidate,UNPRICED,,,,
+R4,"10k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R5,"10k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R6,"120k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R7,"120k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R8,"10k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+C14,"2n2",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R9,"10k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R10,"NTC10k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R11,"1k",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+D1,"STATUS",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+Q1,"BSC035N10NS5",Muni:A1_TDSON8_merged_trial_Q1, F,1,candidate,BSC035N10NS5ATMA1,1.93000,500,1.33692,https://www.digikey.com/en/products/detail/infineon-technologies/BSC035N10NS5ATMA1/5413653
+Q2,"BSC035N10NS5",Muni:A1_TDSON8_merged_trial_Q1, F,1,candidate,BSC035N10NS5ATMA1,1.93000,500,1.33692,https://www.digikey.com/en/products/detail/infineon-technologies/BSC035N10NS5ATMA1/5413653
+R20,"1m / TBD",Muni:A1_2512_trial_R20, F,1,candidate,UNPRICED,,,,
+J1,"PHASE U",Muni:A1_Solder_lug_J1, F,1,contact,UNPRICED,,,,
+C20,"100n 100V",Muni:A1_0805_C20, F,1,candidate,UNPRICED,,,,
+Q3,"BSC035N10NS5",Muni:A1_TDSON8_merged_trial_Q1, F,1,candidate,BSC035N10NS5ATMA1,1.93000,500,1.33692,https://www.digikey.com/en/products/detail/infineon-technologies/BSC035N10NS5ATMA1/5413653
+Q4,"BSC035N10NS5",Muni:A1_TDSON8_merged_trial_Q1, F,1,candidate,BSC035N10NS5ATMA1,1.93000,500,1.33692,https://www.digikey.com/en/products/detail/infineon-technologies/BSC035N10NS5ATMA1/5413653
+R21,"1m / TBD",Muni:A1_2512_trial_R20, F,1,candidate,UNPRICED,,,,
+J2,"PHASE V",Muni:A1_Solder_lug_J1, F,1,contact,UNPRICED,,,,
+C21,"100n 100V",Muni:A1_0805_C20, F,1,candidate,UNPRICED,,,,
+Q5,"BSC035N10NS5",Muni:A1_TDSON8_merged_trial_Q1, F,1,candidate,BSC035N10NS5ATMA1,1.93000,500,1.33692,https://www.digikey.com/en/products/detail/infineon-technologies/BSC035N10NS5ATMA1/5413653
+Q6,"BSC035N10NS5",Muni:A1_TDSON8_merged_trial_Q1, F,1,candidate,BSC035N10NS5ATMA1,1.93000,500,1.33692,https://www.digikey.com/en/products/detail/infineon-technologies/BSC035N10NS5ATMA1/5413653
+R22,"1m / TBD",Muni:A1_2512_trial_R20, F,1,candidate,UNPRICED,,,,
+J3,"PHASE W",Muni:A1_Solder_lug_J1, F,1,contact,UNPRICED,,,,
+C22,"100n 100V",Muni:A1_0805_C20, F,1,candidate,UNPRICED,,,,
+U4,"TCAN3413",Muni:A1_SOT23-8_trial_U4, F,1,candidate,TCAN3413DDFR,1.46000,100,0.85980,https://www.digikey.com/en/products/detail/texas-instruments/TCAN3413DDFR/22539636
+C24,"100n",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R12,"120R DNP",Muni:A1_0603_R3, F,1,DNP,UNPRICED,,,,
+J4,"2+2 TBD",Muni:A1_COMBO_trial_J4, F,1,candidate,UNPRICED,,,,
+J5,"2+2 TBD",Muni:A1_COMBO_trial_J4, F,1,candidate,UNPRICED,,,,
+J6,"USB-C TBD",Muni:A1_TYPEC16_trial_J6, F,1,candidate,UNPRICED,,,,
+R13,"5k1",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+R14,"5k1",Muni:A1_0603_C5, F,1,candidate,UNPRICED,,,,
+U5,"TPS7A2033PDBVR",Muni:A1_SOT23-5_trial_U5, F,1,candidate,TPS7A2033PDBVR,0.35000,100,0.18740,https://www.digikey.com/en/products/detail/texas-instruments/TPS7A2033PDBVR/13566866
+C25,"4u7",Muni:A1_0805_C2, F,1,candidate,UNPRICED,,,,
+C26,"4u7",Muni:A1_0805_C2, F,1,candidate,UNPRICED,,,,
+J7,"SWD",Muni:A1_POGO5_J7, F,1,contact,UNPRICED,,,,
+C30,"47u 100V TBD",Muni:A1_Bulk_trial_C30, F,1,candidate,UNPRICED,,,,
+C31,"47u 100V TBD",Muni:A1_Bulk_trial_C30, F,1,candidate,UNPRICED,,,,
+U6,"R-78HE5.0-0.3",Muni:A1_SIP3_trial, B,1,candidate,R-78HE5.0-0.3,6.54000,100,5.86910,https://www.digikey.com/en/products/detail/recom-power/R-78HE5-0-0-3/10413762
+D2,"Schottky TBD",Muni:A1_OR_trial, B,1,candidate,UNPRICED,,,,
+D3,"Schottky TBD",Muni:A1_OR_trial, B,1,candidate,UNPRICED,,,,
+D4,"TVS DNP",Muni:A1_TVS_trial, B,1,DNP,UNPRICED,,,,
+C32,"10u 100V TBD",Muni:A1_1210_trial, B,1,candidate,UNPRICED,,,,

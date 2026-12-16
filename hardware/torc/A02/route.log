@@ -1,0 +1,29 @@
+Rust router: 12 open before pass, 51 segments + 15 vias, incomplete: []
+Single layer: CH Vec2 { x: 21.25, y: 24.23 }
+Single layer: ENC_CS Vec2 { x: 35.42, y: 22.4 }
+Single layer: GND Vec2 { x: 23.25, y: 33.09 }
+Single layer: GND Vec2 { x: 18.75, y: 34.07 }
+Single layer: GND Vec2 { x: 17.06, y: 29.4 }
+Single layer: GND Vec2 { x: 21.0, y: 29.15 }
+Single layer: IC Vec2 { x: 30.75, y: 24.09 }
+Single layer: SCK Vec2 { x: 32.75, y: 24.09 }
+Single layer: V3 Vec2 { x: 34.44, y: 16.9 }
+Single layer: V3 Vec2 { x: 25.56, y: 17.4 }
+Single layer: V3 Vec2 { x: 32.75, y: 14.23 }
+Single layer: VBUS48 Vec2 { x: 24.94, y: 27.9 }
+Single layer: VCP Vec2 { x: 24.94, y: 28.9 }
+Removed (3, 13) (contained traces, vias); remaining []
+Removed redundant escape to 23.25,33.09
+Removed redundant escape to 17.06,29.4
+Removed redundant escape to 24.94,27.9
+58 parts; 53 nets; 673 segments; 139 vias; 0 DRC issues; split/absent: []
+All eight trunk checks pass without traces under 0.70 mm; not a current rating.
+Negative control: original 2.5 mm J4 escape rejected by EdgeClearance.
+GHA: 26.72 mm of trace (excludes via barrels)
+GHB: 33.60 mm of trace (excludes via barrels)
+GHC: 17.18 mm of trace (excludes via barrels)
+GLA: 23.11 mm of trace (excludes via barrels)
+GLB: 16.14 mm of trace (excludes via barrels)
+GLC: 12.69 mm of trace (excludes via barrels)
+USB_DP: 20.55 mm of trace (excludes via barrels)
+USB_DM: 19.13 mm of trace (excludes via barrels)
