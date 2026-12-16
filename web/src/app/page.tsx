@@ -73,6 +73,12 @@ export default function HomePage() {
             />
           ))}
         </div>
+        {/* not an element and not for sale: the open reference we keep, so it sits under the cards as a quiet bar */}
+        <a className="home-ref" href="https://kinepedia.com" target="_blank" rel="noopener noreferrer">
+          <span className="home-ref-name">Kinepedia</span>
+          <span className="home-ref-note">An open database of robot parts and the robots built from them. Every value says where it came from.</span>
+          <span className="home-ref-cta" aria-hidden="true">kinepedia.com ↗</span>
+        </a>
       </EarthriseCover>
     </div>
   );

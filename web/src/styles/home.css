@@ -89,6 +89,29 @@
   .eg-frog-line, .eg-frog-line line, .eg-frog-line rect, .eg-tang-wave, .eg-vcad-dim, .eg-vcad-box path, .eg-phyz-ball, .eg-phyz-shadow ellipse, .eg-ribt-bar { animation: none; stroke-dashoffset: 0; }
 }
 .home-tile-cta { margin-top: auto; font-family: var(--p-mono); font-size: 0.66rem; font-weight: 500; }
+/* the reference door: a quiet outlined bar under the cards, on their edges. Not a product, so no colour of its own */
+.home-ref {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  box-sizing: border-box;
+  width: min(100%, calc(5 * var(--door-card) + 4 * var(--door-gap)));
+  min-height: 3rem;
+  margin: var(--door-gap) auto 0;
+  padding: 0.8rem 0.6rem; /* the cards' own inner edge */
+  border: 1px solid var(--p-line-hi);
+  background: var(--p-surface);
+  color: var(--p-text);
+  text-align: left;
+  text-decoration: none;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.home-ref-name { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+.home-ref-note { flex: 1; font-size: 0.66rem; line-height: 1.4; color: var(--p-label); }
+.home-ref-cta { font-family: var(--p-mono); font-size: 0.66rem; font-weight: 500; white-space: nowrap; }
+.home-ref:hover { transform: translateY(-2px); border-color: var(--p-label); }
+.home-ref:focus-visible { outline: 2px solid var(--p-text); outline-offset: 2px; }
+@media (max-width: 40rem) { .home-ref { flex-wrap: wrap; } .home-ref-note { flex-basis: 100%; order: 3; } .home-ref-cta { margin-left: auto; } }
 
 .home-section {
   max-width: var(--h-max);
