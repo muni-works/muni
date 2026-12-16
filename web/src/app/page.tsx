@@ -54,6 +54,13 @@ export default function HomePage() {
             desk → shop → road → city → home → moon → mars → star
           </span>
         </Link>
+        {/* the open reference we keep: a second door in the vision bar's shape, without its orange */}
+        <a className="home-vision home-ref" href="https://kinepedia.com" target="_blank" rel="noopener noreferrer" aria-label="Kinepedia: an open database of robot parts and the robots built from them, every value sourced (opens kinepedia.com)">
+          <span>Kinepedia</span>
+          <span className="home-vision-meta" aria-hidden="true">
+            robot parts and the robots built from them, every value sourced ↗
+          </span>
+        </a>
         {/* what exists today, as cards from the paper's periodic table */}
         <div className="post-byline home-cta">
           {cards.map(({ e, href, blurb, cta, color }) => (
@@ -73,12 +80,6 @@ export default function HomePage() {
             />
           ))}
         </div>
-        {/* not an element and not for sale: the open reference we keep, so it sits under the cards as a quiet bar */}
-        <a className="home-ref" href="https://kinepedia.com" target="_blank" rel="noopener noreferrer">
-          <span className="home-ref-name">Kinepedia</span>
-          <span className="home-ref-note">An open database of robot parts and the robots built from them. Every value says where it came from.</span>
-          <span className="home-ref-cta" aria-hidden="true">kinepedia.com ↗</span>
-        </a>
       </EarthriseCover>
     </div>
   );
