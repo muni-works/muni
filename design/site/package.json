@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm --prefix .. run build",
+    "prebuild": "npm --prefix .. run build",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"

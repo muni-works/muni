@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import ComponentDemo from "../components/ComponentDemo.astro";
+import "../../../dist/pilot-light.css";
 ---
 
 <Base title="Components">
@@ -100,6 +101,22 @@ import ComponentDemo from "../components/ComponentDemo.astro";
       <span class="status-inline"><span class="status-dot dot-orange"></span> 1 yielding</span>
       <span class="status-inline"><span class="status-dot dot-red"></span> E-stop</span>
       <span class="status-inline"><span class="status-dot dot-muted"></span> 1 offline</span>
+    </ComponentDemo>
+  </section>
+
+  <section>
+    <h2 class="section-title">Pilot Light</h2>
+    <ComponentDemo label="States (design/PILOT-LIGHT.md)">
+      <span class="status-inline"><span class="pilot-light" data-state="off"></span> off</span>
+      <span class="status-inline"><span class="pilot-light" data-state="idle"></span> idle</span>
+      <span class="status-inline"><span class="pilot-light" data-state="warm"></span> warm (hover)</span>
+      <span class="status-inline"><span class="pilot-light" data-state="on"></span> on</span>
+      <span class="status-inline"><span class="pilot-light" data-state="alert"></span> alert</span>
+    </ComponentDemo>
+    <ComponentDemo label="Sizes">
+      <span class="status-inline"><span class="pilot-light" data-state="on"></span> sm 6px</span>
+      <span class="status-inline"><span class="pilot-light" data-state="on" data-size="md"></span> md 8px</span>
+      <span class="status-inline"><span class="pilot-light" data-state="on" data-size="lg"></span> lg 12px</span>
     </ComponentDemo>
   </section>
 

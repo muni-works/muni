@@ -1,3 +1,5 @@
+import type { PilotState } from "./PilotLight";
+
 type Status = "complete" | "active" | "pending" | "error" | "offline";
 
 interface StatusIndicatorProps {
@@ -12,6 +14,20 @@ const statusStyles: Record<Status, string> = {
   pending: "bg-fg-muted",
   error: "bg-red-600 animate-pulse",
   offline: "border border-fg-muted bg-transparent",
+};
+
+/**
+ * StatusIndicator is the square, task-status dot (complete/active/…).
+ * PilotLight is the round "this is on" dot. Where a status means "live",
+ * it maps onto a pilot light state; `complete` has no pilot equivalent
+ * (done is not alive). See design/PILOT-LIGHT.md, decision D-PL4.
+ */
+export const statusToPilot: Record<Status, PilotState | null> = {
+  complete: null,
+  active: "on",
+  pending: "idle",
+  error: "alert",
+  offline: "off",
 };
 
 export function StatusIndicator({

@@ -3,3 +3,4 @@ export { typography, fontFamily, fontSize, fontWeight, lineHeight, letterSpacing
 export { spacing, space, layout, component, maxWidth } from "./spacing";
 export { motion, duration, easing, spring, transition, keyframes } from "./motion";
 export { breakpoints, breakpoint, container } from "./breakpoints";
+export { pilot, flame, pilotColor, pilotSize, glow, pilotMotion, pilotKeyframes } from "./pilot";

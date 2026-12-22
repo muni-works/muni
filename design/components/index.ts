@@ -1,3 +1,4 @@
 export { Button } from "./Button";
 export { Card, CardHeader, CardBody, CardRow } from "./Card";
-export { StatusIndicator } from "./StatusIndicator";
+export { StatusIndicator, statusToPilot } from "./StatusIndicator";
+export { PilotLight, type PilotState } from "./PilotLight";

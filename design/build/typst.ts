@@ -35,6 +35,12 @@ export function buildTypst(): string {
   lines.push('#let muni-white = rgb("#FFFFFF")');
   lines.push("");
 
+  // Pilot light: the "on" dot (see design/PILOT-LIGHT.md). Print has no glow or breath.
+  lines.push("// Pilot light");
+  lines.push('#let muni-pilot = rgb("#ff6600")');
+  lines.push('#let muni-pilot-dot(size: 4.5pt) = box(baseline: -0.15em, circle(radius: size / 2, fill: muni-pilot, stroke: none))');
+  lines.push("");
+
   // Semantic
   lines.push("// Semantic colors");
   lines.push('#let muni-danger = rgb("#C41E3A")');
