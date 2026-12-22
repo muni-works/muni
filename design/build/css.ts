@@ -9,7 +9,7 @@ import { palette, semantic, theme, chart } from "../tokens/color";
 import { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing } from "../tokens/typography";
 import { space, layout, component, maxWidth } from "../tokens/spacing";
 import { duration, easing, transition } from "../tokens/motion";
-import { pilotVars } from "./pilot";
+import { pilotThemeVars, pilotVars } from "./pilot";
 
 function cssVar(name: string, value: string): string {
   return `  --${name}: ${value};`;
@@ -140,7 +140,7 @@ export function buildCSS(): string {
 
   // Pilot light (keyframes and classes live in pilot-light.css)
   lines.push("  /* Pilot light */");
-  lines.push(...pilotVars());
+  lines.push(...pilotVars("light"));
 
   lines.push("}");
   lines.push("");
@@ -157,6 +157,7 @@ export function buildCSS(): string {
   // Dark theme
   lines.push(".dark, [data-theme='dark'] {");
   lines.push("  /* Theme: dark */");
+  lines.push(...pilotThemeVars("dark"));
   for (const [name, value] of Object.entries(theme.dark)) {
     lines.push(cssVar(name, value));
   }
@@ -166,6 +167,7 @@ export function buildCSS(): string {
   // Prefer dark
   lines.push("@media (prefers-color-scheme: dark) {");
   lines.push("  :root:not([data-theme='light']) {");
+  lines.push(...pilotThemeVars("dark", "    "));
   for (const [name, value] of Object.entries(theme.dark)) {
     lines.push(`    --${name}: ${value};`);
   }

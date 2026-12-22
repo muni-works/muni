@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import ColorSwatch from "../components/ColorSwatch.astro";
+import { FLAME, product, themes } from "../../../tokens/foundation";
 
 const orangeScale = [
   { name: "orange-50", value: "oklch(0.97 0.02 47.604)" },
@@ -8,7 +9,7 @@ const orangeScale = [
   { name: "orange-200", value: "oklch(0.87 0.09 47.604)" },
   { name: "orange-300", value: "oklch(0.80 0.13 47.604)" },
   { name: "orange-400", value: "oklch(0.75 0.17 47.604)" },
-  { name: "orange-500", value: "oklch(0.705 0.213 47.604)" },
+  { name: "orange-500", value: FLAME },
   { name: "orange-600", value: "oklch(0.62 0.19 47.604)" },
   { name: "orange-700", value: "oklch(0.54 0.16 47.604)" },
   { name: "orange-800", value: "oklch(0.45 0.13 47.604)" },
@@ -31,17 +32,17 @@ const stoneScale = [
 ];
 
 const semanticColors = [
-  { name: "danger", value: "oklch(0.467 0.186 18.5)", hex: "#C41E3A" },
-  { name: "warning", value: "oklch(0.705 0.213 47.604)", hex: "#ff6600" },
+  { name: "danger", value: themes.dark.fault, hex: themes.dark.fault },
+  { name: "warning", value: FLAME, hex: FLAME },
   { name: "info", value: "oklch(0.546 0.215 264)", hex: "#2563EB" },
   { name: "success", value: "oklch(0.723 0.191 149)", hex: "#22c55e" },
 ];
 
 const chartColors = [
-  { name: "chart-1", value: "oklch(0.705 0.213 47.604)" },
+  { name: "chart-1", value: FLAME },
   { name: "chart-2", value: "oklch(0.75 0.20 195)" },
   { name: "chart-3", value: "oklch(0.82 0.19 85)" },
-  { name: "chart-4", value: "oklch(0.68 0.22 300)" },
+  { name: "chart-4", value: product.ribt },
   { name: "chart-5", value: "oklch(0.72 0.21 25)" },
 ];
 ---
@@ -65,7 +66,7 @@ const chartColors = [
       </div>
       <div class="brand-block brand-orange">
         <span class="brand-label">Safety Orange</span>
-        <span class="brand-value">oklch(0.705 0.213 47.604)</span>
+        <span class="brand-value">{FLAME}</span>
       </div>
       <div class="brand-block brand-white">
         <span class="brand-label">White</span>
@@ -163,7 +164,7 @@ const chartColors = [
     color: oklch(1 0 0);
   }
   .brand-orange {
-    background: oklch(0.705 0.213 47.604);
+    background: var(--orange);
     color: oklch(0 0 0);
   }
   .brand-white {
@@ -269,7 +270,7 @@ const chartColors = [
   }
   .theme-cta {
     display: inline-block;
-    background: oklch(0.705 0.213 47.604);
+    background: var(--orange);
     color: oklch(0 0 0);
     padding: 8px 16px;
     font-size: 12px;

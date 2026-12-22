@@ -11,17 +11,32 @@
  */
 
 // ── The flame ────────────────────────────────────────────────────────────────
-// One orange. [muni] #ff6600 rather than muon's #ff6a00: it is the logo,
-// the badj silk, the web and the video brand already (decision S1).
+// One orange, written once. Every other orange in tokens/, build/ and dist/ is
+// computed from this line, so changing it changes every medium. Run
+// `npm run build && npm run check` afterwards: check fails if a shade loses contrast.
+// Two things cannot follow by themselves: the print references below, and the
+// logo SVGs in assets/logos (static files).
+export const FLAME = "#ff6600";
+
+const mix = (hex: string, to: 0 | 255, amount: number) =>
+  "#" +
+  [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16))
+    .map((c) => Math.round(c + (to - c) * amount).toString(16).padStart(2, "0"))
+    .join("");
+const darken = (amount: number) => mix(FLAME, 0, amount);
+const lighten = (amount: number) => mix(FLAME, 255, amount);
+
 export const flame = {
-  dark: "#ff6600", // on warm black: 7.15:1 against black ink
-  light: "#d45500", // on paper: 3.6:1 as a shape (WCAG 1.4.11)
-  hc: "#ff7a1a",
-  press: { dark: "#e05a00", light: "#b84a00", hc: "#ff6a00" },
+  dark: FLAME, // on warm black: 7.15:1 against black ink
+  light: darken(0.167), // #d45500 on paper: 3.6:1 as a shape (WCAG 1.4.11)
+  hc: lighten(0.12),
+  press: { dark: darken(0.12), light: darken(0.278), hc: FLAME },
   // Orange as text exists only as the caret of the focused input.
-  caret: { dark: "#ff8a1f", light: "#9a3e00", hc: "#ff9a40" },
+  caret: { dark: lighten(0.2), light: darken(0.396), hc: lighten(0.3) },
   ink: "#000000", // what sits on the flame
   // Physical references for non-screen media (approximate; proof before use).
+  // Set by hand: re-match these if FLAME changes.
   print: { cmyk: "0 70 100 0", pantone: "Pantone 1505 C (nearest; proof)" },
 } as const;
 
@@ -36,7 +51,7 @@ export const themes = {
     "line-hi": "#4a3a2a", // box outlines (non-text)
     text: "#e8e1d2",
     label: "#a08d70", // dim labels, still AA
-    faint: "#6b5a44", // disabled glyphs only, exempt
+    faint: "#6b5a44", // disabled glyphs, and the idle light (OPEN: idle grey, D-PL8)
     sel: flame.dark,
     "sel-press": flame.press.dark,
     "sel-ink": flame.ink,
@@ -94,7 +109,7 @@ export type Role = keyof (typeof themes)["dark"];
 // Product families have a neon each. Neon is identity (names, covers, hero art),
 // never status: a family colour on a readout would read as ok/warn/fault.
 export const neon = {
-  orange: "#ff5f00", // the flame in neon contexts; see decision S1
+  orange: FLAME, // there is one orange, neon or not (S1)
   yellow: "#ffd400",
   red: "#ff2052",
   cyan: "#00f0ff",
@@ -163,7 +178,7 @@ export const motion = {
   ms: { select: 80, overlay: 140, toast: 140, column: 180, workspace: 220 },
   out: 0, // exits are instant
   overlaySlide: "4px",
-  breath: { ms: 3200, ease: "ease-in-out" }, // the live pilot light, nothing else
+  breath: { ms: 3200, ease: "ease-in-out" }, // the live pilot light, nothing else (OPEN: the vision post art)
   never: ["readout values", "text", "faults", "layout", "orange outside selection"],
 } as const;
 

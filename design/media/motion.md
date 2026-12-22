@@ -7,9 +7,11 @@ Covers anything that changes over time: UI motion, the logo animation, launch fi
 - **One curve:** `cubic-bezier(0.2, 0, 0, 1)` (ease-out). There are no springs, no bounce and no ease-in-out, with one exception: the pilot light's breath.
 - **Durations:** select 80 ms, overlay and toast 140 ms (plus a 4 px slide from the anchor), column 180 ms, workspace 220 ms. Exits are instant.
 - **Never animate** readout values, text, faults, layout or orange outside selection. Page loads don't animate.
-- **The breath:** 3.2 s, ease-in-out, shadow only. It is reserved for the live pilot light, on screen or in hardware.
-- **Reduced motion** sets every duration to 0 and stops the breath at full.
+- **The breath:** 3.2 s, ease-in-out, shadow only. It is reserved for the live pilot light, on screen or in hardware. It is the only looping motion in the interface.
+- **Faults never move.** An error light is steady.
+- **Reduced motion** stops everything: every duration is 0, the breath holds at full, loaders stop. **OPEN** (O4): where a stopped loader's light rests. Placeholder: the middle.
 - **Hero canvases** (Earthrise, the Dyson swarm) are allowed to move, as art. They stop under reduced motion.
+- **OPEN** (O2): the vision post's drawings fade slowly (6 s for orange shapes in Part I; 5, 4 and 2.6 s elsewhere). They either keep that as artwork or stop. 6 s is not a second system timing.
 
 v1 `tokens/motion.ts` (Tailwind easings, springs, 100–700 ms) is legacy.
 

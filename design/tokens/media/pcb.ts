@@ -3,6 +3,10 @@
  * Sources: badj FAB_README.md, limb-controller set_finish.py, torc A23–A25,
  * electronics/STANDARD.md (deleted; recovered from rose 67474a4). See media/pcb.md.
  */
+import { FLAME } from "../foundation";
+
+const silkFlame = FLAME.toUpperCase();
+
 export const board = {
   mask: { name: "matte black", kicad: "Black", hex: "#121316" },
   finish: "ENIG",
@@ -10,7 +14,7 @@ export const board = {
   // (the flame) is a per-board request, confirmed with the CM (decision P1).
   silk: {
     standard: { name: "white", kicad: "White", hex: "#FFFFFF" },
-    flame: { name: "muni orange", kicad: "#FF6600FF", hex: "#FF6600" },
+    flame: { name: "muni orange", kicad: `${silkFlame}FF`, hex: silkFlame },
   },
   // Copper as art: the logo and phase letters as bare ENIG through mask openings.
   copperArt: { name: "bare ENIG", hex: "#D9A84C" },

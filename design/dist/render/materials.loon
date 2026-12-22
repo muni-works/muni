@@ -8,7 +8,7 @@
 [material "pl_enig" 0.694 0.392 0.072 1.0 0.30]  ; #D9A84C
 [material "pl_bg_paper" 0.896 0.855 0.776 0.0 0.90]  ; #f3eee4
 [material "pl_bg_dark" 0.003 0.003 0.002 0.0 0.90]  ; #0b0907
-[material "pl_neon_orange" 1.000 0.114 0.000 0.0 0.50]  ; #ff5f00
+[material "pl_neon_orange" 1.000 0.133 0.000 0.0 0.50]  ; #ff6600
 [material "pl_neon_yellow" 1.000 0.658 0.000 0.0 0.50]  ; #ffd400
 [material "pl_neon_red" 1.000 0.014 0.084 0.0 0.50]  ; #ff2052
 [material "pl_neon_cyan" 0.000 0.871 1.000 0.0 0.50]  ; #00f0ff

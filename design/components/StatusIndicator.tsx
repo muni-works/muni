@@ -10,9 +10,10 @@ interface StatusIndicatorProps {
 
 const statusStyles: Record<Status, string> = {
   complete: "bg-green-500",
-  active: "bg-orange-500 animate-pulse",
+  // OPEN (D-PL4): whether "in progress" pulses, breathes or holds still.
+  active: "bg-primary animate-pulse motion-reduce:animate-none",
   pending: "bg-fg-muted",
-  error: "bg-red-600 animate-pulse",
+  error: "bg-danger", // steady: faults never pulse
   offline: "border border-fg-muted bg-transparent",
 };
 
@@ -41,7 +42,7 @@ export function StatusIndicator({
     <div className="inline-flex items-center gap-2">
       <span className={`${dotSize} ${statusStyles[status]}`} />
       {label && (
-        <span className="text-sm">{label}</span>
+        <span className={`text-sm ${status === "error" ? "text-danger" : ""}`.trim()}>{label}</span>
       )}
     </div>
   );

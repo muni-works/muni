@@ -59,7 +59,7 @@ Outputs: `dist/terminal/` contains ghostty, alacritty, kitty and Xresources them
 | 15 | `#a08d70` | label |
 
 - **Orange is deliberately not in the 16,** so no third-party program can paint the flame.
-- **Selection** is truecolor `\e[48;2;255;102;0m` with black ink. When `COLORTERM` isn't truecolor, fall back to reverse video (`\e[7m`).
+- **Selection** is truecolor `\e[48;2;255;102;0m` (generated from `FLAME`) with black ink. When `COLORTERM` isn't truecolor, fall back to reverse video (`\e[7m`).
 - **CLI output** (Rust crates owo-colors, crossterm, nu-ansi-term): use the role mapping in `tokens/media/terminal.ts` (`cliRoles`).
   - Healthy output is uncoloured. Only exceptions get colour. Respect `NO_COLOR`.
   - Progress is cell bars `▁…█`. On/off is `■ □`. The trust glyphs are `■ ● ◐ ○`.

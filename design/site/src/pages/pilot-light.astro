@@ -3,13 +3,14 @@
 // Standalone (not the v1 Base layout): it is styled only by dist/system.css.
 import "../../../dist/system.css";
 import "../../../dist/pilot-light.css";
-import { themes, neon, product, family, type, motion, glyphs } from "../../../tokens/foundation";
+import { flame, themes, product, family, type, motion, glyphs } from "../../../tokens/foundation";
 import { ansi } from "../../../tokens/media/terminal";
 import { board, titleBlock } from "../../../tokens/media/pcb";
 import { body, cmf, lights } from "../../../tokens/media/industrial";
 import { renderPalette, toLinear } from "../../../tokens/media/render";
 import logo from "../../../assets/logos/muni-logo-dark.svg?raw";
 
+const goldLogo = logo.replace(/#[0-9a-f]{6}/gi, board.copperArt.hex);
 const roles = ["bg", "surface", "raised", "line", "line-hi", "text", "label", "faint", "sel", "ok", "warn", "fault", "info"] as const;
 const media = [
   ["identity", "logo, wordmark, icon"],
@@ -37,7 +38,7 @@ const media = [
     <main>
       <header class="hero">
         <div class="logo" set:html={logo} />
-        <p class="caps">Muni design system · proposal</p>
+        <p class="caps">Muni design system · draft</p>
         <h1>Pilot Light</h1>
         <p class="lede">
           One system for every medium Muni works in. A dark, warm, quiet room with exactly one flame in it.
@@ -136,7 +137,7 @@ const media = [
 <span style={`color:${ansi[8]}`}>│</span> <span style={`color:${ansi[3]}`}>cooling    needs a look: fan 2 at 31 %</span>
 <span style={`color:${ansi[8]}`}>│</span> <span style={`color:${ansi[1]}`}>j4         failed: encoder lost</span>
 <span style={`color:${ansi[8]}`}>│</span> <span style={`color:${ansi[6]}`}>uplink     syncing 12 MB</span>
-<span style={`color:${ansi[8]}`}>└─</span> <span class="tsel"> restart j4 </span> <span style={`color:${ansi[15]}`}>›</span> details</pre>
+<span style={`color:${ansi[8]}`}>└─</span> <span style={`background:${flame.dark};color:${flame.ink}`}> restart j4 </span> <span style={`color:${ansi[15]}`}>›</span> details</pre>
         <div class="ansi">{ansi.map((c, i) => <span style={`background:${c}`} title={`${i} ${c}`}>{i}</span>)}</div>
       </section>
 
@@ -148,7 +149,7 @@ const media = [
               {titleBlock.map((l, i) => <div style={i ? "font-size:11px" : "font-size:15px"}>{["MUNI · BADJ", "REV A1", "CODE FEEAC9F", "4L · 1.6MM · ENIG / BLK"][i]}</div>)}
               <div class="snbox">SN ________</div>
             </div>
-            <div class="goldlogo" set:html={logo.replaceAll("#ff6600", board.copperArt.hex)} />
+            <div class="goldlogo" set:html={goldLogo} />
           </div>
           <div class="pcb" style={`background:${board.mask.hex}`}>
             <div class="silk" style={`color:${board.silk.flame.hex}`}>
@@ -164,12 +165,12 @@ const media = [
         <h2 class="caps">Industrial · two body tones, one accent at the working end</h2>
         <div class="swatches">
           {Object.entries(body).map(([k, v]) => (<div class="sw"><div class="chip big" style={`background:${v.hex}`} /><code>{k}</code><code class="dim">{v.hex} · {v.finish}</code></div>))}
-          <div class="sw"><div class="chip big" style="background:#ff6600" /><code>accent</code><code class="dim">#ff6600 · approved sample</code></div>
+          <div class="sw"><div class="chip big" style={`background:${flame.dark}`} /><code>accent</code><code class="dim">{flame.dark} · approved sample</code></div>
         </div>
         <table class="lights">
           {lights.map((l) => (
             <tr>
-              <td><span class={`lamp ${l.pattern.startsWith("breath") ? "breathe" : ""}`} style={`background:${l.colour.includes("#") ? l.colour.split(" ").pop() : l.colour === "red" ? "#ff5a4a" : l.colour === "white" ? "#fff" : "transparent"}`} /></td>
+              <td><span class={`lamp ${l.pattern.startsWith("breath") ? "breathe" : ""}`} style={`background:${l.colour.includes("#") ? l.colour.split(" ").pop() : l.colour === "red" ? themes.dark.fault : l.colour === "white" ? "#fff" : "transparent"}`} /></td>
               <td>{l.state}</td><td class="dim">{l.colour}</td><td class="mono dim">{l.pattern}</td>
             </tr>
           ))}
@@ -191,7 +192,7 @@ const media = [
       <section>
         <h2 class="caps">Motion · one curve</h2>
         <p class="mono">{motion.ease} · {Object.entries(motion.ms).map(([k, v]) => `${k} ${v}ms`).join(" · ")} · exits instant</p>
-        <p class="dim">Never animated: {motion.never.join(", ")}. The live pilot light breathes at 3.2 s. Nothing else moves.</p>
+        <p class="dim">Never animated: {motion.never.join(", ")}. The live pilot light breathes at 3.2 s. Nothing else in the interface moves.</p>
       </section>
 
       <section>
@@ -236,7 +237,6 @@ const media = [
   .row { display: flex; gap: 32px; flex-wrap: wrap; }
   .cell { display: flex; align-items: center; gap: 10px; font: 13px var(--pl-mono); color: var(--pl-label); }
   .term { background: #0b0907; color: #e8e1d2; font: 13px/1.55 var(--pl-mono); margin: 0; white-space: pre; overflow-x: auto; }
-  .tsel { background: #ff6600; color: #000; }
   .ansi { display: grid; grid-template-columns: repeat(16, 1fr); margin-top: 8px; }
   .ansi span { font: 10px var(--pl-mono); padding: 10px 0 2px 4px; color: #888; }
   .pcbrow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }

@@ -25,7 +25,7 @@ One continuous stroke writes `muni`, and the **i-dot is the flame.** The mark is
 | ground | mark | i-dot |
 |---|---|---|
 | dark (`#0b0907`, black, matte black mask) | `#ff6600` (the primary use) | `#ff6600` |
-| paper / light | `#1a140e` | `#d45500`. The dot keeps the flame |
+| paper / light | `#1a140e` | `#d45500`, the flame's light-background shade |
 | orange | `#000000` | `#000000` |
 | one-colour (silk, laser, emboss, fax) | single colour | same colour |
 | copper | bare ENIG, gold footprint | same |

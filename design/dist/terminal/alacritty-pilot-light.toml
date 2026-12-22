@@ -3,7 +3,7 @@
 background = "#0b0907"
 foreground = "#e8e1d2"
 [colors.cursor]
-cursor = "#ff8a1f"
+cursor = "#ff8533"
 text = "#0b0907"
 [colors.selection]
 background = "#ff6600"

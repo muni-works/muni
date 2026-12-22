@@ -18,7 +18,7 @@
   --pl-dur-toast: 140ms;
   --pl-dur-column: 180ms;
   --pl-dur-workspace: 220ms;
-  --pl-neon-orange: #ff5f00;
+  --pl-neon-orange: #ff6600;
   --pl-neon-yellow: #ffd400;
   --pl-neon-red: #ff2052;
   --pl-neon-cyan: #00f0ff;
@@ -28,7 +28,7 @@
   --pl-family-world: #00f0ff;
   --pl-family-body: #ff2052;
   --pl-family-power: #ffd400;
-  --pl-family-mind: #ff5f00;
+  --pl-family-mind: #ff6600;
   --pl-family-silicon: #a08d70;
   --pl-product-tang: #ffd400;
   --pl-product-vcad: #ff2052;
@@ -46,7 +46,7 @@
   --pl-sel: #ff6600;
   --pl-sel-press: #e05a00;
   --pl-sel-ink: #000000;
-  --pl-caret: #ff8a1f;
+  --pl-caret: #ff8533;
   --pl-ok: #4fd88a;
   --pl-warn: #e9c84a;
   --pl-fault: #ff5a4a;
@@ -106,10 +106,10 @@
   --pl-text: #ffffff;
   --pl-label: #ece5d8;
   --pl-faint: #a0805e;
-  --pl-sel: #ff7a1a;
-  --pl-sel-press: #ff6a00;
+  --pl-sel: #ff781f;
+  --pl-sel-press: #ff6600;
   --pl-sel-ink: #000000;
-  --pl-caret: #ff9a40;
+  --pl-caret: #ff944d;
   --pl-ok: #5cff9a;
   --pl-warn: #ffe066;
   --pl-fault: #ff7070;
@@ -127,10 +127,10 @@
     --pl-text: #ffffff;
     --pl-label: #ece5d8;
     --pl-faint: #a0805e;
-    --pl-sel: #ff7a1a;
-    --pl-sel-press: #ff6a00;
+    --pl-sel: #ff781f;
+    --pl-sel-press: #ff6600;
     --pl-sel-ink: #000000;
-    --pl-caret: #ff9a40;
+    --pl-caret: #ff944d;
     --pl-ok: #5cff9a;
     --pl-warn: #ffe066;
     --pl-fault: #ff7070;

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsx build/index.ts",
+    "sync:web": "tsx build/index.ts --web",
     "dev": "tsx watch build/index.ts",
     "check": "tsx build/check.ts"
   },

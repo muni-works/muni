@@ -3,22 +3,51 @@
 :root {
   --pilot-flame: #ff6600;
   --pilot-warm: #ff6600aa;
-  --pilot-idle: oklch(0.553 0.013 58.071 / 35%);
+  --pilot-idle: #6b5a44;
   --pilot-alert: #ff5a4a;
-  --pilot-off-border: oklch(0.553 0.013 58.071 / 35%);
-  --pilot-size-sm: 6px;
-  --pilot-size-md: 8px;
-  --pilot-size-lg: 12px;
-  --pilot-size-ring: 2px;
+  --pilot-off-border: #6b5a44;
   --pilot-glow-high: 0 0 0 2px #ff660026, 0 0 10px 1px #ff6600aa;
   --pilot-glow-low: 0 0 0 2px #ff660014, 0 0 6px 0 #ff660066;
   --pilot-glow-warm: 0 0 6px #ff660066;
   --pilot-glow-alert: 0 0 0 2px #ff5a4a26, 0 0 10px 1px #ff5a4aaa;
   --pilot-glow-none: none;
+  --pilot-size-sm: 6px;
+  --pilot-size-md: 8px;
+  --pilot-size-lg: 12px;
+  --pilot-size-ring: 2px;
   --pilot-breath: 3.2s;
   --pilot-breath-ease: ease-in-out;
   --pilot-change: 0.2s;
   --pilot-change-ease: ease;
+}
+
+/* On light, a darker flame that clears 3:1. Follows the OS unless the page picks a theme:
+   a page that is always dark must set data-theme="dark" (or .dark) on <html>. */
+[data-theme="light"] {
+  --pilot-flame: #d45500;
+  --pilot-warm: #d45500aa;
+  --pilot-idle: #8a7a64;
+  --pilot-alert: #c42020;
+  --pilot-off-border: #8a7a64;
+  --pilot-glow-high: 0 0 0 2px #d4550026, 0 0 10px 1px #d45500aa;
+  --pilot-glow-low: 0 0 0 2px #d4550014, 0 0 6px 0 #d4550066;
+  --pilot-glow-warm: 0 0 6px #d4550066;
+  --pilot-glow-alert: 0 0 0 2px #c4202026, 0 0 10px 1px #c42020aa;
+  --pilot-glow-none: none;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme], .dark) {
+    --pilot-flame: #d45500;
+    --pilot-warm: #d45500aa;
+    --pilot-idle: #8a7a64;
+    --pilot-alert: #c42020;
+    --pilot-off-border: #8a7a64;
+    --pilot-glow-high: 0 0 0 2px #d4550026, 0 0 10px 1px #d45500aa;
+    --pilot-glow-low: 0 0 0 2px #d4550014, 0 0 6px 0 #d4550066;
+    --pilot-glow-warm: 0 0 6px #d4550066;
+    --pilot-glow-alert: 0 0 0 2px #c4202026, 0 0 10px 1px #c42020aa;
+    --pilot-glow-none: none;
+  }
 }
 
 @keyframes pilot-breathe {

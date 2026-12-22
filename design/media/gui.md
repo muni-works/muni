@@ -17,7 +17,7 @@ A coarse pointer selects tablet density automatically. Padding is 1 cell, and gr
 
 ## The focus path
 
-- **Selection** is a solid `sel` fill with `sel-ink` (black) text and no outline. In the TUI it's truecolor `48;2;255;102;0`, with reverse video as the fallback.
+- **Selection** means "here", so it is the one place orange is a solid fill: a `sel` fill with `sel-ink` (black) text and no outline. In the TUI it's truecolor `48;2;255;102;0` (generated from `FLAME`), with reverse video as the fallback.
 - **Two orange marks** may appear only when they are nested on the same path: the focused window's strip and the selected row inside it.
 - **Orange text** is the caret of the focused input and nothing else.
 - **Glow** goes only on the focused window's edge, in the GUI only. The TUI and hc mode have none.
@@ -29,11 +29,13 @@ A coarse pointer selects tablet density automatically. Padding is 1 cell, and gr
 | rest | text on bg |
 | hover / focus | `sel` fill, black ink; 80ms in, instant out |
 | pressed | `sel-press` |
-| on | ■ marker or an inverted text block. Never orange (only the pilot light dot may mean "on", and only outside the focus path; S3) |
+| on | ■ marker or an inverted text block. Never orange (only the pilot light dot may mean "alive", and only outside the focus path; S3) |
 | off | □ |
 | disabled | `faint` glyphs plus a reason, in words |
 | destructive | press once to arm (the label changes to say what will happen), press again to commit; disarms after 4s |
-| fault | `fault` edge, ▞▞▞▞ hazard stripe, a FAULT block. Steady: never fades, pulses or auto-dismisses. Takes focus. |
+| fault | `fault` edge, ▞▞▞▞ hazard stripe, a FAULT block. Steady: never fades, pulses or auto-dismisses. Takes focus. `#ff5a4a` on dark, `#c42020` on light. |
+| idle light | one warm grey, value **OPEN** (O3; `#6b5a44` for now) |
+| main button | **OPEN** (O1): may one per page be orange at rest? |
 
 ## Controls
 
@@ -49,11 +51,11 @@ On/off is ■/□, never an iOS-style switch. Sliders are a 1px track with a cel
   - GUI: may draw lines, but on the cell grid, with hairline axes in `line`.
   - Series: the first series is `text`, then `label`. Status colours appear only to mean status. Product neons are used only when the series *are* products.
   - Never orange, unless the series is the one you're focused on.
-- **Robots and arms.** Machine state mirrors the hardware light language in industrial.md: steady = operating, slow breath = yielding / standby, red steady = E-stop. The on-screen machine pilot light uses the same states as the physical one.
+- **Robots and arms.** Machine state mirrors the hardware light language in industrial.md: steady = operating, 3.2 s breath = standby, red steady = fault or e-stop. The on-screen machine pilot light uses the same states as the physical one.
 
 ## Accessibility
 
-Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0. Status is never shown by colour alone: there is always a word or glyph.
+Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0 and stops every loop; lights stay lit. Where a stopped loader rests is **OPEN** (O4). Status is never shown by colour alone: there is always a word or glyph.
 
 ## Components
 
@@ -63,10 +65,10 @@ Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to
 
 | product | state |
 |---|---|
-| muon shell, muon-tty | the source of these rules. `muon-tty/src/theme.rs` and the ghostty theme still use pre-Pilot-Light "command-center" values (bg `#070605`, accent `#ff8a1f`); they should read `[warm]` |
-| vcad app | own system: Inter + Berkeley Mono, radii 3–20px, `#F92672`. Its brand spec (zero radius, hairlines, `#F25C1F`) is close to Pilot Light (S7) |
+| muon shell, muon-tty | the source of these rules. `muon-tty/src/theme.rs` and the ghostty theme still use pre-Pilot-Light "command-center" values (bg `#070605`, accent `#ff8a1f`, which is not Muni's flame); they should read `[warm]` |
+| vcad app | own system: Inter + Berkeley Mono, radii 3–20px, accent `#F92672`, a pink-red. Its brand spec (zero radius, hairlines, orange `#F25C1F`) is close to Pilot Light (S7) |
 | frog (iOS, macOS) | Apple-native, green accent: intentionally off-system (G1) |
-| design-site StatusIndicator | square, but pulses on error, which breaks the fault rule (D-PL4) |
+| StatusIndicator | square; errors are steady. "In progress" still pulses, which is open (D-PL4) |
 
 ## Decisions
 

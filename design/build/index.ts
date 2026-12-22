@@ -40,10 +40,13 @@ for (const { name, build } of outputs) {
   console.log(`  ${name} (${bytes} bytes)`);
 }
 
-// Sync the pilot light into web/: chrome.css (shared by the Next site and the
-// shop) imports it, and Vercel builds web/ without this package.
-const webCopy = join(__dirname, "..", "..", "web", "src", "styles", "pilot-light.css");
-writeFileSync(webCopy, buildPilotCSS(), "utf-8");
-console.log("  → web/src/styles/pilot-light.css");
+// Copy the pilot light into web/ only when asked (npm run sync:web). Vercel builds
+// web/ without this package, so the site needs its own copy once it adopts the
+// tokens; until then a normal build must not touch the live site.
+if (process.argv.includes("--web")) {
+  const webCopy = join(__dirname, "..", "..", "web", "src", "styles", "pilot-light.css");
+  writeFileSync(webCopy, buildPilotCSS(), "utf-8");
+  console.log("  → web/src/styles/pilot-light.css");
+}
 
 console.log(`\nDone — ${outputs.length} files written to dist/`);

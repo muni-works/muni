@@ -10,7 +10,7 @@
   --color-orange-200: oklch(0.87 0.09 47.604);
   --color-orange-300: oklch(0.80 0.13 47.604);
   --color-orange-400: oklch(0.75 0.17 47.604);
-  --color-orange-500: oklch(0.705 0.213 47.604);
+  --color-orange-500: #ff6600;
   --color-orange-600: oklch(0.62 0.19 47.604);
   --color-orange-700: oklch(0.54 0.16 47.604);
   --color-orange-800: oklch(0.45 0.13 47.604);
@@ -69,15 +69,17 @@
   --color-surface-raised: var(--surface-raised, oklch(1 0 0));
   --color-border: var(--border, oklch(0.869 0.005 106.424));
   --color-border-muted: var(--border-muted, oklch(0.923 0.003 106.424));
-  --color-primary: var(--primary, oklch(0.705 0.213 47.604));
+  --color-primary: var(--primary, #d45500);
   --color-primary-fg: var(--primary-fg, oklch(0 0 0));
   --color-ring: var(--ring, oklch(0.87 0.09 47.604));
+  --color-danger: var(--danger, #c42020);
+  --color-danger-fg: var(--danger-fg, oklch(1 0 0));
 
   /* Chart */
-  --color-chart-1: oklch(0.705 0.213 47.604);
+  --color-chart-1: #ff6600;
   --color-chart-2: oklch(0.75 0.20 195);
   --color-chart-3: oklch(0.82 0.19 85);
-  --color-chart-4: oklch(0.68 0.22 300);
+  --color-chart-4: #b388ff;
   --color-chart-5: oklch(0.72 0.21 25);
 
   /* Typography */

@@ -14,7 +14,7 @@
   sel: rgb("#ff6600"),
   sel-press: rgb("#e05a00"),
   sel-ink: rgb("#000000"),
-  caret: rgb("#ff8a1f"),
+  caret: rgb("#ff8533"),
   ok: rgb("#4fd88a"),
   warn: rgb("#e9c84a"),
   fault: rgb("#ff5a4a"),
@@ -43,7 +43,7 @@
 #let pl-flame = rgb("#ff6600")
 #let pl-flame-light = rgb("#d45500")
 #let pl-neon = (
-  orange: rgb("#ff5f00"),
+  orange: rgb("#ff6600"),
   yellow: rgb("#ffd400"),
   red: rgb("#ff2052"),
   cyan: rgb("#00f0ff"),
@@ -55,7 +55,7 @@
   world: rgb("#00f0ff"),
   body: rgb("#ff2052"),
   power: rgb("#ffd400"),
-  mind: rgb("#ff5f00"),
+  mind: rgb("#ff6600"),
   silicon: rgb("#a08d70"),
 )
 #let pl-product = (

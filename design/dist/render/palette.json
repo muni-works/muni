@@ -8,7 +8,7 @@
     "enig": "#D9A84C",
     "bg-paper": "#f3eee4",
     "bg-dark": "#0b0907",
-    "neon-orange": "#ff5f00",
+    "neon-orange": "#ff6600",
     "neon-yellow": "#ffd400",
     "neon-red": "#ff2052",
     "neon-cyan": "#00f0ff",
@@ -58,7 +58,7 @@
     ],
     "neon-orange": [
       1,
-      0.1144,
+      0.1329,
       0
     ],
     "neon-yellow": [

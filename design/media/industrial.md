@@ -31,7 +31,7 @@ Covers the machines: Rose, the limbs (lymb), tools (gryp, chuk), Kywy, the corte
 
 Approve against a printed Pantone 1505 C reference under D50 light. Record the approved sample's supplier code in `cmf.json` (I1).
 
-**Family colourways** (cortex heads, product variants): the neon goes on the accent part only. Make `#39ff14`, world `#00f0ff`, body `#ff2052`, power `#ffd400`, mind `#ff6600`, silicon `#4d4d4f`.
+**Family colourways** (cortex heads, product variants): the neon goes on the accent part only. Make `#39ff14`, world `#00f0ff`, body `#ff2052`, power `#ffd400`, mind the flame, silicon `#4d4d4f`.
 
 ## Light language
 
@@ -43,7 +43,7 @@ Every machine speaks the same light, and every screen mirrors it (gui.md).
 | **standby: alive, ready** | flame | **breath 3.2 s ease-in-out.** The pilot light: the tip stays lit while the machine sleeps |
 | operating | flame | steady |
 | needs attention | yellow `#e9c84a` | steady |
-| fault | red `#ff5a4a` | steady. It never breathes, and any screen shows it as a word |
+| fault | red `#ff5a4a` (the one alert red) | steady. It never breathes, and any screen shows it as a word |
 | e-stop | red | steady. Physical button: red mushroom on a yellow ground (ISO 13850) |
 | camera or mic live | white | steady, wired in hardware, cannot be overridden by software |
 

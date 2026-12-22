@@ -13,7 +13,7 @@
 #let muni-pilot-dot(size: 4.5pt) = box(baseline: -0.15em, circle(radius: size / 2, fill: muni-pilot, stroke: none))
 
 // Semantic colors
-#let muni-danger = rgb("#C41E3A")
+#let muni-danger = rgb("#c42020")
 #let muni-note = rgb("#2563EB")
 #let muni-success = rgb("#22c55e")
 #let muni-warning = rgb("#ff6600")
