@@ -1,5 +1,7 @@
 # Blower System CAD Specification
 
+> **Archived with the BVR rover. Not a current product: don't build or buy from this page.** See [ARCHIVE.md](../ARCHIVE.md).
+
 **Document Version:** 1.0
 **Date:** 2026-01-14
 **Status:** Draft

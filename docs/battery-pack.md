@@ -1,5 +1,7 @@
 # Custom 21700 Battery Pack
 
+> **Archived with the BVR rover. Not a current product: don't build or buy from this page.** See [ARCHIVE.md](../ARCHIVE.md).
+
 Spec for a 48 V-class pack to replace the Towntube, targeting roughly 2× capacity with two packs per rover.
 
 ## Goals

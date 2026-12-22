@@ -1,5 +1,7 @@
 # Rover Rack
 
+> **Archived with the BVR rover. Not a current product: don't build or buy from this page.** See [ARCHIVE.md](../../ARCHIVE.md).
+
 The rover electronics are mounted in a custom 10" rack built from 2020 aluminum
 extrusion. This provides a modular, rugged enclosure that integrates with the
 rover chassis.
