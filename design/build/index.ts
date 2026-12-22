@@ -11,6 +11,8 @@ import { buildCSS } from "./css";
 import { buildTailwind } from "./tailwind";
 import { buildTypst } from "./typst";
 import { buildPilotCSS } from "./pilot";
+import { buildMedia } from "./media";
+import { buildSystemCSS, buildSystemTypst, buildTerminal, buildDTCG } from "./system";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const distDir = join(__dirname, "..", "dist");
@@ -22,11 +24,17 @@ const outputs = [
   { name: "tailwind-theme.css", build: buildTailwind },
   { name: "tokens.typ", build: buildTypst },
   { name: "pilot-light.css", build: buildPilotCSS },
+  { name: "system.css", build: buildSystemCSS },
+  { name: "system.typ", build: buildSystemTypst },
+  { name: "tokens.json", build: buildDTCG },
+  ...Object.entries(buildMedia()).map(([name, content]) => ({ name, build: () => content })),
+  ...Object.entries(buildTerminal()).map(([name, content]) => ({ name, build: () => content })),
 ];
 
 for (const { name, build } of outputs) {
   const content = build();
   const path = join(distDir, name);
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, content, "utf-8");
   const bytes = Buffer.byteLength(content);
   console.log(`  ${name} (${bytes} bytes)`);

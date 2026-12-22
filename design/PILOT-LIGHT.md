@@ -2,7 +2,7 @@
 
 The Muni design treatment for "one flame": a single orange mark in a dark, warm, quiet room. This document covers what the flame means, how it is built, the tokens and component that implement it, where it appears, and the open decisions.
 
-Values: `tokens/pilot.ts`. CSS export: `dist/pilot-light.css` (built by `npm run build`, synced to `web/src/styles/pilot-light.css`). Component: `components/PilotLight.tsx`. Demo: design site, `/components` → Pilot Light.
+Part of the Muni design system: see [SYSTEM.md](SYSTEM.md). Values: `tokens/pilot.ts`. CSS export: `dist/pilot-light.css` (built by `npm run build`, synced to `web/src/styles/pilot-light.css`). Component: `components/PilotLight.tsx`. Demo: design site, `/components` → Pilot Light.
 
 ## Origin
 

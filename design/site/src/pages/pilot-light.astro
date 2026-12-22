@@ -1,0 +1,254 @@
+---
+// Pilot Light: the whole system on one page, rendered from the tokens.
+// Standalone (not the v1 Base layout): it is styled only by dist/system.css.
+import "../../../dist/system.css";
+import "../../../dist/pilot-light.css";
+import { themes, neon, product, family, type, motion, glyphs } from "../../../tokens/foundation";
+import { ansi } from "../../../tokens/media/terminal";
+import { board, titleBlock } from "../../../tokens/media/pcb";
+import { body, cmf, lights } from "../../../tokens/media/industrial";
+import { renderPalette, toLinear } from "../../../tokens/media/render";
+import logo from "../../../assets/logos/muni-logo-dark.svg?raw";
+
+const roles = ["bg", "surface", "raised", "line", "line-hi", "text", "label", "faint", "sel", "ok", "warn", "fault", "info"] as const;
+const media = [
+  ["identity", "logo, wordmark, icon"],
+  ["web", "muni.works, shop, posts"],
+  ["gui", "product UI, consoles, data"],
+  ["print", "papers, datasheets, cards"],
+  ["text", "voice, naming, CLI, TUI"],
+  ["pcb", "silk, mask, title block"],
+  ["industrial", "CMF, lights, labels"],
+  ["3d", "renders, materials"],
+  ["motion", "motion, video, sound"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pilot Light — Muni design system</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div class="logo" set:html={logo} />
+        <p class="caps">Muni design system · proposal</p>
+        <h1>Pilot Light</h1>
+        <p class="lede">
+          One system for every medium Muni works in. A dark, warm, quiet room with exactly one flame in it.
+        </p>
+      </header>
+
+      <section>
+        <h2 class="caps">Principles</h2>
+        <ol class="principles">
+          <li><b>One flame.</b> Orange marks one thing: where you are, or what is alive. <span class="pilot-light" data-state="on"></span></li>
+          <li><b>Quiet until it matters.</b> Healthy is plain. Faults are steady and loud.</li>
+          <li><b>Cells, not pixels.</b> The GUI is the TUI at a higher resolution.</li>
+          <li><b>Warm, dark, plain.</b> Hairlines, radius 0, no gradients, no shadows.</li>
+          <li><b>Honest numbers.</b> Measured ■ · derived ● · modelled ◐.</li>
+          <li><b>Words are for people.</b> Sentence case, short, no hype.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 class="caps">Colour · three themes</h2>
+        {(["dark", "light", "hc"] as const).map((t) => (
+          <div class="theme" style={`background:${themes[t].bg};color:${themes[t].text};border-color:${themes[t].line}`}>
+            <span class="caps" style={`color:${themes[t].label}`}>{t}</span>
+            <div class="swatches">
+              {roles.map((r) => (
+                <div class="sw">
+                  <div class="chip" style={`background:${themes[t][r]};outline:1px solid ${themes[t]["line-hi"]}`} />
+                  <code>{r}</code>
+                  <code style={`color:${themes[t].label}`}>{themes[t][r]}</code>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <h2 class="caps">Families · neon is identity, never status</h2>
+        <div class="swatches">
+          {Object.entries(product).map(([k, v]) => (
+            <div class="sw"><div class="chip" style={`background:${v}`} /><code style={`color:${v}`}>{k}</code><code class="dim">{v}</code></div>
+          ))}
+          {Object.entries(family).map(([k, v]) => (
+            <div class="sw"><div class="chip" style={`background:${v.neon}`} /><code>{k}</code><code class="dim">{v.neon}</code></div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="caps">Type · IBM Plex</h2>
+        <div class="type">
+          <p style="font:600 64px/1.05 var(--pl-sans);letter-spacing:-0.02em;margin:0">Machines that make machines</p>
+          <p style="font:400 14px/1.6 var(--pl-sans);max-width:62ch">Plex Sans for words. Body 14 px at 1.6, sentence case. Plex Mono for values: <span class="mono">2.1 kg · 0.4 mm · 12 V</span>, tabular, a thin space before the unit.</p>
+          <p class="caps">Tracked caps · mono 600 · +0.12em · structure only</p>
+          <table>
+            <tr><th>screen px</th>{Object.entries(type.screen.desktop).map(([k, v]) => <td><code>{k} {v}</code></td>)}</tr>
+            <tr><th>print pt</th>{Object.entries(type.print).map(([k, v]) => <td><code>{k} {v}</code></td>)}</tr>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="caps">GUI · the focus path</h2>
+        <div class="gui">
+          <div class="win">
+            <div class="wtitle caps">Limb · J1–J6</div>
+            <div class="rowx"><span>J1 base</span><span class="mono">0.0°</span><span class="dim">■</span></div>
+            <div class="rowx sel"><span>J2 shoulder</span><span class="mono">42.5°</span><span>■</span></div>
+            <div class="rowx"><span>J3 elbow</span><span class="mono">−18.0°</span><span class="dim">◐</span></div>
+            <div class="rowx fault"><span>J4 wrist</span><span class="mono">FAULT</span><span>▞▞▞▞</span></div>
+            <div class="rowx"><span class="dim">J5 · J6</span><span class="mono dim">offline</span><span class="dim">□</span></div>
+          </div>
+          <div class="notes">
+            <p>Selection is a solid flame fill, black ink, no outline: 80 ms in, instant out.</p>
+            <p>A fault is a red edge, a hazard stripe and a word. It never fades or pulses.</p>
+            <p>On/off is ■/□, never a switch. Trust is shown with glyphs, never colour.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="caps">Pilot light · states</h2>
+        <div class="row">
+          {(["off", "idle", "warm", "on", "alert"] as const).map((s) => (
+            <span class="cell"><span class="pilot-light" data-state={s} data-size="md"></span>{s}</span>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="caps">Text · terminal (orange is not in the 16)</h2>
+        <pre class="term"><span style={`color:${ansi[15]}`}>$</span> muni status rose
+<span style={`color:${ansi[8]}`}>┌─</span> <span style={`color:${ansi[15]}`}>ROSE · REV A1</span> <span style={`color:${ansi[8]}`}>──────────────────────────</span>
+<span style={`color:${ansi[8]}`}>│</span> power      48.2 V   ■ measured
+<span style={`color:${ansi[8]}`}>│</span> arms       2 / 2    ▁▃▅▇█
+<span style={`color:${ansi[8]}`}>│</span> <span style={`color:${ansi[3]}`}>cooling    needs a look: fan 2 at 31 %</span>
+<span style={`color:${ansi[8]}`}>│</span> <span style={`color:${ansi[1]}`}>j4         failed: encoder lost</span>
+<span style={`color:${ansi[8]}`}>│</span> <span style={`color:${ansi[6]}`}>uplink     syncing 12 MB</span>
+<span style={`color:${ansi[8]}`}>└─</span> <span class="tsel"> restart j4 </span> <span style={`color:${ansi[15]}`}>›</span> details</pre>
+        <div class="ansi">{ansi.map((c, i) => <span style={`background:${c}`} title={`${i} ${c}`}>{i}</span>)}</div>
+      </section>
+
+      <section>
+        <h2 class="caps">PCB · matte black, white silk, gold logo</h2>
+        <div class="pcbrow">
+          <div class="pcb" style={`background:${board.mask.hex}`}>
+            <div class="silk" style={`color:${board.silk.standard.hex}`}>
+              {titleBlock.map((l, i) => <div style={i ? "font-size:11px" : "font-size:15px"}>{["MUNI · BADJ", "REV A1", "CODE FEEAC9F", "4L · 1.6MM · ENIG / BLK"][i]}</div>)}
+              <div class="snbox">SN ________</div>
+            </div>
+            <div class="goldlogo" set:html={logo.replaceAll("#ff6600", board.copperArt.hex)} />
+          </div>
+          <div class="pcb" style={`background:${board.mask.hex}`}>
+            <div class="silk" style={`color:${board.silk.flame.hex}`}>
+              <div style="font-size:15px">MUNI · BADJ</div><div style="font-size:11px">REV A1</div><div style="font-size:11px">I2C 0x3C</div>
+              <div style="font-size:11px">▲ 1 GND · 2 STOP_NC</div>
+            </div>
+            <p class="cap">flame option (P1): the whole silk layer is the flame</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="caps">Industrial · two body tones, one accent at the working end</h2>
+        <div class="swatches">
+          {Object.entries(body).map(([k, v]) => (<div class="sw"><div class="chip big" style={`background:${v.hex}`} /><code>{k}</code><code class="dim">{v.hex} · {v.finish}</code></div>))}
+          <div class="sw"><div class="chip big" style="background:#ff6600" /><code>accent</code><code class="dim">#ff6600 · approved sample</code></div>
+        </div>
+        <table class="lights">
+          {lights.map((l) => (
+            <tr>
+              <td><span class={`lamp ${l.pattern.startsWith("breath") ? "breathe" : ""}`} style={`background:${l.colour.includes("#") ? l.colour.split(" ").pop() : l.colour === "red" ? "#ff5a4a" : l.colour === "white" ? "#fff" : "transparent"}`} /></td>
+              <td>{l.state}</td><td class="dim">{l.colour}</td><td class="mono dim">{l.pattern}</td>
+            </tr>
+          ))}
+        </table>
+        <table class="cmf">
+          {cmf.map((c) => (<tr><td>{c.part}</td><td class="dim">{c.material}</td><td class="dim">{c.process}</td><td>{c.colour}</td></tr>))}
+        </table>
+      </section>
+
+      <section>
+        <h2 class="caps">3D · linear RGB, never type sRGB into a renderer</h2>
+        <div class="swatches">
+          {Object.entries(renderPalette).slice(0, 6).map(([k, v]) => (
+            <div class="sw"><div class="chip" style={`background:${v}`} /><code>pl_{k}</code><code class="dim">{toLinear(v).map((n) => n.toFixed(3)).join(" ")}</code></div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="caps">Motion · one curve</h2>
+        <p class="mono">{motion.ease} · {Object.entries(motion.ms).map(([k, v]) => `${k} ${v}ms`).join(" · ")} · exits instant</p>
+        <p class="dim">Never animated: {motion.never.join(", ")}. The live pilot light breathes at 3.2 s. Nothing else moves.</p>
+      </section>
+
+      <section>
+        <h2 class="caps">Every medium</h2>
+        <div class="media">
+          {media.map(([m, d]) => (<div class="medium"><code>media/{m}.md</code><span class="dim">{d}</span></div>))}
+        </div>
+        <p class="dim">Glyphs: <span class="mono">{glyphs.box} {glyphs.on}{glyphs.off} {glyphs.bars} {glyphs.hazard}</span></p>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--pl-bg); color: var(--pl-text); font: 400 15px/1.6 var(--pl-sans); }
+  main { max-width: 1040px; margin: 0 auto; padding: 64px 28px 120px; }
+  section { margin-top: 64px; }
+  h1 { font: 600 64px/1 var(--pl-sans); letter-spacing: -0.02em; margin: 8px 0 14px; }
+  h2 { margin: 0 0 16px; }
+  code, .mono { font-family: var(--pl-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .caps { font: 600 11px/1.4 var(--pl-mono); letter-spacing: var(--pl-caps-tracking); text-transform: uppercase; color: var(--pl-label); }
+  .dim { color: var(--pl-label); }
+  .lede { font-size: 18px; max-width: 56ch; color: var(--pl-label); }
+  .logo { width: 140px; margin-bottom: 28px; }
+  .principles { padding-left: 20px; display: grid; gap: 6px; }
+  .theme { border: 1px solid; padding: 18px; margin-bottom: -1px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 12px; }
+  .sw { display: grid; gap: 2px; }
+  .chip { height: 36px; } .chip.big { height: 64px; }
+  .type, .gui, .row, .term, .pcbrow { border: 1px solid var(--pl-line); padding: 22px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 13px; }
+  td, th { border-top: 1px solid var(--pl-line); padding: 6px 8px; text-align: left; }
+  th { font: 600 11px var(--pl-mono); letter-spacing: var(--pl-caps-tracking); text-transform: uppercase; color: var(--pl-label); }
+  .gui { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
+  .win { border: 1px solid var(--pl-line-hi); background: var(--pl-surface); }
+  .wtitle { padding: 6px 12px; border-bottom: 1px solid var(--pl-line); }
+  .rowx { display: grid; grid-template-columns: 1fr 90px 60px; padding: 0 12px; height: 28px; align-items: center; }
+  .rowx.sel { background: var(--pl-sel); color: var(--pl-sel-ink); }
+  .rowx.fault { box-shadow: inset 2px 0 0 var(--pl-fault); color: var(--pl-fault); }
+  .notes p { color: var(--pl-label); margin: 0 0 10px; }
+  .row { display: flex; gap: 32px; flex-wrap: wrap; }
+  .cell { display: flex; align-items: center; gap: 10px; font: 13px var(--pl-mono); color: var(--pl-label); }
+  .term { background: #0b0907; color: #e8e1d2; font: 13px/1.55 var(--pl-mono); margin: 0; white-space: pre; overflow-x: auto; }
+  .tsel { background: #ff6600; color: #000; }
+  .ansi { display: grid; grid-template-columns: repeat(16, 1fr); margin-top: 8px; }
+  .ansi span { font: 10px var(--pl-mono); padding: 10px 0 2px 4px; color: #888; }
+  .pcbrow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .pcb { position: relative; height: 220px; padding: 22px; }
+  .silk { font: 500 12px/1.5 var(--pl-mono); letter-spacing: 0.06em; }
+  .snbox { margin-top: 10px; border: 1px solid currentColor; display: inline-block; padding: 2px 8px; font-size: 11px; }
+  .goldlogo { position: absolute; right: 22px; bottom: 22px; width: 90px; }
+  .cap { position: absolute; bottom: 10px; left: 22px; right: 22px; color: var(--pl-label); font-size: 12px; margin: 0; }
+  .lamp { display: inline-block; width: 12px; height: 12px; border-radius: 50%; outline: 1px solid var(--pl-line-hi); }
+  .lamp.breathe { box-shadow: var(--pilot-glow-high); animation: pilot-breathe 3.2s ease-in-out infinite; }
+  .media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--pl-line); border: 1px solid var(--pl-line); }
+  .medium { background: var(--pl-bg); padding: 14px; display: grid; gap: 2px; }
+  @media (max-width: 720px) { .gui, .pcbrow { grid-template-columns: 1fr; } .media { grid-template-columns: 1fr 1fr; } h1 { font-size: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .lamp.breathe { animation: none; } }
+</style>

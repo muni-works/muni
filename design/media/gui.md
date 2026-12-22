@@ -1,0 +1,74 @@
+# GUI
+
+Covers product and app UI: muon (the OS shell and `muon-tty`), vcad, consoles, robot and arm control panels, tablets on the shop floor, and data viz. muon's `docs/design.md` is the full reference. This page is the Muni summary plus the parts muon doesn't cover.
+
+## Model
+
+**The GUI is the TUI at a higher resolution.** Every surface is laid out on character cells, so the same screen works over SSH on a CNC controller, on a 4K monitor and on a family tablet.
+
+| density | cell | row | type (label / body / value / title) | targets |
+|---|---|---|---|---|
+| tty | 1×1 | 1 | the terminal's | keys |
+| desktop | 9×20 px | 20 | 11 / 14 / 15 / 12 | pointer |
+| desktop-large | 11×24 px | 24 | larger | pointer |
+| tablet, phone | 12×24 px | 48 (2 cells) | 13 / 17 / 18 / 14 | 48px touch |
+
+A coarse pointer selects tablet density automatically. Padding is 1 cell, and groups are separated by half a row.
+
+## The focus path
+
+- **Selection** is a solid `sel` fill with `sel-ink` (black) text and no outline. In the TUI it's truecolor `48;2;255;102;0`, with reverse video as the fallback.
+- **Two orange marks** may appear only when they are nested on the same path: the focused window's strip and the selected row inside it.
+- **Orange text** is the caret of the focused input and nothing else.
+- **Glow** goes only on the focused window's edge, in the GUI only. The TUI and hc mode have none.
+
+## States
+
+| state | treatment |
+|---|---|
+| rest | text on bg |
+| hover / focus | `sel` fill, black ink; 80ms in, instant out |
+| pressed | `sel-press` |
+| on | ■ marker or an inverted text block. Never orange (only the pilot light dot may mean "on", and only outside the focus path; S3) |
+| off | □ |
+| disabled | `faint` glyphs plus a reason, in words |
+| destructive | press once to arm (the label changes to say what will happen), press again to commit; disarms after 4s |
+| fault | `fault` edge, ▞▞▞▞ hazard stripe, a FAULT block. Steady: never fades, pulses or auto-dismisses. Takes focus. |
+
+## Controls
+
+On/off is ■/□, never an iOS-style switch. Sliders are a 1px track with a cell-wide thumb. Chip groups are inverted blocks. Overlays sit on a one-colour scrim, with the title set into the top border in tracked caps. Toasts slide in over 140ms and never cover a fault.
+
+## Data
+
+- **Never render fake data.** If the backend is missing, hide the surface rather than show placeholders.
+- **Readouts.** Plex Mono 500, tabular figures, units after a thin space. Readouts never animate; they update in place.
+- **Trust glyphs:** ■ measured, ● derived, ◐ modelled, ○ unknown. Never colour.
+- **Charts.**
+  - TUI: cell-resolution bars `▁▂▃▄▅▆▇█`.
+  - GUI: may draw lines, but on the cell grid, with hairline axes in `line`.
+  - Series: the first series is `text`, then `label`. Status colours appear only to mean status. Product neons are used only when the series *are* products.
+  - Never orange, unless the series is the one you're focused on.
+- **Robots and arms.** Machine state mirrors the hardware light language in industrial.md: steady = operating, slow breath = yielding / standby, red steady = E-stop. The on-screen machine pilot light uses the same states as the physical one.
+
+## Accessibility
+
+Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0. Status is never shown by colour alone: there is always a word or glyph.
+
+## Components
+
+`components/` (React) holds Button, Card, StatusIndicator and PilotLight. These are v1 Tailwind components. New GUI work reads `dist/system.css` roles or `dist/tokens.json`. A QML or native app reads `tokens.json` (DTCG).
+
+## State and drift
+
+| product | state |
+|---|---|
+| muon shell, muon-tty | the source of these rules. `muon-tty/src/theme.rs` and the ghostty theme still use pre-Pilot-Light "command-center" values (bg `#070605`, accent `#ff8a1f`); they should read `[warm]` |
+| vcad app | own system: Inter + Berkeley Mono, radii 3–20px, `#F92672`. Its brand spec (zero radius, hairlines, `#F25C1F`) is close to Pilot Light (S7) |
+| frog (iOS, macOS) | Apple-native, green accent: intentionally off-system (G1) |
+| design-site StatusIndicator | square, but pulses on error, which breaks the fault rule (D-PL4) |
+
+## Decisions
+
+- **G1:** Are native Apple apps (frog) exempt, or do they take the warm palette, Plex and the flame?
+- **G2:** Sound in the GUI. muon has none; the v1 sound library has UI ticks. Opt-in only (see motion.md)?

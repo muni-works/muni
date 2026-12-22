@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "tsx build/index.ts",
-    "dev": "tsx watch build/index.ts"
+    "dev": "tsx watch build/index.ts",
+    "check": "tsx build/check.ts"
   },
   "devDependencies": {
     "tsx": "^4.19.0",

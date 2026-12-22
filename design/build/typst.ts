@@ -56,7 +56,9 @@ export function buildTypst(): string {
   lines.push(`#let muni-font-size = ${print.baseFontSize}`);
   lines.push(`#let muni-heading-size = ${print.headingFontSize}`);
   lines.push(`#let muni-leading = ${print.lineHeight}`);
-  lines.push(`#let muni-max-width = ${print.maxWidth}`);
+  // Typst has no `ch` unit: 1ch ≈ 0.6em in a monospace face.
+  const mw = String(print.maxWidth).match(/^([\d.]+)ch$/);
+  lines.push(`#let muni-max-width = ${mw ? `${+mw[1] * 0.6}em` : print.maxWidth}`);
   lines.push("");
 
   // Spacing (convert px to pt: 1px ≈ 0.75pt)
