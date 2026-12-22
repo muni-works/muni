@@ -10,7 +10,6 @@ const { c, items } = Astro.props;
 ---
 
 <Base title={c.name} description={c.line} section={c.id}>
-  <nav class="k-trail" aria-label="Path"><ol><li><a href="/products/">Shop</a></li><li>{c.name}</li></ol></nav>
   <header class="cat-top">
     <h1 class="cat-tt">{c.name}</h1>
     <p class="cat-line">{c.line}</p>

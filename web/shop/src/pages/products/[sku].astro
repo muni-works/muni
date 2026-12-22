@@ -24,7 +24,6 @@ import {
   later,
   listed,
   familyOf,
-  CATEGORIES,
   KIND_SHORT,
   pageName,
   configurable,
@@ -136,7 +135,6 @@ const ld = {
 ---
 
 <Base title={pageName(p)} description={`${p.line}. ${p.pitch ?? p.summary}`} ld={ld} json={`/products/${p.sku}.json`} section={p.category}>
-  <nav class="k-trail" aria-label="Path"><ol><li><a href="/products/">Shop</a></li><li><a href={`/products/${p.category}/`}>{CATEGORIES.find((c) => c.id === p.category)?.name}</a></li><li>{pageName(p)}</li></ol></nav>
 
   <div class="pd">
     <section class="pd-stagecol" aria-label="Pictures">

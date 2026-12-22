@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { MuniLogo } from "./Header";
+import { MuniLogo } from "./MuniLogo";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -7,13 +6,13 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-footer-top">
-        <Link href="/" className="site-footer-brand" aria-label="Home">
+        <a href="/" className="site-footer-brand" aria-label="Home">
           <MuniLogo className="site-footer-logo" />
-        </Link>
+        </a>
 
         <nav className="site-footer-links">
-          <Link href="/research/vision">Vision</Link>
-          <Link href="/research">Research</Link>
+          <a href="/research/vision">Vision</a>
+          <a href="/research">Research</a>
           <a href="/research/vision.pdf" target="_blank" rel="noopener noreferrer">PDF</a>
           <a href="https://github.com/muni-works/muni" target="_blank" rel="noopener noreferrer">Code</a>
           <a href="mailto:info@muni.works">Contact</a>

@@ -11,7 +11,6 @@ import {
   fmt,
   listed,
   familyOf,
-  CATEGORIES,
   KIND_SHORT,
   pageName,
   pagePath,
@@ -73,13 +72,7 @@ const sheets = members.map((m) => ({ m, d: sheetOf(m) })).filter(({ d }) => d.sh
 const sourced = members.map((m) => ({ m, nums: sourceNumbers(m) })).filter(({ nums }) => Object.keys(nums).length > 0);
 ---
 
-<Base title={`${name} specs`} description={sized ? `Compare ${name} sizes and see the tech specs for each.` : `${name} tech specs.`} section={p.category}>
-  <nav class="k-trail" aria-label="Path"><ol>
-    <li><a href="/products/">Shop</a></li>
-    <li><a href={`/products/${p.category}/`}>{CATEGORIES.find((c) => c.id === p.category)?.name}</a></li>
-    <li><a href={pagePath(p)}>{name}</a></li>
-    <li>Specs</li>
-  </ol></nav>
+<Base title={`${name} specs`} description={sized ? `Compare ${name} sizes and see the tech specs for each.` : `${name} tech specs.`} section={p.category} trail={[{ label: name, href: pagePath(p) }]}>
 
   <header class="sp-head">
     <h1 class="sp-h1">{sized ? `Which ${name} is right for you?` : `${name} tech specs.`}</h1>

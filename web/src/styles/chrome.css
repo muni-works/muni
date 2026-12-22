@@ -1,0 +1,459 @@
+/* Site chrome shared by the Next site and the shop (web/shop): the floating header and the footer.
+   Plain classes only (no Tailwind) so the Astro shop can import this file as-is.
+   Self-contained: it sets its own type rather than inheriting the page's, so it renders the same on every
+   page of both sites. The values are what the landing, vision and research pages render. */
+html {
+  scrollbar-gutter: stable;
+}
+.site-nav,
+.site-footer {
+  --chrome-sans: "IBM Plex Sans", "Helvetica Neue", system-ui, sans-serif;
+  font-family: var(--chrome-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.site-nav-brand,
+.site-footer-brand {
+  font-weight: 700;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SITE NAV — Logo-only brand. Ghost at top, glass on scroll.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  transition: background 0.4s ease;
+  background: transparent;
+}
+
+.site-nav-scrolled {
+  background: oklch(0.147 0.004 49.25 / 85%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.site-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  display: flex; /* logo left, every link right */
+  justify-content: space-between;
+  align-items: center;
+  transition: padding 0.4s ease;
+}
+
+.site-nav-scrolled .site-nav-inner {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* Left nav links */
+.site-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Centered brand */
+.site-nav-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.site-nav-brand,
+.site-nav-brand:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.site-nav-logo {
+  height: 18px;
+  width: auto;
+}
+
+/* The path after the logo (muni / Shop / Tools): one row, no second bar. Steps sit on the logo's
+   baseline in the nav's own type; the separators are thin and faint so the logo still leads. */
+.site-nav-path {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 19.2px; /* the site links' line: a deep page's header is exactly as tall as the landing's */
+}
+.site-nav-step {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.site-nav-sep {
+  margin: 0 14px;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1;
+  color: oklch(0.553 0.013 58.071 / 45%);
+  transform: skewX(-8deg);
+  user-select: none;
+}
+.site-nav-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--chrome-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19.2px;
+  letter-spacing: 0.01em;
+  color: oklch(0.553 0.013 58.071);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.site-nav-crumb,
+.site-nav-crumb:hover {
+  background: transparent;
+}
+.site-nav-crumb:hover,
+.site-nav-crumb[aria-current] {
+  color: oklch(0.985 0.001 106.423);
+}
+
+/* the last step switches to the steps beside it */
+.site-nav-switch {
+  position: relative;
+  display: flex; /* a block <details> would drop its summary below the other steps */
+  align-items: center;
+}
+.site-nav-switch > summary {
+  list-style: none;
+}
+.site-nav-switch > summary::-webkit-details-marker {
+  display: none;
+}
+.site-nav-chev {
+  width: 9px;
+  height: 6px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition: transform 0.25s var(--ease-out, ease);
+}
+.site-nav-switch[open] .site-nav-chev {
+  transform: rotate(180deg);
+}
+.site-nav-menu {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: -14px;
+  min-width: 220px;
+  padding: 6px;
+  display: grid;
+  background: oklch(0.147 0.004 49.25 / 94%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid oklch(1 0 0 / 7%);
+  box-shadow: 0 20px 50px -18px oklch(0 0 0 / 75%);
+  animation: site-nav-menu-in 0.18s var(--ease-out, ease);
+}
+@keyframes site-nav-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.site-nav-menu a {
+  display: grid;
+  grid-template-columns: 6px 1fr auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 9px 10px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.site-nav-menu a:hover {
+  background: oklch(1 0 0 / 5%);
+}
+/* the light: cold when off, warming on hover, burning (and breathing) on the page you are in */
+.site-nav-menu a::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: oklch(0.553 0.013 58.071 / 35%);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.site-nav-menu a:hover::before {
+  background: #ff6600aa;
+  box-shadow: 0 0 6px #ff660066;
+}
+.site-nav-menu a[aria-current]::before {
+  background: #ff6600;
+  box-shadow: 0 0 0 2px #ff660026, 0 0 10px 1px #ff6600aa;
+  animation: site-nav-pilot 3.2s ease-in-out infinite;
+}
+@keyframes site-nav-pilot {
+  50% {
+    box-shadow: 0 0 0 2px #ff660014, 0 0 6px 0 #ff660066;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-menu,
+  .site-nav-menu a[aria-current]::before {
+    animation: none;
+  }
+}
+.site-nav-menu-name {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: oklch(0.709 0.01 56.259);
+  transition: color 0.15s ease;
+}
+.site-nav-menu a:hover .site-nav-menu-name,
+.site-nav-menu a[aria-current] .site-nav-menu-name {
+  color: oklch(0.985 0.001 106.423);
+}
+.site-nav-menu-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: oklch(0.553 0.013 58.071);
+  font-variant-numeric: tabular-nums;
+}
+.site-nav-menu-note {
+  grid-column: 2 / -1;
+  font-size: 12px;
+  line-height: 1.45;
+  color: oklch(0.553 0.013 58.071);
+}
+
+/* Right side */
+.site-nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28px;
+}
+
+.site-nav-link {
+  font-family: var(--chrome-sans);
+  line-height: 1.6;
+  font-size: 12px;
+  font-weight: 500;
+  color: oklch(0.553 0.013 58.071);
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: color 0.15s ease;
+}
+
+.site-nav-link,
+.site-nav-link:hover {
+  background: transparent;
+}
+
+.site-nav-link:hover {
+  color: oklch(0.985 0.001 106.423);
+}
+
+.site-nav-link[aria-current] {
+  color: oklch(0.985 0.001 106.423);
+  text-decoration: underline;
+  text-decoration-color: #ff6600;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 8px;
+}
+
+.site-nav-cta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: oklch(0.709 0.01 56.259);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.site-nav-cta,
+.site-nav-cta:hover {
+  background: transparent;
+}
+
+.site-nav-cta:hover {
+  color: oklch(0.705 0.191 47.604);
+}
+
+@media (max-width: 640px) {
+  .site-nav-deep .site-nav-right {
+    display: none;
+  }
+  .site-nav-sep {
+    margin: 0 10px;
+  }
+  .site-nav-menu {
+    position: fixed;
+    top: 56px;
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .site-nav-inner {
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .site-nav-scrolled .site-nav-inner {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .site-nav-left {
+    display: none;
+  }
+  .site-nav-right {
+    gap: 20px; /* three short links fit on any phone */
+  }
+  .site-nav-logo {
+    height: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-nav-inner {
+    padding: 16px;
+  }
+  .site-nav-logo {
+    height: 14px;
+  }
+  .site-nav-cta {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .site-nav-crumb:hover,
+  .site-nav-crumb[aria-current],
+  .site-nav-link[aria-current] {
+    color: oklch(0.147 0.004 49.25);
+  }
+  .site-nav-menu {
+    background: oklch(0.985 0.001 106.423 / 94%);
+    border-color: oklch(0 0 0 / 8%);
+    box-shadow: 0 24px 60px -24px oklch(0 0 0 / 25%);
+  }
+  .site-nav-menu a:hover {
+    background: oklch(0 0 0 / 4%);
+  }
+  .site-nav-menu a:hover .site-nav-menu-name,
+  .site-nav-menu a[aria-current] .site-nav-menu-name {
+    color: oklch(0.147 0.004 49.25);
+  }
+  .site-nav-scrolled {
+    background: oklch(0.985 0.001 106.423 / 88%);
+  }
+  .site-nav-link {
+    color: oklch(0.553 0.013 58.071);
+  }
+  .site-nav-link:hover {
+    color: oklch(0.147 0.004 49.25);
+  }
+  .site-nav-cta {
+    color: oklch(0.553 0.013 58.071);
+  }
+  .site-nav-cta:hover {
+    color: oklch(0.705 0.191 47.604);
+  }
+}
+
+/* Redesigned footer */
+/* ─────────────────────────────────────────────────────────────────────────────
+   SITE FOOTER — Minimal. Logo + links + copyright.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.site-footer {
+  width: 100%;
+}
+
+.site-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24px;
+}
+
+.site-footer-brand {
+  display: flex;
+  align-items: center;
+}
+
+.site-footer-brand,
+.site-footer-brand:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.site-footer-logo {
+  height: 16px;
+  width: auto;
+  opacity: 0.5;
+}
+
+.site-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-footer-links a {
+  font-family: var(--chrome-sans);
+  line-height: 1.6;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.site-footer-links a:hover {
+  color: var(--orange);
+  background: transparent;
+}
+
+.site-footer-bottom {
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  opacity: 0.6;
+}
+
+.site-footer-sep {
+  margin: 0 8px;
+}
+
+@media (max-width: 768px) {
+  .site-footer-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .site-footer-links {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
