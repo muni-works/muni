@@ -76,9 +76,6 @@ Browse state-specific information below.`}
   • Zero labor dependency during labor shortages
 
 `}
-              <Link href="/rover" className="cta">
-                See how Muni rovers can help →
-              </Link>
             </Pre>
           </Card>
         </main>

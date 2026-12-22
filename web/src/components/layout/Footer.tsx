@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MuniLogo } from "./Header";
+import { MuniLogo } from "./MuniLogo";
 
 export function Footer() {
   const year = new Date().getFullYear();

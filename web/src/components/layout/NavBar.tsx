@@ -2,7 +2,6 @@ import Link from "next/link";
 
 const navItems = [
   { href: "/about", label: "ABOUT" },
-  { href: "/rover", label: "ROVER" },
   { href: "/investors", label: "INVESTORS" },
   { href: "/docs", label: "DOCS" },
 ];
