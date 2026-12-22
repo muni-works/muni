@@ -1,0 +1,69 @@
+# Nerv, the limb controller (Cam, LOCKED 2026-12-16: nerv = the productized rose limb controller,
+# rose/electronics/limb-controller @ 22962da, unbuilt). Update from Cam 2026-12-16: one board, one
+# SKU, 2S–12S input, $249. Compute (Cam, 2026-12-16, hat-skunkworks.md §10): two products, Nerv the
+# body and Nogn the brain (the NX hat renamed, sold fitted, own page, not for sale yet); the CM hat
+# retires, so the nerv-cm ($349) and nerv-nx ($449) sizes are gone. There's no servo-only Nerv: the TTL servo port is on the
+# board (Kywy uses it). Claims: "not safety-rated" on every Nerv page; the software stop is a
+# convenience, never an e-stop. Nerv session review (rose @ 4a8aa9a): v0.2 has no inrush control and
+# trips at ~116-213 A, so protection is "designed to". Must not claim: current ratings, regen watts,
+# e-stop or watchdog timing, any safety rating, "certified" (FCC not done), USB HS to a hat, 2S as
+# tested, ship dates. Don't promise the Ethernet jack (it may move to a hat). Left out: regen and e-stop timing figures, current ratings, cost,
+# LeRobot/ros2 support (planned), ship dates.
+sku: nerv
+category: electronics
+order: 1
+name: Nerv
+line: Limb controller
+summary: One board per arm, limb or small robot. 2S–12S in. Not safety-rated.
+status: preorder # paid preorder through Stripe Checkout
+price:
+  amount: 249
+  currency: USD
+deposit_pct: 100
+lead_time_weeks: { min: 6, max: 8 } # Cam, 2026-12-16: "orders will ship 6-8 weeks after purchase"
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 25, sold: 0, next_size: { min: 50, max: 100 } }
+ships_to: [US]
+shipping_usd: null
+pitch: Nerv runs one arm, one limb or a small robot from a 2S to 12S battery or supply. It's designed to power the motors up gently, to take the energy they push back when they brake, and to cut motor power from an e-stop input and a hardware watchdog. It has CAN-FD motor buses, a TTL servo port, USB-C, and Ethernet on the board or through Nogn. Nerv is not safety-rated.
+statement: One board per limb.
+image_caption: The v0.2 layout.
+specs: {}
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#2a2a2a"
+    images:
+      - { src: /images/nerv/board-3d.webp, alt: "Nerv board, three-quarter view" }
+      - { src: /images/nerv/top.webp, alt: "Nerv board, top" }
+      - { src: /images/nerv/bottom.webp, alt: "Nerv board, bottom" }
+highlights:
+  - title: Power on, gently.
+    text: Designed to limit the inrush when you switch on, so connectors and supplies don't take the hit.
+  - title: Somewhere for the energy to go.
+    text: When motors brake they push energy back onto the bus. Nerv is designed to dump it into a resistor before the voltage climbs.
+  - title: An e-stop input that cuts power.
+    text: An e-stop input and a hardware watchdog, designed to cut motor power when the button is pressed or the control loop stops. Nerv is not safety-rated.
+  - title: A software stop, for convenience.
+    text: A command over USB or the network can stop the motors too. It's a convenience, not an e-stop.
+  - title: Every port on one board.
+    text: CAN-FD buses for RobStride-class actuators, a TTL port for serial bus servos (Kywy runs on it), USB-C, and Ethernet on the board or through Nogn.
+sources: {}
+faq:
+  - q: Is Nerv safety-rated?
+    a: No. The e-stop input and watchdog are designed to cut motor power in hardware, but Nerv has no safety rating, and the software stop is a convenience, not an e-stop.
+  - q: What runs the robot?
+    a: Your computer, over USB-C or Ethernet. Or Nogn, the brain board, which stacks on Nerv so the robot runs without a laptop. Nogn is sold separately.
+  - q: Does Lymb come with one?
+    a: No, Nerv is an add-on when you order a Lymb, and the one we recommend. Skip it if the arm replaces a Rose limb or you have your own controller.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Schematic and layout, v0.2", state: done, note: "Routed, not built." }
+    - { title: "Design review", state: done, note: "Review done: the power front end is being redesigned." }
+    - { title: "USB-C power input specified", state: done, note: "USB-C PD at 48 V." }
+    - { title: "Nogn specified (was the NX hat)", state: done, note: "The brain board that stacks on Nerv. It also carries the computer in Skul." }
+    - { title: "v0.3: the board on its own", state: now, note: "Front-end redesign and part checks. No layout yet." }
+    - { title: "Nogn, with Rose", state: next }
+related: [nogn-pro, lymb-pro, kywy, hart-pro, torc]

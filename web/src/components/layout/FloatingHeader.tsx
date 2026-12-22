@@ -26,6 +26,8 @@ export function FloatingHeader() {
         <nav className="site-nav-right" aria-label="Main navigation">
           <Link href="/research/vision" className="site-nav-link">Vision</Link>
           <Link href="/research" className="site-nav-link">Research</Link>
+          {/* the shop is a separate Astro build merged into out/, so a plain <a>, not next/link */}
+          <a href="/products" className="site-nav-link">Shop</a>
           <a href="https://github.com/muni-works/muni" className="site-nav-link" target="_blank" rel="noopener noreferrer">Code</a>
         </nav>
       </div>

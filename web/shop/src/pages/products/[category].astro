@@ -1,0 +1,37 @@
+---
+// A category page (/robots/, /tools/, /electronics/): the header's links land here.
+import Base from "../../layouts/Base.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { CATEGORIES, listed } from "../../lib/products";
+
+export const getStaticPaths = () =>
+  CATEGORIES.map((c) => ({ params: { category: c.id }, props: { c, items: listed.filter((p) => p.category === c.id) } }));
+const { c, items } = Astro.props;
+---
+
+<Base title={c.name} description={c.line} section={c.id}>
+  <nav class="k-trail" aria-label="Path"><ol><li><a href="/products/">Shop</a></li><li>{c.name}</li></ol></nav>
+  <header class="cat-top">
+    <h1 class="cat-tt">{c.name}</h1>
+    <p class="cat-line">{c.line}</p>
+  </header>
+  <div class="cards">
+    {items.map((p) => <ProductCard p={p} />)}
+  </div>
+</Base>
+
+<style>
+  .cat-top {
+    padding: 24px 0 32px;
+  }
+  .cat-tt {
+    margin: 0;
+    font: 400 clamp(56px, 9vw, 104px) / 0.95 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .cat-line {
+    margin: 12px 0 0;
+    font: 400 19px/28px var(--sans);
+    color: var(--label);
+  }
+</style>

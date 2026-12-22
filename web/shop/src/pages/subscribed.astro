@@ -1,0 +1,36 @@
+---
+// Where /api/subscribe sends someone. Static, and says the same thing whether the address was new or
+// already on the list, so the page reveals nothing about who is on it.
+import Base from "../layouts/Base.astro";
+import { DISCORD } from "../lib/products";
+---
+
+<Base title="You're on the email list" description="You're on the Municipal Robotics email list.">
+  <section class="ty">
+    <p class="k-lbl">Email list</p>
+    <h1 class="ty-tt">You're on the list.</h1>
+    <p class="ty-lede">
+      It's one email list: new products, builds, and when things go on sale. If you asked about a product, we'll email
+      you when it does. Every email has a link to unsubscribe.
+    </p>
+    <p class="k-lbl">Talk to the people building it on <a class="k-a" href={DISCORD} rel="noopener">Discord</a>.</p>
+    <p><a class="k-btn" href="/products/">Back to the shop</a></p>
+  </section>
+</Base>
+
+<style>
+  .ty {
+    max-width: 640px;
+    padding: 64px 0;
+  }
+  .ty-tt {
+    margin: 6px 0 16px;
+    font: 400 clamp(56px, 10vw, 104px) / 0.95 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .ty-lede {
+    margin: 0 0 24px;
+    font: 400 19px/29px var(--sans);
+    color: var(--label);
+  }
+</style>

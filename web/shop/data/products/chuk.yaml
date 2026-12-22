@@ -1,0 +1,82 @@
+# Chuk v3, a lens-style mount (LOCKED by Cam 2026-12-18, "go v3", rose claude/gryp-nub @ 50c39b3, arm/tool/README.md §1c).
+# Chuk, the tool changer base (Cam 2026-12-16: the tool changer on every arm is "chuk"; knub is now the
+# ball end). Design per rose claude/gryp-nub @ f6d6bab, arm/tool/ (renamed from knub there). Cam earlier said the flange is part of the arm, not for sale; on 2026-12-16
+# chuk was listed as a product. Shown as "on every Lymb", no price, sold-alone undecided.
+# Left out: cost ($86/$34 arm half q1/q10, est), the 60 V eFuse part, pin map details, any rating,
+# anything about how fast or how repeatably a tool swaps.
+# Names locked by Cam, 2026-12-16; every figure is proposed, derived from the design, nothing built or
+# measured. The design files call Lymb Pro "lymb" and Lymb Max "pro".
+sku: chuk
+category: tools
+order: 1
+name: Chuk
+line: Tool changer
+summary: The tool changer at the end of every Lymb. A tool twists on like a camera lens and takes power and CAN through it.
+status: in_design
+price: null
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+pitch: Chuk is two halves. One is a black disc on the arm's wrist with a single release button; the other is the plate every tool bolts to. A tool goes on like a camera lens, twisted 45° by hand, or by the arm's last joint with the tool in a dock, until a pin clicks into place. The contacts make one after another as it turns, and the enable only at lock, so a tool's power stays off until it's seated. The tool side is the same on Lymb Mini, Pro and Max, so any tool fits any arm. Chuk is in design, and nothing has been cut.
+statement: Any tool, any arm. A twist to swap.
+image_caption: The arm half, as drawn.
+figures_note: Figures from the CAD and its parts list. Nothing has been made or measured.
+stats:
+  - { spec: turn_deg, words: "twist to lock, by hand or by the arm" }
+  - { spec: contacts, words: "contacts across the line: 48 V, CAN, enable and more" }
+  - { spec: arm_half_g, words: "the half that stays on the arm" }
+specs:
+  arm_dia_mm:
+    - { value: 60, unit: mm, label: "Arm half, diameter", kind: derived, source: rose_tool_readme, quote: "**Arm half:** one black-anodized disc, Ø60 × 10." }
+  tool_dia_mm:
+    - { value: 48, unit: mm, label: "Tool plate, diameter", kind: derived, source: rose_tool_readme, quote: "**Tool half:** a plate Ø48 × 5 with:" }
+  turn_deg:
+    - { value: 45, unit: "°", label: "Tool turn to lock", kind: derived, source: rose_tool_readme, quote: "The tool goes in with its lugs in the gaps between the claws (80° gaps), then turns +45°." }
+  contacts:
+    - { value: 10, unit: contacts, label: "Contacts in the line-wide map", kind: derived, source: rose_tool_readme, quote: "Every tool uses a subset; the head uses all 10." }
+  arm_half_g:
+    - { value: 55, unit: g, label: "Arm half, as drawn", kind: derived, source: rose_tool_readme, quote: "| v3 | 55 g, $102 / $39 | 27 g, $24 / $8 |" }
+  tool_half_g:
+    - { value: 27, unit: g, label: "Tool plate, as drawn (counts against payload)", kind: derived, source: rose_tool_readme, quote: "| v3 | 55 g, $102 / $39 | 27 g, $24 / $8 |" }
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#121213"
+    images:
+      - { src: /images/chuk/face.webp, alt: "Chuk arm half, the face a tool meets: the contacts, the latch pin and the claws round the rim" }
+      - { src: /images/chuk/locked.webp, alt: "Chuk arm half, from the side" }
+highlights:
+  - title: Any tool fits any arm.
+    text: One tool plate for the whole line, and the same disc on the end of Lymb Mini, Pro and Max.
+  - title: A twist, like a lens.
+    text: The tool goes in between three claws and turns 45°. Leaf springs pull it tight against the face, and a spring pin drops into a hole with a click. One button on the side lifts it to let the tool go.
+  - title: The arm can swap its own tools.
+    text: With a tool held in a dock, the arm's last joint makes the turn itself, so a swap needs no hand.
+  - title: Power goes on last.
+    text: Each contact wipes an arc on the tool as it turns. Ground makes first and the enable only at lock; coming off, the enable breaks first. Until then the tool's 48 V stays off.
+  - title: No cable down the arm.
+    text: 48 V and CAN run through the wrist and out through the contacts, so tools need no cable of their own.
+sources:
+  rose_tool_readme:
+    ref: "rose @ 50c39b3 (branch claude/gryp-nub), arm/tool/README.md, §1c 'chuk v3: lens mount'"
+    type: design
+    retrieved: 2026-12-18
+faq:
+  - q: Does Lymb come with one?
+    a: Yes. Every Lymb ends in a chuk, ready for a tool.
+  - q: Can I buy one on its own?
+    a: That isn't decided. For now it comes on every Lymb.
+  - q: Can I make my own tool for it?
+    a: That's the idea. One tool plate for any tool to bolt to. Its pattern isn't final yet.
+progress:
+  updated: 2026-12-18
+  steps:
+    - { title: "Drawn in CAD", state: done, note: "Arm halves for RobStride RS00 and EduLite wrists, and the tool plate." }
+    - { title: "Parts list and masses", state: done, note: "Worked out from the drawn parts." }
+    - { title: "Renamed chuk", state: done, note: "The first design: datum pins and a turning ring." }
+    - { title: "Lens mount chosen", state: done, note: "The ring is gone: the tool turns, a pin clicks in, one release button. About half the parts of the ring design." }
+    - { title: "Design for review", state: now, note: "Drawn and worked out; nothing is fab-ready." }
+    - { title: "Leaf springs, dock and contact board", state: next, note: "Bench the leaf springs first, the weak point; draw the dock's release post; design the contact board." }
+    - { title: "First parts cut and fitted", state: next, note: "Checked on a real RS00, where the clearance is about 1 mm." }
+related: [gryp, knub, lymb-pro]

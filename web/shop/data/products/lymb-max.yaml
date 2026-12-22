@@ -1,0 +1,131 @@
+# Sizes (Cam, 2026-12-16, "lymb is mini/pro/max"): Lymb Mini, Lymb Pro (the design files' "lymb", $2,999) and
+# Lymb Max (the design files' "lymb pro", twin shoulder, $3,999). Source quotes keep the files' own names.
+# Sold as a paid preorder (Cam, 2026-12-16: "sell"; "stop hedging - we'll build the orders"). No lead time number.
+# Lymb Max: Lymb Pro with a twin RS04 shoulder and an RS03 wrist. Frame: the kit (Cam, 2026-12-16, "Kit, elbow
+# out"). Sold skinned only. Price LOCKED by Cam 2026-12-16. 2026-12-18: the design is finished (rose @ 30c1d25,
+# RS03 wrist from RobStride's drawing, twin-J2 heat paths closed); every figure is modelled, skinned, with the nub.
+# Published payload 3 kg sits below the modelled 4.36 kg straight-out hold (headroom, as Lymb Pro's 1.0 under 1.85).
+# 2026-12-18 (Cam approved, rose @ b324117): J3 is an RS04, so the worst sideways pose holds 4.19 kg (was -0.23 with
+# the RS02); arm 11.88 kg, J2 -175..0. Price unchanged (locked). Must not claim: measured or tested, ship dates,
+# repeatability, speed, safety ratings. J1 overturning (~45 N·m) is unchecked; build checks are in V10.9.
+sku: lymb-max
+category: robots
+order: 3
+name: Lymb Max
+family: lymb
+size: { name: Max, note: "Twin RS04 shoulder. 3 kg payload." }
+line: Six-axis arm, twin shoulder
+summary: Lymb Pro with a second shoulder actuator, built for 3 kg.
+status: preorder # paid preorder through Stripe Checkout
+price:
+  amount: 3999
+  currency: USD
+deposit_pct: null
+lead_time_weeks: { min: 6, max: 8 } # Cam, 2026-12-16: "orders will ship 6-8 weeks after purchase"
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 5, sold: 0, next_size: 10 }
+ships_to: [US]
+shipping_usd: 0
+pitch: Everything in Lymb Pro, with a second RS04 at the shoulder and an RS03 at the wrist. Same frame, same internal cabling. It carries 3 kg, continuous, straight out, at the flange.
+statement: Twice the shoulder.
+image_caption: Shown is Lymb Pro. The Max adds a second shoulder actuator and an RS03 wrist.
+specs:
+  payload_kg:
+    - value: 3.0
+      unit: kg
+      label: Payload, straight out, at the flange
+      kind: derived
+      source: rose_arm_maxfig
+      quote: "Lymb max payload straight out at the flange, continuous, skinned, with the nub: 4.36 kg (modelled; J2 binds, J4 5.04 kg, J6 6.96 kg; J3 4.19 kg in its worst sideways pose)."
+      note: published rating, below the modelled 4.36 kg continuous hold (skinned, with the nub); continuous, straight out, at the flange (a tool comes out of it)
+    - value: 4.36
+      unit: kg
+      label: Modelled continuous hold, straight out, with the nub
+      kind: modelled
+      source: rose_arm_maxfig
+      quote: "Lymb max payload straight out at the flange, continuous, skinned, with the nub: 4.36 kg (modelled; J2 binds, J4 5.04 kg, J6 6.96 kg; J3 4.19 kg in its worst sideways pose)."
+  reach_mm:
+    - value: 780
+      unit: mm
+      label: Reach, J2 to Gryp's jaw tips
+      kind: modelled
+      source: rose_arm_maxfig
+      quote: "Lymb max reach (modelled): J2 to the chuk flange 639 mm; to gryp's jaw tips 780 mm; to the Ø84 knub's tip 717 mm."
+  mass_kg:
+    - value: 11.88
+      unit: kg
+      label: Arm mass, skinned, with the nub
+      kind: modelled
+      source: rose_arm_maxfig
+      quote: "Lymb max skinned mass, with the nub: 11.88 kg (modelled; RS04 at J3)."
+datasheet:
+  - title: Design figures
+    rows:
+      - { spec: reach_mm }
+      - { spec: payload_kg }
+      - { spec: mass_kg }
+      - { label: "Reach, J2 to the chuk flange", value: 639, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max reach (modelled): J2 to the chuk flange 639 mm; to gryp's jaw tips 780 mm; to the Ø84 knub's tip 717 mm." }
+      - { label: "Reach, J2 to the knub's tip", value: 717, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max reach (modelled): J2 to the chuk flange 639 mm; to gryp's jaw tips 780 mm; to the Ø84 knub's tip 717 mm." }
+      - { label: Upper arm, value: 300, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max geometry: upper arm 300 mm, forearm 200 mm, J2 177 mm over the table on the desk pedestal, foot Ø170 with bolts on Ø144." }
+      - { label: Forearm, value: 200, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max geometry: upper arm 300 mm, forearm 200 mm, J2 177 mm over the table on the desk pedestal, foot Ø170 with bolts on Ø144." }
+      - { label: Shoulder height over the table, value: 177, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max geometry: upper arm 300 mm, forearm 200 mm, J2 177 mm over the table on the desk pedestal, foot Ø170 with bolts on Ø144." }
+      - { label: Foot diameter, value: 170, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max geometry: upper arm 300 mm, forearm 200 mm, J2 177 mm over the table on the desk pedestal, foot Ø170 with bolts on Ø144." }
+      - { label: Foot bolt circle, value: 144, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max geometry: upper arm 300 mm, forearm 200 mm, J2 177 mm over the table on the desk pedestal, foot Ø170 with bolts on Ø144." }
+  - title: Continuous holds, straight out (skinned, with the nub)
+    rows:
+      - { label: "Shoulder (J2), with the nub", value: 4.36, unit: kg, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max continuous holds, skinned, nub: J2 4.36 / J4 5.04 / J6 6.96 / J3 4.19 kg (modelled)." }
+      - { label: "Elbow (J4), with the nub", value: 5.04, unit: kg, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max continuous holds, skinned, nub: J2 4.36 / J4 5.04 / J6 6.96 / J3 4.19 kg (modelled)." }
+      - { label: "Wrist (J6), with the nub", value: 6.96, unit: kg, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max continuous holds, skinned, nub: J2 4.36 / J4 5.04 / J6 6.96 / J3 4.19 kg (modelled)." }
+      - { label: "Upper-arm roll (J3), forearm out level to the side", value: 4.19, unit: kg, kind: modelled, source: rose_arm_maxfig, quote: "Lymb max continuous holds, skinned, nub: J2 4.36 / J4 5.04 / J6 6.96 / J3 4.19 kg (modelled)." }
+joints_sources:
+  - { source: rose_arm_maxfig, quote: "Ranges (skinned): J2 −175..0 (was −180..10; the RS04 roll's fatter upper sleeve), J4 ±100, J6 ±70, J3/J7 ±180." }
+joints:
+  - { id: J1, name: Base yaw, actuator: RobStride RS04 }
+  - { id: J2, name: Shoulder pitch, actuator: 2× RobStride RS04, range: "-175° to 0°" }
+  - { id: J3, name: Upper-arm roll, actuator: RobStride RS04 }
+  - { id: J4, name: Elbow, actuator: RobStride RS04, range: "±100°" }
+  - { id: J6, name: Wrist pitch, actuator: RobStride RS03, range: "±70°" }
+  - { id: J7, name: Tool roll, actuator: RobStride RS00 }
+colorways:
+  - id: black
+    name: Black
+    swatch: "#121213"
+    images:
+      - { src: /images/lymb/bones-black.webp, alt: "Lymb Pro in black, skinned; the Max adds a second shoulder actuator" }
+      - { src: /images/lymb/black-elbow.webp, alt: "Lymb Pro in black, the elbow drum and upper arm" }
+      - { src: /images/lymb/black-wrist.webp, alt: "Lymb Pro in black, wrist and tool flange, with a gripper fitted" }
+highlights:
+  - title: Carry heavier tools.
+    text: Two RS04 actuators drive the shoulder together, right where a load held out pulls hardest. Made for heavier grippers, cameras and parts.
+  - title: A wrist that holds its grip.
+    text: An RS03 at the wrist pitch, a step up from Lymb Pro's RS02, so the weight at the end of the arm stays where you put it.
+  - title: Everything you know from Pro.
+    text: The same frame, internal cabling and chuk as Lymb Pro. Every tool fits both.
+sources:
+  rose_arm_maxfig:
+    ref: "rose @ b324117 (branch claude/lymb-mini, PR #3), arm/V10.9.md, 'Figures (lymb max, modelled, skinned, nub)' quote lines and the Max J3 = RS04 entry"
+    type: design
+    retrieved: 2026-12-18
+faq:
+  - q: How much can it carry?
+    a: 3 kg, continuous, straight out, at the flange. The model of the skinned Max holds 4.36 kg there, and 4.19 kg with the forearm swung out level to the side, so 3 kg leaves headroom.
+  - q: Max or Pro?
+    a: Lymb Pro's published payload is 1.0 kg. Pick the Max if your tool and load need more than that.
+in_box:
+  - { name: "The arm, skinned", image: /images/lymb/bones-black.webp, note: "Six joints, with the chuk on the wrist, ready for a tool." }
+  - { name: "Knub", sku: knub, image: /images/knub/iso.webp, note: "The 84 mm ball end, on the chuk, for when no tool is fitted." }
+  - { name: "Gryp", sku: gryp, included: false, image: /images/gryp/wrist-alone-closed.webp, note: "The gripper. Twists onto the chuk." }
+  - { name: "Gryp Mini", sku: gryp-mini, included: false, image: /images/gryp-mini/wrist-alone.webp, note: "The smaller gripper, same chuk." }
+  - { name: "Nerv", sku: nerv, included: false, image: /images/nerv/board-3d.webp, note: "The limb controller. Or bring your own controller and power supply." }
+progress:
+  updated: 2026-12-18
+  steps:
+    - { title: "Price and motor set", state: done }
+    - { title: "Frame redesigned: laser-cut plate joints and tube", state: done, note: "With the whole line." }
+    - { title: "Skinned in the model, with the RS03 wrist", state: done }
+    - { title: "Twin shoulder heat paths", state: done }
+    - { title: "Payload confirmed in the model", state: done, note: "4.36 kg straight out, 4.19 kg swung out to the side; rated 3 kg." }
+    - { title: "Cut files for the frame, then quotes", state: now }
+    - { title: "First Max built", state: next }
+related: [gryp, chuk, nerv]

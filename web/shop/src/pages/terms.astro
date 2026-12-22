@@ -1,0 +1,54 @@
+---
+// Terms of sale. Only what is settled is stated; the rest is listed as not yet written, so nothing
+// here reads as a promise counsel hasn't seen. Not for publishing until a lawyer has reviewed it.
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL } from "../lib/products";
+import { ORDERS_OPEN } from "../lib/flags";
+---
+
+<Base title="Terms" description="How buying, preorders, payment and shipping work at the Municipal Robotics shop.">
+  <header class="shop-title">
+    <div>
+      <h1 class="k-tt">Terms</h1>
+      <p class="k-lede">How buying, preorders and shipping work.</p>
+    </div>
+  </header>
+  <div class="k-read shop-prose">
+    {ORDERS_OPEN ? (
+      <>
+        <h2>Buying</h2>
+        <p>You buy on this site and pay at checkout through Stripe. Prices are in US dollars.</p>
+        <h2>Preorders</h2>
+        <p>A preorder is paid in full at checkout. It ships within the lead time shown on its product page, counted from the day you pay: 6 to 8 weeks for everything in the shop today. Preorders are built in numbered batches; a batch is how we organise building, and every order ships within its lead time whether or not its batch has filled. Once a product is in stock, it ships within days. Preorders are built in the order they're placed, and we email you when yours ships.</p>
+        {/* DRAFT (2026-12-16), written in plain words for a lawyer to review before it goes live. */}
+        <h2>Paying by invoice or PO</h2>
+        <p>Labs and companies can ask for an invoice instead of paying at checkout. We email a Stripe invoice, due in 30 days. The order is placed when the invoice is paid, and the lead time counts from then.</p>
+        <h2>The email list</h2>
+        <p>There's one email list: new products, builds, and when things go on sale. You join it only by ticking the box on a signup form, and every email has a link to leave. We keep your email address, where you signed up (and the product, if you asked about one), the sentence you agreed to, and when. To limit abuse we also keep a scrambled, unreadable form of your network address for one day.</p>
+        <h2>If it's late</h2>
+        <p>If your order won't ship within its lead time, we email you before that time is up with a new date. You can then cancel for a full refund, or wait. If it slips again, we email you again, every time.</p>
+        <h2 id="canceling">Canceling</h2>
+        <p>You can cancel a preorder any time before it ships, for any reason, and get all of your money back. Email us from the address you ordered with, and say which order. You don't need to explain.</p>
+        <h2>Refunds</h2>
+        <p>We refund the full amount you paid, to the card or bank account you paid with, within 7 days of your email. No fees are kept back.</p>
+        <p>If we can't build what you ordered, or have to change it in a way you didn't agree to, we tell you, and you can cancel for a full refund. If we cancel your order ourselves, we refund you in full without you asking.</p>
+        <h2 id="price">Your price</h2>
+        <p>The price you paid is the price. If the price goes up before yours ships, you don't pay more.</p>
+      </>
+    ) : (
+      <p>Nothing is for sale right now.</p>
+    )}
+    <h2 id="shipping">Shipping</h2>
+    <p>We ship within the United States, crated and insured.</p>
+    <h2>Questions</h2>
+    <p><a class="k-a" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+    <h2>Not yet written</h2>
+    <ul>
+      <li>Sales tax and exemption certificates</li>
+      <li>Risk of loss and damage claims</li>
+      <li>Warranty: term, what it covers, how to claim</li>
+      <li>Returns</li>
+      <li>Safe use and limitation of liability</li>
+    </ul>
+  </div>
+</Base>

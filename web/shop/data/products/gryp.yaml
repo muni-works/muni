@@ -1,0 +1,112 @@
+# Gryp, the gripper (rose claude/gryp-nub @ f6d6bab, arm/tool/; Cam, 2026-12-16: a separate product; it locks onto the chuk, the tool changer base that's part of the arm). Design only, per the gryp-nub
+# design note (side-session notes, gryp-knub-design.md) and rose branch claude/gryp-nub, which isn't
+# pushed, so no spec can carry a checkable quote. Left out: a price (~$399 isn't locked), mass, grip
+# force, payload left with it, any date. 2026-12-16: specs now cite the design files by commit
+# (source type design); price ~$399 is an estimate, not locked: not shown. Grip force (44 N per finger,
+# modelled) is left out: no grip ratings until it's built.
+# Names locked by Cam, 2026-12-16; every figure is proposed, derived from the design, nothing built or
+# measured. The design files call Lymb Pro "lymb" and Lymb Max "pro".
+# 2026-12-17: new look, direction D "wrist" (Cam: "stop A, D is the play"; figures OKed by Cam for the shop).
+# 2026-12-17 (gryp-beauty @ a590036): Gryp holds less than Lymb Max can carry, so the 2.40 kg is the arm's
+# figure, never a hold; no continuous grip or hold figure at all; not "production ready" (a prototype is the gate).
+# Must not claim: continuous grip force or hold (the enclosed motor's heating isn't modelled), "holds without
+# power", anything measured or tested; on Gryp Mini, a camera (it has none).
+sku: gryp
+category: tools
+order: 1
+name: Gryp
+family: gryp # Gryp Mini is a size of this page
+size: { name: Gryp, note: "For Lymb Pro and Lymb Max. A 100 mm opening." }
+line: Parallel gripper
+summary: A two-finger gripper for Lymb Pro and Lymb Max. It locks onto the arm's chuk.
+status: in_design
+price: { amount: 399, currency: USD }
+deposit_pct: null
+lead_time_weeks: null
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 10, sold: 0, next_size: 25, shared: true } # one batch for Gryp and Gryp Mini
+ships_to: [US]
+shipping_usd: null
+pitch: Two fingers on racks, driven by one RobStride EduLite actuator through a pinion. The actuator stands inside Gryp's own wrist, on the tool axis, so the gripper reads as the end of the arm. It locks onto the chuk at the end of every Lymb and gets power and CAN through it, so there's no cable to run down the arm. Gryp is in design, and nothing is built.
+statement: Give Lymb a hand.
+figures_note: Figures from the CAD of the new look and its parts list, with the chuk tool plate included. Nothing has been made or measured. Payload left is the arm's published figure, continuous and straight out, less Gryp. That is what the arm can still carry, not what Gryp can hold. The design files call Lymb Pro "lymb" and Lymb Max "pro".
+stats:
+  - { spec: opening_mm, words: "widest opening" }
+  - { spec: mass_g, words: "with its chuk plate, counts against payload" }
+  - { spec: left_pro_kg, words: "payload left on Lymb Pro" }
+  - { spec: left_max_kg, words: "payload left on Lymb Max" }
+  - { spec: length_mm, words: "chuk to jaw tip" }
+specs:
+  opening_mm:
+    - { value: 100, unit: mm, label: "Opening, widest", kind: derived, source: rose_tool_numbers, quote: "stroke 50 mm/side, 0-100 mm opening" }
+  mass_g:
+    - { value: 591, unit: g, label: "Mass, with chuk tool plate", kind: derived, source: rose_gryp_wrist, quote: "with the chuk v3 tool half: 591 g" }
+  left_pro_kg:
+    - { value: 0.41, unit: kg, label: "Payload left on Lymb Pro, with Gryp", kind: derived, source: rose_gryp_wrist, quote: "payload left: lymb pro 0.41 kg, lymb max 2.41 kg" }
+  left_max_kg:
+    - { value: 2.41, unit: kg, label: "Arm payload left on Lymb Max, with Gryp (not what Gryp can hold)", kind: derived, source: rose_gryp_wrist, quote: "payload left: lymb pro 0.41 kg, lymb max 2.41 kg" }
+  length_mm:
+    - { value: 141, unit: mm, label: "Length, chuk flange to jaw tip", kind: modelled, source: rose_gryp_wrist, quote: "envelope: column Ø64, crossbar 145 wide x 60 deep; chuk flange to bar bottom 90, to jaw tip 141" }
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#7aa0c8"
+    images:
+      - { src: /images/gryp/wrist-alone-open.webp, alt: "Gryp, open: a round black column into a low crossbar, amber grip pads" }
+      - { src: /images/gryp/wrist-alone-closed.webp, alt: "Gryp, closed" }
+      - { src: /images/gryp/wrist-bare.webp, alt: "Gryp with its shell off: the motor on the tool axis, the racks and jaws" }
+# Video: Cam approved the cut ("Hell yeah", via gryp-beauty). It's path-traced CAD with keyframed poses, not footage and
+# not a physics sim; per Cam's rule there's no "render" label on the page, and the copy claims no speed, payload or grip.
+video:
+  src: /video/gryp/pick-place.mp4
+  poster: /video/gryp/pick-place.jpg
+  title: Pick, turn, place.
+  text: Gryp on Lymb Pro takes a 40 mm block, turns it a quarter at the wrist and sets it down.
+  source: "rose @ 78cc972 (branch claude/gryp-beauty-618404), arm/tool/render/gryp4-pick-place.mp4"
+highlights:
+  - title: Twist-on hotswap.
+    stage: { view: [-70, 12], joints: { J1: 25, J4: 100, jaw: 0 }, tool: knub }
+    text: Gryp locks onto the chuk with an eighth of a turn. Power and CAN pass through the lock, so it runs on the arm's own bus with nothing to wire.
+  - title: Opens wide.
+    stage: { view: [-20, 14], joints: { J1: 0, J2: -60, J4: 100, J6: -40, jaw: 100 }, tool: gryp }
+    text: Gryp opens to 100 mm. Gryp Mini, for Lymb Mini, opens to 60 mm.
+  - title: Nothing sticks out.
+    stage: { view: [-100, 10], joints: { J1: 0, J2: -75, J4: 100, J6: -25, jaw: 0 } }
+    text: The actuator stands inside Gryp's own round wrist, on the tool axis, so the gripper reads as the end of the arm.
+  - title: A worn part is an order, not a redesign.
+    text: Inside are off-the-shelf gears and racks, a bought guide for each finger and a standard RobStride actuator.
+  - title: A Gryp for every Lymb.
+    text: Gryp fits Lymb Pro and Lymb Max. Gryp Mini fits Lymb Mini. The chuk is the same on every arm.
+sources:
+  rose_gryp_look:
+    ref: "rose @ effde45 (branch claude/gryp-beauty-618404), arm/tool/GRYP-LOOK.md, line 4"
+    type: design
+    retrieved: 2026-12-18
+  rose_gryp_wrist:
+    ref: "rose @ 4d62f6b (branch claude/gryp-beauty-618404), arm/tool/numbers3.txt, direction D 'v4' sections (chuk v3 tool half)"
+    type: design
+    retrieved: 2026-12-18
+  rose_tool_numbers:
+    ref: "rose @ d9276b0, arm/tool/numbers.txt"
+    type: design
+    retrieved: 2026-12-16
+faq:
+  - q: Does Lymb come with a gripper?
+    a: No. Lymb ends in its chuk, ready for a tool, and Gryp is sold on its own.
+  - q: What will it cost?
+    a: $399. Cam set it on 2026-12-16. Gryp is in design, so it isn't for sale yet.
+progress:
+  updated: 2026-12-18
+  steps:
+    - { title: "CAD, made buildable", state: done, note: "Bought gears and racks, a guide for each finger, the drive hub." }
+    - { title: "Parts list and masses", state: done }
+    - { title: "Reworked for the chuk", state: done, note: "Mounts on the chuk tool plate." }
+    - { title: "New look drawn", state: done, note: "The motor moved inside the wrist, on the tool axis." }
+    - { title: "Details locked", state: now, note: "Locked on the chuk v3 tool plate. Nothing is fab-ready." }
+    - { title: "Parts in hand, measured", state: next, note: "Measure the motors and parts in hand before anything is cut." }
+    - { title: "First build on Lymb", state: next }
+# live 3D: Lymb Pro wearing Gryp (its scene has the gryp tool, with a jaw)
+arm3d: { scene: /scenes/lymb/pro/scene.json, tool: gryp, colorway: black }
+fits: [lymb-pro, lymb-max] # Cam 2026-12-16; rose arm/tool/README.md: "gryp fits lymb pro and max"
+related: [chuk, lymb-pro, nerv]

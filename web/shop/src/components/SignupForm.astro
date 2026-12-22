@@ -1,0 +1,84 @@
+---
+// A signup for the one email list (worker/subscribe.ts). Two uses: the newsletter in the footer, and
+// "email me when it's for sale" on a product that isn't for sale yet (one consent line and sku per
+// size; the page's size picker shows and enables the picked one). Honest copy: it's an email list.
+import { listConsent } from "../lib/consent";
+import { TURNSTILE_SITEKEY } from "../lib/flags";
+
+interface Props {
+  source: "newsletter" | "for_sale";
+  id: string;
+  /** for for_sale: every size of the product, the shown one on */
+  sizes?: { sku: string; name: string; on: boolean }[];
+  button?: string;
+}
+const { source, id, sizes = [], button = source === "for_sale" ? "Email me" : "Sign up" } = Astro.props;
+---
+
+<form class="su" method="post" action="/api/subscribe" aria-label={source === "for_sale" ? "Email me when it's for sale" : "Email list"}>
+  <input type="hidden" name="source" value={source} />
+  {sizes.map((s) => <span data-size={sizes.length > 1 ? s.sku : undefined} hidden={!s.on}><input type="hidden" name="sku" value={s.sku} disabled={!s.on} /></span>)}
+  <div class="su-row">
+    <label class="k-sr" for={`${id}-email`}>Email</label>
+    <input class="su-in" id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@lab.org" />
+    <button class="k-btn k-ink su-go" type="submit">{button}</button>
+  </div>
+  <label class="su-consent">
+    <input type="checkbox" name="consent" value="yes" required />
+    <span>
+      {source === "for_sale"
+        ? sizes.map((s) => <span data-size={sizes.length > 1 ? s.sku : undefined} hidden={!s.on}>{listConsent(s.name)}</span>)
+        : listConsent(null)}
+    </span>
+  </label>
+  <div class="su-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-theme="dark" data-size="flexible" data-appearance="interaction-only"></div>
+</form>
+
+<style>
+  .su {
+    display: grid;
+    gap: 10px;
+  }
+  .su-row {
+    display: flex;
+    gap: 8px;
+  }
+  .su-in {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    font: 400 16px/22px var(--sans);
+    color: var(--text);
+    background: var(--surface, #15110c);
+    border: 1px solid var(--line-hi);
+    border-radius: 0;
+  }
+  .su-in:focus {
+    outline: 2px solid var(--sel);
+    outline-offset: -1px;
+  }
+  .su-go {
+    white-space: nowrap;
+    border-color: var(--text);
+  }
+  .su-consent {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font: 400 13px/19px var(--sans);
+    color: var(--label);
+    cursor: pointer;
+  }
+  .su-consent input {
+    margin: 3px 0 0;
+    accent-color: var(--text);
+  }
+  .su-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

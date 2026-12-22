@@ -1,0 +1,80 @@
+# Frog Pro (rose claude/frog-quad @ 076445b, masses and lengths after the Hart case change, payload and mass figures proposed not locked; frog/FROG.md and frog/shop.yaml, in ~/Developer/rose-frog).
+# Renders are from bfa4723 (65da2cf's look the same; Max is 13 mm taller). Unbuilt: every image is a render, every figure a model output. The draft said "cortex head": it's Skul.
+# PROPOSED price $8,999 (headless $7,499), FROG.md section 8: not shown, not locked.
+# Must not claim (FROG.md section 7): that it exists, walks, hops or was tested; hop above 15/20/15 cm or
+# without "modelled"; top speed, stairs, slopes, terrain; payload above the published figure or without
+# "modelled"; runtime not labelled an estimate; IP rating or outdoor use; dates; muni-made motors;
+# "better than Go2"; vendor rated torque as joint torque.
+sku: frog-pro
+category: robots
+order: 8
+name: Frog Pro
+family: frog
+size: { name: Frog Pro, note: "The middle one. RS03 and RS06 joints, the most payload." }
+line: Quadruped
+summary: A 12-joint quadruped designed to hop, built from Rose's parts. In design.
+status: in_design
+price: null
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+pitch: Frog is a four-legged research robot in three sizes, designed around the same parts as Rose. Frog Pro has RobStride RS03 at the hips' side swing, RS06 at hips and knees actuators, Skul as its head, Nerv boards for the legs and a Hart battery. Every size is designed to hop. Frog is in design, and nothing is built.
+statement: Four legs, designed to hop.
+figures_note: Every figure is a model output. Nothing has been built or measured.
+stats:
+  - { spec: hop_cm, words: "hop height, modelled and rounded down" }
+  - { spec: payload_kg, words: "on its back, trotting, modelled" }
+  - { spec: mass_kg, words: "with battery and head, modelled" }
+specs:
+  mass_kg:
+    - { value: 17.5, unit: kg, label: "Mass, with battery and head", kind: modelled, source: frog_shop, quote: 'mass_kg: {value: 17.5, kind: derived' }
+  length_mm:
+    - { value: 752, unit: mm, label: "Length, standing", kind: modelled, source: frog_doc, quote: "| length × width, standing [model] | 597 × 364 mm | 752 × 423 mm | 1082 × 493 mm |" }
+  payload_kg:
+    - { value: 7, unit: kg, label: "Payload on the back, trotting", kind: modelled, source: frog_shop, quote: 'payload_kg: {value: 7, kind: derived' }
+  hop_cm:
+    - { value: 20, unit: cm, label: "Hop height, rounded down", kind: modelled, source: frog_doc, quote: "(mini 15, pro 20, max 15 cm)" }
+  battery_wh:
+    - { value: 216, unit: Wh, label: "Battery, nameplate", kind: derived, source: frog_doc, quote: "| battery (hart brick, rose battery/fab @ 2e00cae) | hart pro 216 Wh | hart pro 216 Wh | hart max 432 Wh (12S2P upright; Class 9 by ground) |" }
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#9a9ca0"
+    images:
+      - { src: /images/frog/pro-34.webp, alt: "Frog Pro, three-quarter view" }
+      - { src: /images/frog/pro-side.webp, alt: "Frog Pro from the side" }
+      - { src: /images/frog/pro-front.webp, alt: "Frog Pro from the front" }
+      - { src: /images/frog/pro-back-34.webp, alt: "Frog Pro from behind" }
+highlights:
+  - title: Rose's parts, on four legs.
+    text: The same RobStride actuators, Nerv boards and Skul head as Rose, so what's learned on one carries to the other.
+  - title: Every size is designed to hop.
+    text: The legs are sized in the model so each Frog can leave the ground. The heights shown are model outputs, rounded down.
+  - title: Open hardware.
+    text: Designed for research and teaching, with open design files. RobStride actuators today; our own may follow.
+sources:
+  frog_doc:
+    ref: "rose @ 076445b, frog/FROG.md"
+    type: design
+    retrieved: 2026-12-16
+  frog_shop:
+    ref: "rose @ 076445b, frog/shop.yaml"
+    type: design
+    retrieved: 2026-12-16
+faq:
+  - q: Can I buy one?
+    a: Not yet. Frog is in design, nothing is built, and it isn't for sale until it's priced.
+  - q: How fast is it?
+    a: We don't publish speed, stairs or terrain until there's a Frog to measure.
+  - q: What will it cost?
+    a: There's no price yet.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Three sizes designed", state: done, note: "Legs, body and skin drawn; mass, payload and hop modelled." }
+    - { title: "Renders", state: done }
+    - { title: "Motor fit and heat checks", state: now, note: "The hip actuator's envelope and the knee's heat margin." }
+    - { title: "Walking in simulation", state: next }
+    - { title: "First leg on the bench", state: next }
+related: [skul, nerv, hart-pro, rose]

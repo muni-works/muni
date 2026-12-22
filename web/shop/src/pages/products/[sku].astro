@@ -1,0 +1,1927 @@
+---
+// A product page that sells: gallery and buy box (a form that POSTs to /api/checkout and lands on
+// Stripe, with an invoice / PO request below it; or, when it isn't for sale, an email-list signup), a statement, the numbers, feature rows with pictures, the joints, both colorways, the
+// specs, questions and a last call to buy. Every number still comes from the YAML with its source,
+// and the sources are in the page's HTML (folded at the foot) so kinepedia's quote check can read them.
+import Base from "../../layouts/Base.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import InvoiceForm from "../../components/InvoiceForm.astro";
+import SignupForm from "../../components/SignupForm.astro";
+import Loader from "../../components/Loader.astro";
+import { sceneAt, scenesFor } from "../../lib/scenes";
+import { existsSync } from "node:fs";
+import {
+  products,
+  SPEC_LABELS,
+  STATUS_LABEL,
+  usd,
+  sourceNumbers,
+  productHref,
+  quotesFrom,
+  CHECKOUT,
+  fmt,
+  buyable,
+  later,
+  listed,
+  familyOf,
+  CATEGORIES,
+  KIND_SHORT,
+  pageName,
+  configurable,
+  configHref,
+  pagePath,
+  type Product, leadTime, shipWords, batchNow, DISCORD, CONTACT_EMAIL } from "../../lib/products";
+
+export const getStaticPaths = () => listed.map((p) => ({ params: { sku: p.family ?? p.sku }, props: { p } }));
+const { p } = Astro.props as { p: Product };
+
+const dot = '<span class="k-z">·</span>';
+const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const word = (n: number) => words[n] ?? String(n);
+/** the questions every product for sale answers the same way, from its status and lead time */
+const shipFaq = (m: Product) => [
+  {
+    q: "When does it ship?",
+    a: m.status === "in_stock"
+      ? "Within days of your order. It's in stock, crated and insured."
+      : `${leadTime(m)} after you order. We build preorders in the order they're placed and email you when yours ships.`,
+  },
+  ...(m.status === "preorder"
+    ? [{ q: "How does a preorder work?", a: `You pay at checkout, through Stripe. It ships ${leadTime(m)} after you order, and we email you when it does.${batchNow(m) ? ` Orders are built in numbered batches of ${batchNow(m)!.size}; when one fills, the next opens.` : ""}` }]
+    : []),
+];
+/** everything a size's part of the page is drawn from */
+const derive = (m: Product) => {
+  const nums = sourceNumbers(m);
+  const preorder = m.status === "preorder";
+  const forSale = buyable(m);
+  const offered = forSale;
+  const buyWord = preorder ? "Preorder" : "Buy now";
+  const first = m.colorways[0];
+  const spec = (k: string) => m.specs[k]?.[0];
+  const stats = (m.stats?.map((s) => ({ k: s.spec, w: s.words })) ?? [
+    { k: "reach_mm", w: "of reach" },
+    { k: "payload_kg", w: "continuous, straight out, at the flange" },
+    { k: "dof", w: "joints, one actuator each" },
+    { k: "mass_kg", w: "the whole arm" },
+  ])
+    .map((s) => ({ ...s, c: spec(s.k) }))
+    .filter((s) => s.c);
+  const swap = m.colorways.map((c) => ({ id: c.id, name: c.name, note: c.note ?? "", images: c.images }));
+  const shipLine = m.shipping_usd === 0 ? "Shipping included" : "Shipping at checkout";
+  const statement = (m.statement ?? "").split(/(?<=[.:]) /);
+  const img = (i: number) => first.images[i] ?? first.images[0];
+  const actuatorCount = (m.joints ?? []).reduce((n, j) => n + (Number(/^(\d+)×/.exec(j.actuator)?.[1]) || 1), 0);
+  const jointsTitle = `${word(m.joints?.length ?? 0)} degrees of freedom`.replace(/^./, (c) => c.toUpperCase());
+  const act = (name: string, key: string) => m.actuator_specs?.[name]?.[key];
+  const jointCols = [
+    { key: "peak_torque_nm", label: "Peak", unit: "N·m" },
+    { key: "rated_torque_nm", label: "Rated", unit: "N·m" },
+  ].filter((c) => m.joints?.some((j) => act(j.actuator, c.key)));
+  return { nums, preorder, forSale, offered, buyWord, first, spec, stats, swap, shipLine, statement, img, actuatorCount, jointsTitle, act, jointCols };
+};
+const members = familyOf(p);
+const sized = members.length > 1;
+const views = members.map((m) => ({ m, d: derive(m) }));
+const { nums, preorder, forSale, offered, buyWord, first, shipLine } = derive(p);
+/** options to pick: the picking and paying happen on the configurator, and this page links there */
+const cfg = configurable(p);
+/** the line compared side by side, and every source with its quote, on a page of their own */
+const specsAt = `${pagePath(p)}specs/`;
+const Buy = cfg ? "div" : "form";
+const buyAttrs = cfg ? {} : { method: "post", action: CHECKOUT };
+const maxImages = Math.max(...members.flatMap((m) => m.colorways.map((c) => c.images.length)));
+/** live 3D for sizes with a baked scene: the stage beside the buy box and the chapters, on every screen */
+const body = p.live3d ?? null;
+// a tool page (Gryp): the arm it goes on, wearing it
+const onArm = p.arm3d ? sceneAt(p.arm3d.scene) : null;
+const scenes = body
+  ? { [p.sku]: { url: body.scene, tools: [], colorways: [], pose: {}, view: body.view ?? [-30, 10], reach: null, ar: [], arms: body.arms } }
+  : onArm && p.arm3d
+  ? { [p.sku]: { ...onArm, reach: null, ar: [], rest: p.arm3d.tool, colorway: p.arm3d.colorway } }
+  : Object.fromEntries(
+  Object.entries(scenesFor(members, p.family ?? p.sku)).map(([sku, sc]) => {
+    const reach = members.find((m) => m.sku === sku)?.specs.reach_mm?.[0]?.value;
+    // phone AR: a GLB per colorway beside the scene, at public/scenes/<family>/<size>/ar/<colorway>.glb
+    const dir = sc.url.replace(/scene\.json$/, "");
+    const ar = sc.colorways.filter((c) => existsSync(`public${dir}ar/${c}.glb`));
+    return [sku, { ...sc, reach: typeof reach === "number" ? reach : null, ar }];
+  }),
+);
+const kindOf = (c: { kind: string }) => KIND_SHORT[c.kind as keyof typeof KIND_SHORT] ?? c.kind;
+const galleries = Object.fromEntries(members.map((m) => [m.sku, m.colorways.map((c) => ({ id: c.id, name: c.name, note: c.note ?? "", images: c.images }))]));
+
+const related = [...new Set(members.flatMap((m) => m.related ?? []))]
+  .map((s) => products.find((q) => q.sku === s)!)
+  .map((q) => listed.find((h) => h.sku === q.sku) ?? listed.find((h) => h.family && h.family === q.family) ?? q)
+  .filter((q, i, a) => !members.includes(q) && a.indexOf(q) === i);
+
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: pageName(p),
+  description: p.pitch ?? p.summary,
+  sku: p.sku,
+  image: p.colorways.flatMap((c) => c.images.map((i) => new URL(i.src, Astro.site).toString())),
+  brand: { "@type": "Organization", name: "Municipal Robotics", url: "https://muni.works" },
+  offers: forSale && p.price && {
+    "@type": "Offer",
+    price: p.price.amount,
+    priceCurrency: p.price.currency,
+    url: new URL(productHref(p.sku), Astro.site).toString(),
+    availability: p.status === "sold_out" ? "https://schema.org/SoldOut" : preorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
+    eligibleRegion: p.ships_to,
+  },
+};
+---
+
+<Base title={pageName(p)} description={`${p.line}. ${p.pitch ?? p.summary}`} ld={ld} json={`/products/${p.sku}.json`} section={p.category}>
+  <nav class="k-trail" aria-label="Path"><ol><li><a href="/products/">Shop</a></li><li><a href={`/products/${p.category}/`}>{CATEGORIES.find((c) => c.id === p.category)?.name}</a></li><li>{pageName(p)}</li></ol></nav>
+
+  <div class="pd">
+    <section class="pd-stagecol" aria-label="Pictures">
+      <figure class:list={["pd-stage hero", { tall: Object.keys(scenes).length > 0, loading: Object.keys(scenes).length > 0 }]} id="pd-stage">
+        <img id="pd-main" src={first.images[0].src} alt={first.images[0].alt} width="1200" height="1000" fetchpriority="high" />
+        <canvas class="pd-3d" id="pd-3d" aria-label={Object.keys(scenes).length > 0 ? `Live 3D view of ${pageName(p)}. Drag to turn it.` : undefined} aria-hidden={Object.keys(scenes).length > 0 ? undefined : "true"}></canvas>
+        {Object.keys(scenes).length > 0 && <Loader label={`${pageName(p)} · live 3D`} />}
+        {Object.keys(scenes).length > 0 && <span class="pd-tag" id="pd-tag">Drag to turn</span>}
+        {Object.keys(scenes).length > 0 && !body && <span class="pd-hint" id="pd-hint" aria-hidden="true">Drag the arm</span>}
+        <div class="pd-parts" id="pd-parts" aria-hidden="true"></div>
+        <button class="pd-ar" id="pd-ar" type="button" hidden>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5 3.5 7.25v9.5L12 21.5l8.5-4.75v-9.5L12 2.5Zm0 0v9.5m0 0 8.5-4.75M12 12l-8.5-4.75M12 12v9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          <span>See it on your bench</span>
+        </button>
+        <div class="pd-thumbs" id="pd-thumbs">
+          {Object.keys(scenes).length > 0 && <button type="button" class="pd-thumb pd-thumb-3d" id="pd-back3d" hidden aria-label="Show the live 3D view">3D</button>}
+          {Array.from({ length: maxImages }, (_, i) => first.images[i]).map((im, i) => (
+            <button type="button" class:list={["pd-thumb", { on: i === 0 }]} data-i={i} aria-label={`Show picture ${i + 1}`} hidden={!im}>
+              <img src={im?.src ?? ""} alt="" width="160" height="133" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      </figure>
+      {members.map((m) => m.image_caption && <p class="k-lbl pd-caption" data-size={m.sku} hidden={m !== p}>{m.image_caption}</p>)}
+    </section>
+
+    <div class="pd-flow">
+    <div class="pd-buy">
+    <Buy id="buy" {...buyAttrs} aria-label="Buy">
+      {!sized && <input type="hidden" name="sku" value={p.sku} />}
+      {!forSale && <p class="pd-eyebrow"><span class="k-chip live">{STATUS_LABEL[p.status]}</span><span class="k-lbl">{p.line}</span></p>}
+      <h1 class="pd-name">{pageName(p)}</h1>
+      {views.map(({ m, d }) => (
+        <div class="pd-sized" data-size={m.sku} hidden={m !== p}>
+          <p class="pd-sum">{m.summary}</p>
+          {d.forSale ? null : m.price ? (
+            <div class="pd-price">
+              <span class="pd-amount">{usd(m.price.amount)}</span>
+              <span class="k-lbl">{d.shipLine} · {m.ships_to.join(", ")}{m.family === "lymb" && " · Built in the USA"}</span>
+            </div>
+          ) : (
+            <div class="pd-price">
+              <span class="pd-amount">Coming</span>
+              <span class="k-lbl">No price or date yet</span>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {sized && (
+        <fieldset class:list={["pd-sizes", { seg: cfg }]}>
+          <legend class="k-sr">{p.picker ?? "Size"}</legend>
+          {members.map((m) => (
+            <label class="pd-size">
+              <input type="radio" name="sku" value={m.sku} checked={m === p} />
+              <span class="pd-size-card">
+                <span class="pd-size-top"><b>{m.size?.name ?? m.name}</b>{m.price && <span>{usd(m.price.amount)}</span>}</span>
+                <span class="pd-size-note">{m.size?.note ?? m.summary}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+
+      {views.map(({ m, d }) => (
+        <div class="pd-sized" data-size={m.sku} hidden={m !== p}>
+          {m.colorways.length > 1 ? (
+            <fieldset class="pd-color">
+              <legend>Color <span aria-hidden="true">–</span> <b class="pd-cw-name">{d.first.name}</b></legend>
+              <div class="pd-swatches">
+                {m.colorways.map((c, i) => (
+                  <label class="pd-swatch" title={c.note}>
+                    <input type="radio" name="colorway" value={c.id} checked={i === 0} disabled={m !== p} />
+                    <span style={`background:${c.swatch}`} />
+                    <span class="k-sr">{c.name}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : (
+            <input type="hidden" name="colorway" value={d.first.id} disabled={m !== p} />
+          )}
+
+
+        </div>
+      ))}
+
+      {forSale && views.map(({ m, d }) => d.forSale && (
+        cfg
+          ? <a class="k-btn k-ink pd-cta pd-sized" href={configHref(p, m.sku)} data-cfg data-size={m.sku} hidden={m !== p}>{d.buyWord} · {usd(m.price!.amount)}</a>
+          : <button class="k-btn k-ink pd-cta pd-sized" type="submit" data-size={m.sku} hidden={m !== p}>{d.buyWord} · {usd(m.price!.amount)}</button>
+      ))}
+      {forSale && views.map(({ m, d }) => d.forSale && (
+        <p class="pd-batch pd-sized" data-size={m.sku} hidden={m !== p}>
+          {batchNow(m) && <>Batch {batchNow(m)!.number}, {batchNow(m)!.left} left · </>}{m.status === "in_stock" ? "ships within days" : leadTime(m) ? `ships in ${leadTime(m)}` : d.shipLine.toLowerCase()}{m.family === "lymb" && " · built in the USA"}
+        </p>
+      ))}
+    </Buy>
+    {forSale && !cfg && <InvoiceForm sizes={members.map((m) => ({ sku: m.sku, on: m === p }))} lead={shipWords(p)} />}
+    {!forSale && (
+      <div class="pd-signup">
+        <p class="k-lbl">Not for sale yet. Join the email list and hear when it is.</p>
+        <SignupForm source="for_sale" id="fs" sizes={members.map((m) => ({ sku: m.sku, name: m.name, on: m === p }))} />
+      </div>
+    )}
+    </div>
+    {views.map(({ m, d }) => (
+      <div class="pd-story" data-size={m.sku} hidden={m !== p}>
+        {(m.statement || m.pitch) && (
+          <section class="pd-ch pd-lead" data-ch="lead">
+            {m.statement && <p class="pd-lead-tt">{d.statement.map((s, i) => <>{i > 0 && <br />}{s}</>)}</p>}
+            {m.pitch && <p class="pd-lead-lede">{m.pitch}</p>}
+            {d.stats.length > 0 && <dl class="pd-facts">
+              {d.stats.slice(0, 4).map(({ c, w }) => (
+                <div>
+                  <dt>{w}</dt>
+                  <dd>{fmt(c!)}{c!.unit !== "joints" && <small> {c!.unit}</small>}{d.nums[c!.source] !== undefined && <sup class="pd-mk"><a href={`${specsAt}#src-${m.sku}-${d.nums[c!.source]}`} title={`${kindOf(c!)}, source ${d.nums[c!.source]}`} aria-label={`${kindOf(c!)}, source ${d.nums[c!.source]}`}>{d.nums[c!.source]}</a></sup>}</dd>
+                </div>
+              ))}
+            </dl>}
+            {Object.keys(m.specs).length > 0 && <a class="pd-sheet" href={specsAt}>{sized ? "Compare every figure" : "Every figure, with its source"} <span aria-hidden="true">›</span></a>}
+          </section>
+        )}
+        {m.highlights?.map((h, i) => (
+          <section class="pd-ch" data-ch={JSON.stringify({ image: h.image ?? null, stage: h.stage ?? null })}>
+            {h.image !== undefined && (
+              <figure class="pd-ch-fig">
+                <img src={d.img(h.image).src} alt={d.img(h.image).alt} width="1200" height="1000" loading="lazy" data-cw-img={h.image} />
+              </figure>
+            )}
+            <span class="pd-ch-n">{String(i + 1).padStart(2, "0")}</span>
+            <h2>{h.title}</h2>
+            <p>{h.text}</p>
+          </section>
+        ))}
+        {m.joints && (
+          <section class="pd-ch pd-ch-joints" data-ch={JSON.stringify({ image: null, stage: {} })} aria-labelledby={`hw-${m.sku}`}>
+            <span class="pd-ch-n">{String((m.highlights?.length ?? 0) + 1).padStart(2, "0")}</span>
+            <h2 id={`hw-${m.sku}`}>{d.jointsTitle}</h2>
+            <p>Each actuator sits on its joint. One link holds the motor, and the next bolts to its output flange.</p>
+            <ol class="pd-jl">
+              {m.joints.map((j) => (
+                <li data-j={j.id}>
+                  <span class="pd-jl-id">{j.id}</span>
+                  <span class="pd-jl-name">{j.name}</span>
+                  <span class="pd-jl-act">{j.actuator.replace("RobStride ", "")}</span>
+                  <span class="pd-jl-meta">
+                    {j.range && <span>{j.range}</span>}
+                    {d.jointCols.map((c) => {
+                      const v = d.act(j.actuator, c.key);
+                      return v && <span>{c.label.toLowerCase()} {v.value} {c.unit}<sup class="pd-mk"><a href={`${specsAt}#src-${m.sku}-${d.nums[v.source]}`} title={`maker's figure, source ${d.nums[v.source]}`}>{d.nums[v.source]}</a></sup></span>;
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            {d.jointCols.length > 0 && <p class="pd-jl-note">Torques are the actuator maker's figures.</p>}
+          </section>
+        )}
+      </div>
+    ))}
+    </div>
+  </div>
+
+  {views.map(({ m, d }) => (
+    <div class="pd-v" data-size={m.sku} hidden={m !== p}>
+    {m.video && (
+      <section class="shop-section pd-film" aria-label={m.video.title}>
+        <video src={m.video.src} poster={m.video.poster} muted loop playsinline preload="none" data-film width="1280" height="800" />
+        <div class="pd-film-cap"><h2 class="k-h2">{m.video.title}</h2>{m.video.text && <p>{m.video.text}</p>}</div>
+      </section>
+    )}
+
+
+    {m.in_box && (
+      <section class="shop-section pd-inbox">
+        <h2 class="k-h2">In the box</h2>
+        <ul class="pd-box">
+          {m.in_box.filter((b) => b.included !== false).map((b) => (
+            <li>
+              {b.image && <img src={b.image} alt="" loading="lazy" decoding="async" />}
+              <b>{b.name}</b>
+              {b.note && <span>{b.note}</span>}
+            </li>
+          ))}
+        </ul>
+        {m.in_box.some((b) => b.included === false) && (
+          <>
+            <h3 class="k-lbl pd-add-h">Sold on their own</h3>
+            <ul class="pd-add">
+              {m.in_box.filter((b) => b.included === false).map((b) => {
+                const q = b.sku ? products.find((x) => x.sku === b.sku) : undefined;
+                return (
+                  <li>
+                    <a href={b.sku ? productHref(b.sku) : undefined}>
+                      {b.image && <img src={b.image} alt="" loading="lazy" decoding="async" />}
+                      <span><b>{b.name}</b>{b.note && <small>{b.note}</small>}</span>
+                      {q?.price && <em>+{usd(q.price.amount)}</em>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+    )}
+
+    {m.colorways.length > 1 && (
+      <section class="shop-section">
+        <h2 class="k-h2">Two finishes</h2>
+        <div class="pd-cws">
+          {m.colorways.map((c) => (
+            <figure>
+              <div class="pd-cw-img"><img src={(c.images[1] ?? c.images[0]).src} alt={(c.images[1] ?? c.images[0]).alt} width="1200" height="1000" loading="lazy" /></div>
+              <figcaption><b>{c.name}</b><span>{c.note}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+
+    {(m.faq || d.forSale) && (
+      <section class="shop-section">
+        <h2 class="k-h2">Questions</h2>
+        <div class="pd-faq">
+          {[...(d.forSale ? shipFaq(m) : []), ...(m.faq ?? [])].map((f) => (
+            <div class="pd-qa">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+        <p class="k-lbl pd-ask">More questions? Ask us and other builders on <a class="k-a" href={DISCORD} rel="noopener">Discord</a>, or write to <a class="k-a" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+      </section>
+    )}
+
+    {d.offered && (
+      <section class="pd-last">
+        <div>
+          <p class="pd-last-tt">{d.preorder ? `Order your ${m.name}.` : `Put a ${m.name} on your bench.`}</p>
+          <p class="k-lbl">
+            {m.price ? `${usd(m.price.amount)} · ${d.shipLine.toLowerCase()} · ` : `${STATUS_LABEL[m.status].toLowerCase()} · no price yet · `}{shipWords(m) ? `ships ${shipWords(m)}` : "ships from the US"}
+          </p>
+          {d.forSale && <ul class="pd-assure">
+            {d.preorder && <li>Paid in full at checkout</li>}
+            <li>Crated and insured</li>
+            <li>Secure checkout by Stripe: card or US bank account</li>
+          </ul>}
+        </div>
+        {cfg ? <a class="k-btn k-ink pd-cta" href={configHref(p, m.sku)} data-cfg>{d.buyWord}</a> : <button class="k-btn k-ink pd-cta" type="submit" form="buy">{d.buyWord}</button>}
+      </section>
+    )}
+
+
+    {d.offered && (
+      <div class="pd-bar" data-bar>
+        <div class="pd-bar-id">
+          <span><b>{m.name}</b>{m.colorways.length > 1 && <span class="pd-bar-cw">{d.first.name}</span>}</span>
+          <small>{d.forSale && batchNow(m) ? `Batch ${batchNow(m)!.number}, ${batchNow(m)!.left} left · ` : ""}{m.status === "in_stock" ? "ships within days" : leadTime(m) ? `ships in ${leadTime(m)}` : STATUS_LABEL[m.status].toLowerCase()}</small>
+        </div>
+        {cfg ? <a class="k-btn k-ink" href={configHref(p, m.sku)} data-cfg>{d.buyWord}{m.price && ` · ${usd(m.price.amount)}`}</a> : <button class="k-btn k-ink" type="submit" form="buy">{d.buyWord}{m.price && ` · ${usd(m.price.amount)}`}</button>}
+      </div>
+    )}
+    </div>
+  ))}
+
+
+  {related.length > 0 && (
+    <section class="shop-section">
+      <h2 class="k-h2">Goes with</h2>
+      <div class="cards pd-goes">{related.slice(0, 3).map((q) => <ProductCard p={q} />)}</div>
+    </section>
+  )}
+
+  <script type="application/json" id="pd-data" set:html={JSON.stringify({ start: p.sku, sizes: galleries, scenes, jointNames: Object.fromEntries(members.map((m) => [m.sku, Object.fromEntries((m.joints ?? []).map((j) => [j.id, j.name]))])) })} />
+  <script>
+    // The size picker and the color swatches. Picking a size shows its part of the page (price, copy,
+    // specs, joints, questions), points the form at it and puts it in the address as ?size=; picking a
+    // color swaps the pictures. Inputs in hidden sizes are disabled so the form sends only the shown one.
+    type Cw = { id: string; name: string; note: string; images: { src: string; alt: string }[] };
+    type Scene = { url: string; tools: string[]; colorways: string[]; pose: Record<string, number>; view: [number, number]; reach: number | null; ar: string[]; rest?: string; colorway?: string; arms?: { mount: string; scene: string; tool?: string; colorway?: string }[] };
+    type Stage = { view?: [number, number]; joints?: Record<string, number>; tool?: string | null; explode?: boolean; reach?: boolean; scene?: "pair" | "rose"; arms?: Record<string, ArmStage> };
+    /** on a body page (Rose): what one of its arms does in a chapter, by mount; left out, it rests on its mount */
+    type ArmStage = { joints?: Record<string, number>; tool?: string; place?: "mount" | "floor" };
+    type Ch = { image: number | null; stage: Stage | null };
+    const { start, sizes, scenes, jointNames } = JSON.parse(document.getElementById("pd-data")!.textContent!) as {
+      start: string;
+      jointNames: Record<string, Record<string, string>>;
+      sizes: Record<string, Cw[]>;
+      scenes: Record<string, Scene>;
+    };
+    const stageEl = document.getElementById("pd-stage")!;
+    const main = document.getElementById("pd-main") as HTMLImageElement;
+    const thumbs = document.getElementById("pd-thumbs")!;
+    let size = start;
+    let cw = sizes[size][0];
+    let at = 0;
+    /** a thumbnail was clicked: the hero shows that picture instead of the live view */
+    let picked = false;
+    /** the chapter in the middle of the screen; null is the top of the page */
+    let ch: Ch | null = null;
+    // ---- live 3D: one viewer on one canvas, for the hero and every chapter
+    type Viewer = {
+      loadScene(url: string): Promise<boolean>;
+      setColorway(id: string): void;
+      setTool(id: string | null, o?: object): Promise<void> | void;
+      bodyMount?(id: string, name: string): { pose?: Record<string, number> } | null;
+      setView(az: number, el: number): void;
+      setJoint(name: string, deg: number): void;
+      resize(): void;
+      on(ev: string, fn: () => void): void;
+      addArm?(id: string, url: string, o: object): Promise<boolean>;
+      addBody?(id: string, url: string, o: object): Promise<boolean>;
+      removeArm?(id: string): boolean;
+      getArms?(): { id: string }[];
+      placeArm?(id: string, place: object, o: object): Promise<boolean>;
+      moveTool?(at: number[], o: object): Promise<boolean>;
+      play?(name?: string): boolean;
+      toolScreen?(): [number, number] | null;
+      getPose?(): { view: [number, number]; joints: Record<string, number> };
+      setBench?(on: boolean): void;
+      setStudio?(theme: "dark" | "light"): void;
+      setScaleRef?(id: string | null): void;
+      setReach?(mm: number | null, o?: { fit?: boolean }): void;
+      setFitScale?(mode: "auto", urls: string[]): void;
+      setFitInset?(inset: { left?: number; right?: number }): void;
+      setExplode?(t: number): void;
+      getParts?(): { name: string; joint: string; model: string }[];
+      partScreen?(name: string): [number, number] | null;
+      swapTool?(id: string | null, o?: { ms?: number }): Promise<boolean>;
+    };
+    let v3: Viewer | null = null;
+    let live = false;
+    let sceneNow = "";
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // ---- company for the arm, while a chapter asks for it: a second arm across the bench ("pair"), or Rose, with a
+    // second arm swinging from the bench onto her shoulder ("rose"). The scroll keeps the page's own arm; only these
+    // extras move on their own, and they go when the chapter does (or the size changes: they'd outlive loadScene).
+    // ---- a body page's arms (Rose): each chapter can pose them, change a tool, or set one down on the floor beside
+    // the body and back. They ease there on chapter enter; the scroll keeps only the view.
+    const FLOOR: Record<string, { at: number[]; yaw: number }> = { shoulder_l: { at: [120, 620, 0], yaw: -90 }, shoulder_r: { at: [120, -620, 0], yaw: 90 } };
+    const armNow: Record<string, { tool?: string; floor: boolean }> = {};
+    const act = async (want: Record<string, ArmStage> | null) => {
+      const sc = scenes[size];
+      if (!v3 || !live || !sc?.arms) return;
+      for (const a of sc.arms) {
+        const st = want?.[a.mount] ?? {};
+        const now = (armNow[a.mount] ??= { tool: a.tool, floor: false });
+        const tool = st.tool ?? a.tool;
+        if (tool !== now.tool) void v3.setTool(tool ?? null, { arm: a.mount });
+        now.tool = tool;
+        const floor = st.place === "floor";
+        const rest = v3.bodyMount?.("main", a.mount)?.pose ?? {};
+        const moved = floor !== now.floor;
+        now.floor = floor;
+        void v3.placeArm?.(a.mount, floor ? FLOOR[a.mount] : { mount: a.mount }, {
+          ms: calm ? 0 : moved ? 2600 : 1200,
+          lift: moved ? 360 : 0,
+          // set down, it stands as it would on a bench
+          joints: { ...(floor ? { J1: 0, J2: -20, J3: 0, J4: 70, J6: -40, J7: 0 } : rest), ...st.joints },
+          hide: floor ? [] : ["base", "base-J1"],
+        });
+      }
+    };
+    let castNow: string | null = null;
+    let castTok = 0;
+    const cast = async (kind: string | null) => {
+      if (!v3 || kind === castNow) return;
+      const tok = ++castTok;
+      castNow = kind;
+      for (const a of v3.getArms?.() ?? []) v3.removeArm?.(a.id);
+      // Rose stands on the floor: no bench or mug while she's in
+      v3.setBench?.(kind !== "rose");
+      v3.setScaleRef?.(kind === "rose" ? null : "mug");
+      const sc = scenes[size];
+      if (!kind || !sc) return;
+      const col = sc.colorways.includes(cw.id) ? cw.id : undefined;
+      // a cast that a later one overtook takes away what it added
+      const ok = (id: string, done: boolean | undefined) => (tok === castTok && done) || (v3?.removeArm?.(id), false);
+      if (kind === "pair") {
+        const b = `pair${tok}`;
+        if (!ok(b, await v3.addArm?.(b, sc.url, { at: [1000, 0, 0], yaw: 180, tool: "knub", colorway: col }))) return;
+        // onto the top of what the page's arm holds out; its chapter pose (J2 −75, J4 100, J6 −25) puts the tool at
+        // [497, 0, 382]
+        void v3.moveTool?.([587, 0, 442], { arm: b, axis: [-0.71, 0, -0.71], ms: calm ? 0 : 1600 });
+        return;
+      }
+      const body = `rose${tok}`;
+      const right = `rose${tok}r`;
+      const left = `rose${tok}l`;
+      if (!ok(body, await v3.addBody?.(body, "/scenes/rose/full/scene.json", { at: [900, -150, 0], yaw: 90 }))) return;
+      if (!ok(right, await v3.addArm?.(right, sc.url, { mount: "shoulder_r", body, tool: "knub", colorway: col, hide: ["base", "base-J1"] }))) return void v3.removeArm?.(body);
+      if (!ok(left, await v3.addArm?.(left, sc.url, { at: [0, -520, 0], yaw: 0, tool: "knub", colorway: col }))) return void (v3.removeArm?.(body), v3.removeArm?.(right));
+      void v3.placeArm?.(left, { mount: "shoulder_l", body }, { ms: calm ? 0 : 2600, lift: 360, hide: ["base", "base-J1"] });
+    };
+    const back3d = document.getElementById("pd-back3d");
+    const restTool = (sc: Scene) => sc.rest ?? (sc.tools.includes("knub") ? "knub" : null);
+    let queue = Promise.resolve();
+    // ---- the arm follows the scroll: between two chapters it is part-way between their poses, so it never jumps
+    type Pose = { view: [number, number]; joints: Record<string, number> };
+    const target = (sc: Scene, st: Stage | null): Pose => ({
+      view: st?.view ?? sc.view,
+      // the baked pose, as the chapter moves it; a joint the scene doesn't list (a tool's jaw) only where a chapter sets it
+      joints: { ...st?.joints, ...Object.fromEntries(Object.entries(sc.pose).map(([j, deg]) => [j, st?.joints?.[j] ?? deg])) },
+    });
+    const mix = (a: Pose, b: Pose, k: number): Pose => {
+      let daz = b.view[0] - a.view[0];
+      daz -= 360 * Math.round(daz / 360); // the short way round
+      const joints: Record<string, number> = {};
+      for (const [j, deg] of Object.entries(b.joints)) joints[j] = (a.joints[j] ?? deg) + (deg - (a.joints[j] ?? deg)) * k;
+      return { view: [a.view[0] + daz * k, a.view[1] + (b.view[1] - a.view[1]) * k], joints };
+    };
+    const put = (p: Pose) => {
+      v3!.setView(p.view[0], p.view[1]);
+      for (const [j, deg] of Object.entries(p.joints)) v3!.setJoint(j, deg);
+    };
+    /** the arm is playing its own motion at the top of the page */
+    let looping = false;
+    /** where the motion had the arm when the scroll took over from it */
+    let fromLoop: Pose | null = null;
+    // the exploded view and the reach dome follow the scroll too; labels name each actuator while it's apart
+    let exNow = 0;
+    let reachNow: number | null = null;
+    const parts = document.getElementById("pd-parts")!;
+    // Labels sit out to the side of the arm they name, each on a leader line from its actuator, stacked so none
+    // overlap and kept out of the text column; the same layout every frame, so they ride along with the parts.
+    const SVG = "http://www.w3.org/2000/svg";
+    const label = () => {
+      if (!v3 || exNow <= 0.01) return void (parts.style.opacity = "0");
+      if (!stageEl.classList.contains("live") || +getComputedStyle(main).opacity > 0.05) return void ((parts.style.opacity = "0"), requestAnimationFrame(label));
+      parts.style.opacity = String(Math.min(1, exNow * 1.5));
+      const canvas = document.getElementById("pd-3d") as HTMLCanvasElement;
+      if (!parts.childElementCount) {
+        const svg = document.createElementNS(SVG, "svg");
+        parts.append(svg);
+        for (const pt of v3.getParts?.() ?? []) {
+          const j = pt.joint.split("_")[0];
+          const el = document.createElement("span");
+          el.dataset.part = pt.name;
+          el.innerHTML = `<b>${pt.model}</b><small>${j}${jointNames[size]?.[j] ? ` · ${jointNames[size][j]}` : ""}</small>`;
+          parts.append(el);
+          const line = document.createElementNS(SVG, "polyline");
+          line.dataset.part = pt.name;
+          svg.append(line);
+        }
+      }
+      const ox = canvas.offsetLeft;
+      const W = parts.clientWidth;
+      const H = parts.clientHeight;
+      const textAt = (document.querySelector(".pd-flow")?.getBoundingClientRect().left ?? Infinity) - parts.getBoundingClientRect().left - 16;
+      const items = [...parts.querySelectorAll<HTMLElement>("span")].map((el) => {
+        const at = v3!.partScreen?.(el.dataset.part!) as number[] | null | undefined;
+        return { el, at: at ? [at[0] + ox, at[1], at[2] ?? 60] : null, w: el.offsetWidth, h: el.offsetHeight };
+      });
+      const shown = items.filter((i) => i.at);
+      const cx = shown.reduce((t, i) => t + i.at![0], 0) / (shown.length || 1);
+      // two columns just outside the exploded arm, so no label sits on a part
+      const PAD = 48;
+      const left = Math.min(...shown.map((i) => i.at![0] - i.at![2])) - PAD;
+      const right = Math.max(...shown.map((i) => i.at![0] + i.at![2])) + PAD;
+      const GAP = 6;
+      for (const side of [-1, 1]) {
+        const col = shown
+          .filter((i) => {
+            let s = i.at![0] < cx ? -1 : 1;
+            // a label that would run into the words goes on the other side
+            if (s > 0 && right + i.w > textAt) s = -1;
+            if (s < 0 && left - i.w < 8 && right + i.w <= textAt) s = 1;
+            return s === side;
+          })
+          .sort((a, b) => a.at![1] - b.at![1]);
+        let y = -Infinity;
+        let prevH = 0;
+        const ys = col.map((i) => ((y = Math.max(i.at![1] - i.h / 2, y + prevH + GAP)), (prevH = i.h), y));
+        // pushed off the bottom: slide the stack back up
+        const over = (ys.at(-1) ?? 0) + (col.at(-1)?.h ?? 0) - (H - 8);
+        if (over > 0) for (let n = ys.length - 1, lim = H - 8; n >= 0; n--) (ys[n] = Math.min(ys[n], lim - col[n].h)), (lim = ys[n] - GAP);
+        col.forEach((i, n) => {
+          const [x, ay, r] = i.at!;
+          const lx = side > 0 ? Math.min(right, textAt - i.w) : Math.max(8, left - i.w);
+          const ly = Math.max(8, ys[n]);
+          i.el.hidden = false;
+          i.el.style.transform = `translate(${Math.round(lx)}px, ${Math.round(ly)}px)`;
+          const edge = side > 0 ? lx - 4 : lx + i.w + 4;
+          const line = parts.querySelector<SVGPolylineElement>(`polyline[data-part="${i.el.dataset.part}"]`)!;
+          line.setAttribute("points", `${x + side * r * 0.7},${ay} ${edge - side * 14},${ly + i.h / 2} ${edge},${ly + i.h / 2}`);
+          line.style.display = "";
+        });
+      }
+      for (const i of items)
+        if (!i.at) {
+          i.el.hidden = true;
+          const line = parts.querySelector<SVGPolylineElement>(`polyline[data-part="${i.el.dataset.part}"]`);
+          if (line) line.style.display = "none";
+        }
+      parts.querySelector("svg")!.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      requestAnimationFrame(label);
+    };
+    const extras = (ex: number, reach: boolean) => {
+      const sc = scenes[size];
+      if (!v3) return;
+      const was = exNow;
+      exNow = Math.round(ex * 1000) / 1000;
+      if (exNow !== was) v3.setExplode?.(exNow);
+      if (was <= 0.01 && exNow > 0.01) requestAnimationFrame(label);
+      const r = reach && sc?.reach ? sc.reach : null;
+      if (r !== reachNow) v3.setReach?.((reachNow = r), { fit: true }); // the whole dome in frame, never cut by the canvas
+    };
+    const scrub = () => {
+      const sc = scenes[size];
+      if (!v3 || !live || calm || !sc || sc.url !== sceneNow || !stageEl.classList.contains("live")) return;
+      const mid = innerHeight / 2;
+      // one key per chapter that shows the arm, at its middle; the lead is the top of the page (the arm's own motion)
+      const keys: { y: number; p: Pose | null; ex: number; reach: boolean }[] = [];
+      document.querySelectorAll<HTMLElement>(`.pd-story[data-size="${size}"] .pd-ch`).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const y = r.top + r.height / 2;
+        const raw = el.dataset.ch;
+        if (!raw || raw === "lead") return void keys.push({ y, p: null, ex: 0, reach: false });
+        const c = JSON.parse(raw) as Ch;
+        if (c.stage) keys.push({ y, p: target(sc, c.stage), ex: c.stage.explode ? 1 : 0, reach: !!c.stage.reach });
+      });
+      if (!keys.length || mid <= keys[0].y) {
+        extras(0, false);
+        if (!looping) {
+          looping = true;
+          fromLoop = null;
+          v3.play?.();
+        }
+        return;
+      }
+      if (looping) fromLoop = v3.getPose?.() ?? target(sc, null);
+      looping = false;
+      const i = keys.findIndex((k, n) => n === keys.length - 1 || mid < keys[n + 1].y);
+      const a = keys[i];
+      const b = keys[i + 1];
+      const pa = a.p ?? fromLoop ?? target(sc, null);
+      if (!b) return put(pa), extras(a.ex, a.reach);
+      // hold each pose while its chapter is centred, move in the stretch between
+      const t = Math.min(1, Math.max(0, ((mid - a.y) / (b.y - a.y) - 0.2) / 0.6));
+      const k = t * t * (3 - 2 * t);
+      put(mix(pa, b.p!, k));
+      extras(a.ex + (b.ex - a.ex) * k, k < 0.5 ? a.reach : b.reach);
+    };
+    let toolNow: string | null | undefined;
+    let scrubbing = 0;
+    addEventListener("scroll", () => void (scrubbing ||= requestAnimationFrame(() => ((scrubbing = 0), scrub()))), { passive: true });
+    const pose = (sc: Scene, st: Stage | null) => {
+      queue = queue
+        .then(async () => {
+          if (!v3) return;
+          const fresh = sc.url !== sceneNow;
+          if (fresh) {
+            await v3.loadScene((sceneNow = sc.url));
+            looping = false;
+            toolNow = undefined;
+            parts.replaceChildren();
+          }
+          if (sc.colorway) v3.setColorway(sc.colorway);
+          else if (sc.colorways.includes(cw.id)) v3.setColorway(cw.id);
+          const use = calm ? null : st;
+          const t = use && "tool" in use ? use.tool ?? null : restTool(sc);
+          const want = t && sc.tools.includes(t) ? t : null;
+          // a new tool twists on like a lens; a new scene or reduced motion just puts it there
+          if (want !== toolNow) {
+            const swap = !fresh && !calm && toolNow !== undefined && v3.swapTool;
+            toolNow = want;
+            if (swap) void v3.swapTool!(want);
+            else await v3.setTool(want);
+          }
+          // reduced motion: every chapter snaps to its pose and nothing moves on its own
+          if (calm) return put(target(sc, st));
+          scrub();
+        })
+        .catch(() => {});
+    };
+    /** what the stage shows: the live arm in the chapter's pose, or the chapter's (or the picked) picture */
+    const draw = () => {
+      const sc = live ? scenes[size] : undefined;
+      stageEl.classList.toggle("hero", !ch);
+      const want3d = !!sc && (ch ? !!ch.stage || ch.image === null : !picked);
+      stageEl.classList.toggle("live", want3d);
+      if (back3d) back3d.hidden = !(sc && picked && !ch);
+      if (want3d) pose(sc!, ch?.stage ?? null);
+      else picture(ch?.image ?? at);
+    };
+    // hover a joint in the joints chapter: the live arm turns that joint a little, so you can see which one it is
+    document.querySelectorAll<HTMLElement>(".pd-jl li[data-j]").forEach((li) => {
+      const j = li.dataset.j!;
+      const nudge = (on: boolean) => {
+        const sc = scenes[size];
+        if (!v3 || !live || !sc || calm || !(j in sc.pose)) return;
+        const base = sc.pose[j];
+        v3.setJoint(j, on ? base + (base > 0 ? -20 : 20) : base);
+      };
+      li.addEventListener("mouseenter", () => nudge(true));
+      li.addEventListener("mouseleave", () => nudge(false));
+    });
+    // films play while on screen, unless reduced motion (then the poster stays)
+    document.querySelectorAll<HTMLVideoElement>("video[data-film]").forEach((v) => {
+      if (calm) {
+        v.controls = true;
+        return;
+      }
+      new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => {}) : v.pause()), { threshold: 0.4 }).observe(v);
+    });
+    // The live arm is the default on every screen; the stage holds the loader until it arrives, and the picture
+    // shows only if there's no 3D here (no WebGPU, a failed load, or nothing after 20 s).
+    const fallback = () => stageEl.classList.remove("loading");
+    const start3d = async () => {
+      if (!Object.keys(scenes).length) return;
+      // a size with no scene of its own (Gryp Mini) shows its picture now; the 3D comes in behind for the others
+      if (!scenes[size]) fallback();
+      setTimeout(() => void (live || fallback()), 20000);
+      try {
+        const url = "/viewer/viewer.js";
+        const mod = (await import(/* @vite-ignore */ url)) as { supported(): Promise<boolean>; createViewer(c: HTMLCanvasElement, o: object): Promise<Viewer> };
+        if (!(await mod.supported())) return fallback();
+        const first = scenes[size] ?? Object.values(scenes)[0];
+        sceneNow = first.url;
+        const canvas = document.getElementById("pd-3d") as HTMLCanvasElement;
+        // the studio look: the arm on the page colour, a shadow-only floor, no desk, so the stage has no edges
+        const dark = matchMedia("(prefers-color-scheme: dark)");
+        // a robot body (Rose) is a still scene with arms added on its mounts: nothing to grab, no bench or mug
+        const arms = first.arms ?? null;
+        v3 = await mod.createViewer(canvas, { scene: first.url, orbit: true, grab: !arms, fit: "product", studio: dark.matches ? "dark" : "light" });
+        // the page can change scheme while it's open (the OS at dusk, a theme switch): the stage follows it
+        dark.addEventListener("change", (e) => v3?.setStudio?.(e.matches ? "dark" : "light"));
+        // a bench under it and a mug beside it, at one scale for every size, so Mini, Pro and Max read true to size
+        if (arms) {
+          // the arms go on before the picture gives way, so the body never shows armless
+          const ok = await Promise.all(arms.map((a) => v3!.addArm?.(a.mount, a.scene, { mount: a.mount, tool: a.tool, colorway: a.colorway, hide: ["base", "base-J1"] })));
+          if (ok.some((x) => !x)) return fallback();
+          v3.setView?.(first.view[0], first.view[1]);
+        } else {
+          v3.setBench?.(true);
+          v3.setScaleRef?.("mug");
+          v3.setFitScale?.("auto", Object.values(scenes).map((s) => s.url));
+        }
+        // a hint by the tool until the first touch; the viewer moves the arm by IK when the tool is dragged
+        const hint = document.getElementById("pd-hint") ?? document.createElement("span");
+        let touched = false;
+        v3.on("interact", () => {
+          touched = true;
+          hint.classList.remove("on");
+        });
+        const follow = () => {
+          if (touched || !v3) return;
+          const at = live && scenes[size] && !ch && !picked ? v3.toolScreen?.() : null;
+          hint.classList.toggle("on", !!at);
+          if (at) {
+            hint.style.transform = `translate(${Math.round(at[0] + canvas.offsetLeft)}px, ${Math.round(at[1])}px)`;
+            hint.classList.toggle("left", at[0] > canvas.clientWidth - 150); // near the right edge, the label sits left of the tool
+          }
+          requestAnimationFrame(follow);
+        };
+        requestAnimationFrame(follow);
+        v3.on("error", () => {
+          live = false;
+          fallback();
+          draw();
+        });
+        const goLive = () => {
+          if (live) return;
+          live = true;
+          fallback();
+          draw();
+        };
+        // the picture holds until the arm has settled into a clean frame, so the swap isn't to grain
+        v3.on("settled", goLive);
+        setTimeout(goLive, 4000);
+        new ResizeObserver(() => v3?.resize()).observe(canvas);
+        // full bleed: the canvas runs out to both edges of the window, under the text, so a reaching arm is never
+        // cut; the framing keeps the arm itself in its own column (out to the gap) and lets what reaches past run on
+        const flow = document.querySelector<HTMLElement>(".pd-flow")!;
+        const bleed = () => {
+          const r = stageEl.getBoundingClientRect();
+          const gap = parseFloat(getComputedStyle(stageEl.closest(".pd")!).columnGap) || 0;
+          const right = Math.max(0, document.documentElement.clientWidth - r.right);
+          stageEl.style.setProperty("--bleed-l", `${Math.min(r.left, 240)}px`);
+          stageEl.style.setProperty("--bleed-r", `${right}px`);
+          const beside = flow.getBoundingClientRect().left >= r.right;
+          v3?.setFitInset?.({ right: beside ? Math.max(0, right - gap / 2) : 0 });
+        };
+        bleed();
+        addEventListener("resize", bleed);
+      } catch {
+        live = false;
+        fallback();
+      }
+    };
+    const picture = (i: number) => {
+      const im = cw.images[i] ?? cw.images[0];
+      if (main.getAttribute("src") !== im.src) main.src = im.src;
+      main.alt = im.alt;
+    };
+    const show = (i: number) => {
+      at = i;
+      picked = true;
+      picture(i);
+      thumbs.querySelectorAll<HTMLButtonElement>(".pd-thumb[data-i]").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) === i));
+      draw();
+    };
+    const paint = () => {
+      thumbs.querySelectorAll<HTMLButtonElement>(".pd-thumb[data-i]").forEach((b, i) => {
+        b.querySelector("img")!.src = cw.images[i]?.src ?? "";
+        b.hidden = !cw.images[i];
+      });
+      document.querySelectorAll<HTMLElement>(`[data-size="${size}"] [data-cw-img]`).forEach((el) => {
+        const im = el as HTMLImageElement;
+        const pic = cw.images[Number(im.dataset.cwImg)] ?? cw.images[0];
+        im.src = pic.src;
+        im.alt = pic.alt;
+      });
+      at = Math.min(at, cw.images.length - 1);
+      thumbs.querySelectorAll<HTMLButtonElement>(".pd-thumb[data-i]").forEach((b) => b.classList.toggle("on", Number(b.dataset.i) === at));
+      draw();
+    };
+    // Phone AR: on a touch screen with a GLB for this size and colour, one button opens the arm at true size
+    // in Quick Look (iOS) or Scene Viewer (Android), through <model-viewer>, loaded only when it's pressed.
+    const arBtn = document.getElementById("pd-ar") as HTMLButtonElement;
+    const arUrl = () => {
+      const sc = scenes[size];
+      return sc?.ar.includes(cw.id) ? sc.url.replace(/scene\.json$/, `ar/${cw.id}.glb`) : null;
+    };
+    const arSync = () => void (arBtn.hidden = !(matchMedia("(pointer: coarse)").matches && arUrl()));
+    let mv: (HTMLElement & { activateAR(): Promise<void>; canActivateAR: boolean }) | null = null;
+    arBtn.addEventListener("click", async () => {
+      const src = arUrl();
+      if (!src) return;
+      arBtn.disabled = true;
+      try {
+        await import("@google/model-viewer");
+        if (!mv) {
+          mv = document.createElement("model-viewer") as typeof mv & HTMLElement;
+          mv!.setAttribute("ar", "");
+          mv!.setAttribute("ar-modes", "webxr scene-viewer quick-look");
+          mv!.setAttribute("ar-scale", "fixed");
+          mv!.setAttribute("ar-placement", "floor");
+          mv!.setAttribute("alt", document.title);
+          mv!.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0";
+          document.body.append(mv!);
+        }
+        if (mv!.getAttribute("src") !== src) {
+          const loaded = new Promise((ok) => mv!.addEventListener("load", ok, { once: true }));
+          mv!.setAttribute("src", src);
+          await loaded;
+        }
+        await mv!.activateAR();
+      } finally {
+        arBtn.disabled = false;
+      }
+    });
+    const pickSize = (next: string, push = true) => {
+      if (!sizes[next]) return;
+      void cast(null);
+      size = next;
+      document.querySelectorAll<HTMLElement>("[data-size]").forEach((el) => {
+        const on = el.dataset.size === size;
+        el.hidden = !on;
+        el.querySelectorAll<HTMLInputElement>("input").forEach((i) => (i.disabled = !on));
+      });
+      const r = document.querySelector<HTMLInputElement>(`input[name="sku"][value="${size}"]`);
+      if (r) r.checked = true;
+      const checked = document.querySelector<HTMLInputElement>(`[data-size="${size}"] input[name="colorway"]:checked`);
+      cw = sizes[size].find((c) => c.id === checked?.value) ?? sizes[size][0];
+      at = 0;
+      picked = false;
+      paint();
+      arSync();
+      watch();
+      if (push) {
+        const u = new URL(location.href);
+        if (size === start) u.searchParams.delete("size");
+        else u.searchParams.set("size", size);
+        history.replaceState(null, "", u);
+      }
+    };
+    thumbs.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".pd-thumb");
+      if (!b) return;
+      if (b !== back3d) fallback();
+      if (b === back3d) {
+        picked = false;
+        thumbs.querySelectorAll<HTMLButtonElement>(".pd-thumb[data-i]").forEach((x) => x.classList.remove("on"));
+        draw();
+        return;
+      }
+      show(Number(b.dataset.i));
+    });
+    document.querySelectorAll<HTMLInputElement>('input[name="sku"][type="radio"]').forEach((r) =>
+      r.addEventListener("change", () => pickSize(r.value)),
+    );
+    document.querySelectorAll<HTMLInputElement>('input[name="colorway"][type="radio"]').forEach((r) =>
+      r.addEventListener("change", () => {
+        cw = sizes[size].find((c) => c.id === r.value) ?? sizes[size][0];
+        const box = r.closest(".pd-color")!;
+        box.querySelector(".pd-cw-name")!.textContent = cw.name;
+        document.querySelectorAll(`.pd-v[data-size="${size}"] .pd-bar-cw`).forEach((el) => (el.textContent = cw.name));
+        paint();
+        arSync();
+      }),
+    );
+    // the chapter crossing the middle of the screen sets the stage
+    let io: IntersectionObserver | null = null;
+    const watch = () => {
+      io?.disconnect();
+      io = new IntersectionObserver(
+        (es) => {
+          for (const e of es) {
+            if (!e.isIntersecting) continue;
+            const raw = (e.target as HTMLElement).dataset.ch;
+            const next = !raw || raw === "lead" ? null : (JSON.parse(raw) as Ch);
+            if (next === null && ch === null) continue;
+            ch = next;
+            if (ch) picked = false;
+            void cast(ch?.stage?.scene ?? null);
+            void act(ch?.stage?.arms ?? null);
+            draw();
+          }
+        },
+        { rootMargin: "-50% 0px -50% 0px" },
+      );
+      io.observe(document.getElementById("buy")!);
+      document.querySelectorAll<HTMLElement>(`.pd-story[data-size="${size}"] .pd-ch`).forEach((el) => io!.observe(el));
+    };
+    watch();
+    // the slim buy bar comes up once the buy box has scrolled away
+    const buyBox = document.querySelector(".pd-buy");
+    if (buyBox)
+      new IntersectionObserver(([e]) => document.body.classList.toggle("pd-past", !e.isIntersecting && e.boundingClientRect.top < 0)).observe(buyBox);
+    const asked = new URLSearchParams(location.search).get("size");
+    if (asked && asked !== start) pickSize(asked, false);
+    void start3d();
+    arSync();
+    // links to the configurator carry the color being looked at
+    document.querySelectorAll<HTMLAnchorElement>("a[data-cfg]").forEach((a) =>
+      a.addEventListener("click", () => {
+        const u = new URL(a.href);
+        u.searchParams.set("color", cw.id);
+        a.href = u.toString();
+      }),
+    );
+  </script>
+</Base>
+
+<style>
+  [data-size][hidden] {
+    display: none !important;
+  }
+  /* ---------- size picker ---------- */
+  .pd-sizes {
+    display: grid;
+    gap: 8px;
+    margin: 4px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .pd-sizes legend {
+    margin-bottom: 8px;
+  }
+  .pd-sizes legend b {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .pd-size input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pd-size-card {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .pd-size:hover .pd-size-card {
+    border-color: var(--line-hi);
+  }
+  .pd-size input:checked + .pd-size-card {
+    border-color: var(--line-hi);
+    background: var(--raised);
+  }
+  .pd-size input:focus-visible + .pd-size-card {
+    outline: 2px solid var(--sel);
+    outline-offset: 2px;
+  }
+  .pd-size-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font: 500 16px/22px var(--sans);
+  }
+  .pd-size-top span {
+    font: 500 15px/22px var(--mono);
+  }
+  .pd-size-note {
+    font: 400 13px/19px var(--sans);
+    color: var(--label);
+  }
+  /* with a configurator, the sizes here only switch what the page shows: a compact row */
+  .pd-sizes.seg {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0;
+    padding: 3px;
+    border: 1px solid var(--line);
+  }
+  .pd-sizes.seg legend {
+    grid-column: 1 / -1;
+  }
+  .pd-sizes.seg .pd-size-card {
+    padding: 9px 12px;
+    border-color: transparent;
+    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .pd-sizes.seg .pd-size:hover .pd-size-card {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--raised) 50%, transparent);
+  }
+  .pd-sizes.seg .pd-size input:checked + .pd-size-card {
+    border-color: transparent;
+    background: var(--raised);
+  }
+  .pd-sizes.seg .pd-size input:not(:checked) + .pd-size-card b {
+    color: var(--label);
+    font-weight: 400;
+  }
+  .pd-sizes.seg .pd-size-top {
+    display: grid;
+    gap: 0;
+    font-size: 15px;
+  }
+  .pd-sizes.seg .pd-size-top span {
+    font-size: 13px;
+    color: var(--label);
+  }
+  .pd-sizes.seg .pd-size-note {
+    display: none;
+  }
+  /* ---------- above the fold ---------- */
+  .pd {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(340px, 5fr);
+    gap: 64px;
+    align-items: stretch;
+    margin-top: 8px;
+  }
+  /* the stage: one sticky picture or live arm, beside the buy box and every chapter */
+  .pd-stagecol {
+    position: relative;
+    min-width: 0;
+  }
+  .pd-stage {
+    position: sticky;
+    top: 24px;
+    margin: 0;
+    aspect-ratio: 6 / 5;
+    overflow: hidden;
+    background: #11100e;
+    transition: background 0.6s var(--ease);
+  }
+  /* live, the arm sits on the page itself: no box around it */
+  .pd-stage.live {
+    background: transparent;
+    overflow: visible;
+  }
+  /* a live arm gets the full height of the screen; pictures keep their own shape */
+  /* the live arm fills the screen's height, not a square: with no box around it, the frame is the window */
+  .pd-stage.tall {
+    aspect-ratio: auto;
+    height: calc(100vh - 120px);
+    min-height: 560px;
+    width: 100%;
+  }
+  .pd-stage > img,
+  .pd-3d {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.6s var(--ease);
+  }
+  .pd-stage > img {
+    filter: var(--photo-dim, none);
+  }
+  .pd-3d {
+    opacity: 0;
+    pointer-events: none;
+    touch-action: pan-y;
+  }
+  .pd-stage.tall .pd-3d {
+    left: calc(-1 * var(--bleed-l, 0px));
+    width: calc(100% + var(--bleed-l, 0px) + var(--bleed-r, 0px));
+  }
+  .pd-stage.live .pd-3d {
+    opacity: 1;
+    pointer-events: auto;
+    cursor: grab;
+  }
+  .pd-stage.live > img,
+  .pd-stage.loading > img {
+    opacity: 0;
+  }
+  .pd-stage.loading {
+    background: transparent;
+  }
+  .pd-ar {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px 8px 12px;
+    border: 0;
+    border-radius: 999px;
+    font: 500 13px/18px var(--sans);
+    color: #e8e1d2;
+    background: #0b0907cc;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+  }
+  .pd-ar[hidden] {
+    display: none;
+  }
+  .pd-ar[disabled] {
+    opacity: 0.6;
+  }
+  .pd-parts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .pd-parts :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .pd-parts :global(polyline) {
+    fill: none;
+    stroke: color-mix(in srgb, var(--text) 45%, transparent);
+    stroke-width: 1;
+  }
+  .pd-parts :global(span) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    padding: 0;
+    font: 500 12px/16px var(--mono);
+    color: var(--text);
+    white-space: nowrap;
+    text-shadow: 0 0 3px var(--bg), 0 0 1px var(--bg);
+  }
+  .pd-parts :global(b) {
+    font-weight: 600;
+  }
+  .pd-parts :global(small) {
+    font-size: 10.5px;
+    color: var(--label);
+  }
+  .pd-tag {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 3px 10px;
+    font: 500 11px/16px var(--mono);
+    color: #e8e1d2;
+    background: #0b0907cc;
+    border: 1px solid #ffffff22;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .pd-stage.live .pd-tag {
+    opacity: 1;
+  }
+  .pd-hint {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: -34px 0 0 14px;
+    padding: 3px 9px;
+    font: 500 11px/16px var(--mono);
+    color: #0b0907;
+    background: #e8e1d2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .pd-hint::before {
+    content: "";
+    position: absolute;
+    left: -14px;
+    bottom: -14px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50% !important;
+    border: 1px solid #e8e1d2;
+  }
+  .pd-hint.on {
+    opacity: 1;
+  }
+  .pd-hint.left {
+    margin-left: -14px;
+    translate: -100% 0;
+  }
+  .pd-hint.left::before {
+    left: auto;
+    right: -14px;
+  }
+  .pd-flow {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+  .pd-caption {
+    margin: 10px 0 0;
+  }
+  .pd-stagecol:has(.pd-stage.live) .pd-caption,
+  .pd-stagecol:has(.pd-stage:not(.hero)) .pd-caption {
+    display: none;
+  }
+  /* ---------- below the story: one rhythm, quieter rules ---------- */
+  .pd-v > .shop-section {
+    margin-top: clamp(120px, 14vw, 200px);
+  }
+  .pd-v > .shop-section > .k-h2 {
+    font-size: clamp(32px, 3vw, 44px);
+    letter-spacing: -0.025em;
+    margin-bottom: 24px;
+  }
+  .pd-film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    background: #0b0907;
+  }
+  .pd-film-cap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 32px;
+    margin-top: 18px;
+  }
+  .pd-film-cap p {
+    margin: 0;
+    max-width: 520px;
+    font: 400 17px/26px var(--sans);
+    color: var(--label);
+  }
+  /* ---------- chapters ---------- */
+  .pd-ch {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 78vh;
+    padding: 64px 0;
+  }
+  .pd-ch-fig {
+    display: none;
+    margin: 0 0 24px;
+    aspect-ratio: 6 / 5;
+    overflow: hidden;
+    background: #11100e;
+  }
+  .pd-ch-fig img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--photo-dim, none);
+  }
+  .pd-ch-n {
+    font: 500 12px/16px var(--mono);
+    color: var(--label);
+    margin-bottom: 18px;
+  }
+  .pd-ch h2 {
+    margin: 0 0 18px;
+    font: 400 clamp(40px, 4.4vw, 64px) / 1 var(--serif);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .pd-ch p {
+    margin: 0;
+    max-width: 440px;
+    font: 400 18px/29px var(--sans);
+    color: var(--label);
+    text-wrap: pretty;
+  }
+  .pd-jl {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+  }
+  .pd-jl li {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 12px 0;
+    transition: background 0.2s;
+  }
+  .pd-jl li:hover {
+    background: color-mix(in srgb, var(--text) 4%, transparent);
+  }
+  .pd-jl-id {
+    font: 500 13px/24px var(--mono);
+    color: var(--label);
+  }
+  .pd-jl-name {
+    font: 400 17px/24px var(--sans);
+  }
+  .pd-jl-act {
+    font: 500 13px/24px var(--mono);
+  }
+  .pd-jl-meta {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font: 400 12px/18px var(--mono);
+    color: var(--label);
+  }
+  .pd-ch .pd-jl-note {
+    margin-top: 14px;
+    font: 400 12px/18px var(--mono);
+  }
+  .pd-lead-tt {
+    margin: 0 0 28px !important;
+    max-width: none !important;
+    font: 400 clamp(44px, 5vw, 80px) / 0.98 var(--serif) !important;
+    letter-spacing: -0.035em;
+    color: var(--text) !important;
+  }
+  .pd-cw-img {
+    margin: 0;
+    aspect-ratio: 6 / 5;
+    background: #c8c8c8;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .pd-cw-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--photo-dim, none);
+  }
+  .pd-thumbs {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 6px;
+    transition: opacity 0.3s;
+  }
+  .pd-stage:not(.hero) .pd-thumbs {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0s 0.3s;
+  }
+  .pd-thumb-3d {
+    display: grid;
+    place-items: center;
+    font: 500 12px/1 var(--mono);
+    color: #e8e1d2;
+  }
+  .pd-thumb-3d[hidden] {
+    display: none;
+  }
+  .pd-thumbs:has(> :only-child) {
+    display: none;
+  }
+  .pd-thumb {
+    flex: 0 0 60px;
+    aspect-ratio: 6 / 5;
+    padding: 0;
+    border: 1px solid #ffffff26;
+    background: #11100e;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .pd-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--photo-dim, none);
+    opacity: 0.6;
+  }
+  .pd-thumb.on {
+    border-color: #e8e1d2;
+  }
+  .pd-stage.live .pd-thumb.on {
+    border-color: #ffffff26;
+  }
+  .pd-thumb.on img,
+  .pd-thumb:hover img {
+    opacity: 1;
+  }
+  .pd-thumb:hover {
+    border-color: var(--sel);
+  }
+
+  .pd-buy {
+    padding: 24px 0 48px;
+  }
+  .pd-batch {
+    margin: 14px 0 0;
+    font: 400 12px/18px var(--mono, var(--sans));
+    color: var(--label);
+    text-align: center;
+  }
+  .pd-batch b {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .pd-signup {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+  .pd-ask {
+    margin: 20px 0 0;
+  }
+  .pd-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+  }
+  .pd-name {
+    margin: 8px 0 8px;
+    font: 400 clamp(64px, 9vw, 104px) / 0.9 var(--serif);
+    letter-spacing: -0.035em;
+  }
+  .pd-sum {
+    margin: 0 0 22px;
+    font: 400 19px/27px var(--serif);
+  }
+  .pd-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding: 16px 0 18px;
+  }
+  .pd-amount {
+    font: 400 44px/1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .pd-color {
+    border: 0;
+    margin: 22px 0 24px;
+    padding: 0;
+  }
+  .pd-color legend {
+    padding: 0;
+    margin-bottom: 10px;
+    font: 400 14px/20px var(--sans);
+    color: var(--label);
+  }
+  .pd-color legend b {
+    font-weight: 500;
+    color: var(--text);
+  }
+  .pd-color > .k-lbl {
+    margin: 8px 0 0;
+  }
+  /* the same segmented row as the sizes: one hairline round it, the chosen one a filled cell */
+  /* round swatches, no box, a thin ring with a gap round the chosen one: the one round thing in the shop, a colour is a dot */
+  .pd-swatches {
+    display: flex;
+    gap: 10px;
+  }
+  .pd-swatch {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50% !important;
+    box-shadow: inset 0 0 0 1.5px transparent;
+    cursor: pointer;
+    transition: box-shadow 0.2s var(--ease);
+  }
+  .pd-swatch:hover {
+    box-shadow: inset 0 0 0 1.5px var(--line-hi);
+  }
+  .pd-swatch:has(input:checked) {
+    box-shadow: inset 0 0 0 1.5px var(--text);
+  }
+  .pd-swatch input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .pd-swatch span:first-of-type {
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 50% !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+  }
+  .pd-swatch:has(input:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--sel);
+  }
+  .pd-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+    margin: 48px 0 0;
+  }
+  .pd-facts div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .pd-facts dt {
+    margin-top: 4px;
+    font: 400 13px/18px var(--sans);
+    color: var(--label);
+  }
+  .pd-facts dd {
+    margin: 0;
+    font: 400 34px/1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .pd-facts small {
+    font: 500 14px/1 var(--mono);
+    letter-spacing: 0;
+    color: var(--label);
+  }
+  .pd-mk {
+    margin-left: 3px;
+    font: 500 9px/1 var(--mono);
+    vertical-align: super;
+  }
+  .pd-mk a {
+    color: var(--label);
+    text-decoration: none;
+    opacity: 0.7;
+  }
+  .pd-mk a:hover {
+    color: var(--sel);
+    opacity: 1;
+  }
+  .pd-cta {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 14px 16px;
+    font-size: 15px;
+    border-color: var(--text);
+  }
+  .pd-assure {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    font: 400 12px/20px var(--mono);
+    color: var(--label);
+  }
+  .pd-assure li::before {
+    content: "— ";
+  }
+
+  .pd-joints-wrap {
+    overflow-x: auto;
+  }
+  .pd-joints td,
+  .pd-joints th {
+    white-space: nowrap;
+  }
+  .pd-hw {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 96px;
+  }
+  .pd-hw-lede {
+    margin: 12px 0 0;
+    max-width: 560px;
+    font: 400 17px/26px var(--sans);
+    color: var(--label);
+  }
+  .pd-joints {
+    width: 100%;
+    border-collapse: collapse;
+    font: 400 15px/22px var(--sans);
+  }
+  .pd-joints th {
+    text-align: left;
+    font: 500 11px/16px var(--mono);
+    color: var(--label);
+    padding: 0 8px 8px 0;
+  }
+  .pd-joints td {
+    padding: 11px 8px 11px 0;
+  }
+  .pd-joints .id,
+  .pd-joints .n {
+    font: 500 14px/22px var(--mono);
+  }
+  .pd-joints .n {
+    text-align: right;
+    padding-left: 20px;
+  }
+  .pd-joints tr > :last-child {
+    padding-right: 0;
+  }
+
+  .pd-cws {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .pd-cws figure {
+    margin: 0;
+  }
+  .pd-cws figcaption {
+    padding-top: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .pd-cws figcaption b {
+    font: 400 24px/1.1 var(--serif);
+  }
+  .pd-cws figcaption span {
+    font: 400 14px/20px var(--sans);
+    color: var(--label);
+  }
+
+  .pd-joints th small {
+    font-size: 10px;
+  }
+  .pd-joints sup {
+    font: 500 9px/1 var(--mono);
+    margin-left: 2px;
+  }
+  .pd-joints sup a {
+    color: var(--label);
+    text-decoration: none;
+  }
+  .pd-faq {
+    max-width: 820px;
+  }
+  .pd-qa {
+    margin-top: 36px;
+  }
+  .pd-qa h3 {
+    margin: 0 0 8px;
+    font: 400 22px/30px var(--serif);
+  }
+  .pd-faq p {
+    margin: 0 0 18px;
+    max-width: 680px;
+    color: var(--label);
+    font: 400 16px/25px var(--sans);
+  }
+
+  .pd-last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px 48px;
+    margin-top: clamp(120px, 14vw, 200px);
+    padding: 0 0 48px;
+  }
+  .pd-last-tt {
+    margin: 0 0 8px;
+    font: 400 clamp(40px, 6vw, 72px) / 1 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .pd-last .pd-cta {
+    width: auto;
+    min-width: 240px;
+  }
+
+
+  .pd-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter)));
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    font: 500 13px/20px var(--mono);
+    transform: translateY(110%);
+    transition: transform 0.35s var(--ease);
+  }
+  :global(body.pd-past) .pd-bar {
+    transform: none;
+  }
+  :global(body:has(.pd-bar)) {
+    padding-bottom: 64px;
+  }
+  .pd-bar-id {
+    display: grid;
+    gap: 1px;
+  }
+  .pd-bar-id b {
+    font: 400 18px/22px var(--serif);
+    letter-spacing: -0.01em;
+  }
+  .pd-bar-cw {
+    margin-left: 10px;
+    font: 400 13px/22px var(--sans);
+    color: var(--label);
+  }
+  .pd-bar-id small {
+    font: 400 11px/16px var(--mono);
+    color: var(--faint);
+  }
+  .pd-bar .k-btn {
+    padding: 10px 22px;
+  }
+  @media (max-width: 900px) {
+    .pd,
+    .pd-hw,
+    .pd-cws {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .pd-stage,
+    .pd-stage.tall {
+      position: relative;
+      top: 0;
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 6 / 5;
+    }
+    .pd-buy {
+      padding: 0 0 24px;
+    }
+    .pd-ch {
+      min-height: 0;
+      padding: 40px 0;
+    }
+    .pd-ch-fig {
+      display: block;
+    }
+    .pd-thumbs {
+      left: 10px;
+      bottom: 10px;
+      gap: 4px;
+    }
+    .pd-thumb {
+      flex-basis: 44px;
+    }
+    .pd-hw {
+      margin-top: 64px;
+    }
+
+  }
+  /* goes with: one row of three, never a second */
+  .pd-goes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 900px) {
+    .pd-goes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .pd-sheet {
+    display: inline-block;
+    margin-top: 28px;
+    font: 500 13px/20px var(--mono);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .pd-sheet:hover {
+    color: var(--sel);
+  }
+  .pd-kind {
+    margin-left: 6px;
+    font: 500 10px/14px var(--mono);
+    letter-spacing: 0.02em;
+    color: var(--label);
+    text-transform: lowercase;
+  }
+  .pd-ref {
+    font: 400 13px/19px var(--mono);
+  }
+  .pd-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pd-box li {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 6px;
+  }
+  .pd-box img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-bottom: 10px;
+    background: var(--panel, #11100e);
+  }
+  .pd-box b {
+    font: 500 17px/23px var(--sans);
+  }
+  .pd-box span {
+    font: 400 14px/20px var(--sans);
+    color: var(--label);
+  }
+  .pd-add-h {
+    margin: 40px 0 12px;
+  }
+  .pd-add {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .pd-add a {
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px 12px 12px;
+    background: var(--bg);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .pd-add a:hover {
+    background: color-mix(in srgb, var(--text) 5%, var(--bg));
+  }
+  .pd-add img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+  }
+  .pd-add span {
+    display: grid;
+    gap: 2px;
+  }
+  .pd-add b {
+    font: 500 15px/21px var(--sans);
+  }
+  .pd-add small {
+    font: 400 13px/18px var(--sans);
+    color: var(--label);
+  }
+  .pd-add em {
+    font: 500 13px/18px var(--mono);
+    font-style: normal;
+    color: var(--label);
+  }
+</style>

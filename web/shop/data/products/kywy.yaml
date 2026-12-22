@@ -1,0 +1,83 @@
+# Kywy, the desk biped (Cam, 2026-12-16; the name "bubi" is retired, use kywy). Design only, per kywy/README.md on rose
+# branch claude/kywy @ 0922a40 (renamed from claude/bubi; worktree ~/Developer/rose-kywy; unpushed): every image is a render, nothing built or ordered. Left out:
+# servo model (Microduck's $399 is a comparison, not ours),
+# walking as a fact (it's planned, from a trained policy), the deferred features, dates, runtime, anything
+# measured, LX-225 figures as Hiwonder's own, the BOM or margin (internal), safety ratings
+# (rose claude/kywy @ 591feb5, kywy/fab/README.md).
+# Compute (Cam, 2026-12-16, via the kywy session; rose claude/kywy @ dd77623, kywy/README.md): Nerv as the
+# body controller plus Nogn Mini (Rockchip RK3588 module, 8 GB) onboard, running ipse. The egg grew
+# x1.2 to fit it: about 261 mm standing (modelled). No display-out claims.
+# LOCKED (Cam): Kywy runs on a Hart Mini pack. PROPOSED, kept off
+# the page: Nerv LV board <= 110 mm, the egg growing ~10%.
+sku: kywy
+category: robots
+order: 6
+name: Kywy
+line: Desk robot
+summary: An egg on legs with a long bill. A small two-legged robot for your desk.
+status: in_design
+price: # LOCKED by Cam 2026-12-16 (rose claude/kywy @ 03d9938, kywy/README.md "Price"); in_design, so not for sale yet
+  amount: 999
+  currency: USD
+deposit_pct: null
+lead_time_weeks: null
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 10, sold: 0, next_size: { min: 25, max: 50 } }
+ships_to: [US]
+shipping_usd: null
+pitch: Kywy is a kiwi-shaped desk biped. One egg shell hides everything, and only the legs show their servos. The long bill is a light pipe that glows along its length, with an orange tip that stays lit as the pilot light. It's being designed to walk with a learned policy and to keep a focus timer on your desk, and to run your own policies, on the same runtime as our other robots. Kywy is in design, and nothing is built.
+statement: An egg on legs.
+figures_note: From the design model. Nothing has been built or measured.
+stats:
+  - { spec: height_mm, words: "standing" }
+  - { spec: servos, words: "serial bus servos, five per leg" }
+specs:
+  height_mm:
+    - { value: 261, unit: mm, label: "Height, standing", kind: modelled, source: kywy_readme_nogn, quote: "kywy now stands about **261 mm** (was 241)", note: "about 26 cm, grown to fit Nogn Mini" }
+  servos:
+    - { value: 13, unit: servos, label: "Servos", kind: modelled, source: kywy_readme, quote: "241 mm standing, 13 servos" }
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#efe6d6"
+    images:
+      - { src: /images/kywy/34.webp, alt: "Kywy standing, three-quarter view" }
+      - { src: /images/kywy/bill-lit.webp, alt: "Kywy with its bill lit" }
+      - { src: /images/kywy/side.webp, alt: "Kywy from the side" }
+      - { src: /images/kywy/front.webp, alt: "Kywy from the front" }
+      - { src: /images/kywy/dance-34.webp, alt: "Kywy leaning down, bill toward the desk" }
+      - { src: /images/kywy/inside.webp, alt: "Kywy with the shell cap lifted and its insides labelled" }
+      - { src: /images/kywy/fab-plate.webp, alt: "Every printed part of the Kywy prototype, laid out; the servo mounts are placeholders" }
+highlights:
+  - title: The bill is the light.
+    text: The whole bill glows when it's on. When it's off, only the orange tip stays lit, like a pilot light.
+  - title: Walks, by learning.
+    text: Kywy is being designed to walk from a trained policy, not keyframes, and to run policies you train yourself.
+  - title: A focus timer that waddles.
+    text: It sits still while you work, taps the desk when time's up, and walks through your break.
+sources:
+  kywy_readme_nogn:
+    ref: "rose @ dd77623, kywy/README.md"
+    type: design
+    retrieved: 2026-12-16
+  kywy_readme:
+    ref: "rose @ 0922a40, kywy/README.md"
+    type: design
+    retrieved: 2026-12-16
+faq:
+  - q: Can I buy one?
+    a: No. Kywy is in design, and nothing is built, so it isn't for sale.
+  - q: What will it cost?
+    a: $999. Kywy is in design, so it isn't for sale yet. It opens for preorder when it's ready.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Look settled", state: done, note: "One egg shell, legs below, a bill that lights." }
+    - { title: "Renders", state: done }
+    - { title: "Onboard computer", state: done, note: "Nogn Mini (Rockchip RK3588 module, 8 GB) runs ipse onboard; the body grew to about 26 cm to fit it." }
+    - { title: "Electronics and servo sizing", state: done, note: "Nerv as the body controller and a Hart Mini; servos sized in the model." }
+    - { title: "Prototype print set", state: now, note: "Drawn. The servo mounts wait on the servo's drawing." }
+    - { title: "Body in simulation, first learned walk", state: next }
+    - { title: "First prototype", state: next }
+related: [nerv, nogn-mini, hart-mini, skul]

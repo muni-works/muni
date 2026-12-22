@@ -10,7 +10,9 @@
     "deploy": "next build && wrangler deploy",
     "preview": "next build && wrangler dev",
     "posts": "node scripts/build-posts.mjs",
-    "og": "node scripts/build-og.mjs"
+    "og": "node scripts/build-og.mjs",
+    "build:shop": "npm --prefix shop run build && node scripts/merge-shop.mjs",
+    "build:all": "next build && npm run build:shop"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.7",

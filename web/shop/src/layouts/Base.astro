@@ -1,0 +1,109 @@
+---
+// The shell: tokens, the kit, masthead and footer. Every page uses it.
+import SignupForm from "../components/SignupForm.astro";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-serif/latin-400.css";
+import "../styles/tokens.css";
+import "../styles/kit.css";
+import "../styles/shop.css";
+import { CONTACT_EMAIL, DISCORD, CATEGORIES, listed } from "../lib/products";
+
+interface Props {
+  title: string;
+  description: string;
+  /** JSON-LD for the page (schema.org Product on product pages) */
+  ld?: object;
+  /** the page's machine-readable twin, linked as an alternate */
+  json?: string;
+  /** the category this page belongs to, marked in the header */
+  section?: string;
+}
+const { title, description, ld, json, section } = Astro.props;
+const full = title === "Shop" ? "Municipal Robotics shop" : `${title} | Municipal Robotics shop`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// The footer: a serif line and the email list, the shop in four columns, and a base line
+type FootItem = { label: string; href: string; n?: number; ext?: true };
+const FOOT: { title: string; items: FootItem[] }[] = [
+  { title: "Shop", items: CATEGORIES.map((c) => ({ label: c.name, href: `/products/${c.id}/`, n: listed.filter((p) => p.category === c.id).length })) },
+  {
+    title: "Buying",
+    items: [
+      { label: "Pay by invoice or PO", href: "/invoice/" },
+      { label: "Terms", href: "/terms/" },
+      { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+    ],
+  },
+  {
+    title: "Open source",
+    items: [
+      { label: "Rose and its arm, on GitHub", href: "https://github.com/muni-works/rose", ext: true },
+      { label: "Talk to builders on Discord", href: DISCORD, ext: true },
+      { label: "Specs and sources, on Kinepedia", href: "https://kinepedia.com/about/", ext: true },
+    ],
+  },
+  { title: "Data", items: [{ label: "products.json", href: "/products.json" }, { label: "llms.txt", href: "/llms.txt" }] },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {json && <link rel="alternate" type="application/json" href={json} />}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+  </head>
+  <body id="top">
+    <header class="k-mast shop-mast">
+      <a class="shop-logo" href="/products/" aria-label="Municipal Robotics shop, home">
+        <img src="/muni-squiggle.svg" alt="" width="52" height="22" />
+      </a>
+      <nav class="shop-nav" aria-label="Shop">
+        {CATEGORIES.map((c) => <a href={`/products/${c.id}/`} aria-current={section === c.id ? "page" : undefined}>{c.name}</a>)}
+      </nav>
+      <div class="shop-tools">
+        <a href={DISCORD} rel="noopener">Discord</a>
+        <a href="/">muni.works</a>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="k-foot">
+      <div class="k-foot-head">
+        <div>
+          <p class="k-foot-line">Robots you can build on.</p>
+          <p class="k-foot-sub">Designed in the open by Municipal Robotics. Arms built in the USA.</p>
+        </div>
+        <div class="k-foot-list">
+          <p><b>The email list.</b> New products, builds, and when things go on sale.</p>
+          <SignupForm source="newsletter" id="nl" />
+        </div>
+      </div>
+      <nav class="k-foot-cols" aria-label="Site">
+        {FOOT.map((c) => (
+          <div>
+            <h2>{c.title}</h2>
+            <ul>{c.items.map((i) => <li><a href={i.href} rel={i.ext ? "noopener" : undefined}>{i.label}{i.n !== undefined && <span> {i.n}</span>}{i.ext && <span aria-hidden="true"> ↗</span>}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
+      <div class="k-foot-base">
+        <a class="k-foot-mark" href="/">
+          <img src="/muni-squiggle.svg" alt="" width="38" height="16" />
+          <span>Municipal Robotics</span>
+        </a>
+        <span class="k-foot-end"><a href="#top">Back to top <span aria-hidden="true">↑</span></a></span>
+      </div>
+    </footer>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  </body>
+</html>

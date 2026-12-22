@@ -1,0 +1,448 @@
+/* Shop-only pieces, on the kit's tokens. Prefix "shop-" so they never meet a k- class. */
+/* ---------- masthead (Base.astro) ----------
+   One quiet bar across the window: the mark and name, the categories centred, two small links out.
+   No rule under it; the page starts below. */
+.shop-mast {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0 24px;
+  height: 52px;
+  padding: 0;
+}
+.shop-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  font: 400 17px/1 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+.shop-logo img {
+  display: block;
+}
+.shop-nav {
+  display: flex;
+  gap: 0 34px;
+  font: 400 13px/20px var(--sans);
+  letter-spacing: 0.01em;
+}
+.shop-nav a,
+.shop-tools a {
+  color: var(--label);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.shop-nav a[aria-current] {
+  color: var(--text);
+}
+.shop-tools {
+  display: flex;
+  gap: 0 22px;
+  justify-self: end;
+  font: 400 12px/20px var(--sans);
+}
+.shop-tools a {
+  color: var(--faint);
+}
+.shop-tools span {
+  font-size: 10px;
+}
+.shop-mast a:hover,
+.shop-mast a:hover span {
+  color: var(--sel);
+}
+/* the path to a page: small, quiet, on the content's left edge, under the bar */
+.k-trail {
+  position: static;
+  margin: 4px 0 0;
+  font: 400 12px/18px var(--sans);
+  letter-spacing: 0.01em;
+}
+.k-trail ol {
+  gap: 0 6px;
+}
+.k-trail li + li::before {
+  content: "\203A";
+  margin-right: 6px;
+  color: var(--faint);
+}
+.k-trail a {
+  color: var(--faint);
+}
+.k-trail li:last-child {
+  color: var(--label);
+}
+@media (max-width: 760px) {
+  .shop-mast {
+    grid-template-columns: auto 1fr;
+    height: auto;
+    padding: 14px 0 6px;
+    row-gap: 10px;
+  }
+  .shop-tools {
+    display: none;
+  }
+  .shop-nav {
+    grid-column: 1 / -1;
+    gap: 0 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+/* one beat between sections, on every page: the landing's sections and the footer all keep it */
+:root {
+  --beat: clamp(96px, 11vw, 168px);
+}
+main {
+  padding: 24px 0 0;
+}
+/* ---------- footer (Base.astro), after Kinepedia's colophon ----------
+   A serif line and the email list, the shop in four columns, and a base line. */
+.k-foot {
+  margin-top: var(--beat);
+  font: 400 13px/20px var(--sans);
+}
+.k-foot a {
+  color: var(--label);
+  text-decoration: none;
+}
+.k-foot ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-foot-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+  align-items: end;
+  gap: 28px 48px;
+  padding: 48px 0 44px;
+}
+.k-foot-line {
+  margin: 0;
+  font: 400 34px/40px var(--serif);
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.k-foot-sub {
+  margin: 10px 0 0;
+  max-width: 460px;
+  font: 400 12px/18px var(--mono);
+  color: var(--label);
+}
+.k-foot-list p {
+  margin: 0 0 10px;
+  color: var(--label);
+}
+.k-foot-list b {
+  color: var(--text);
+  font-weight: 500;
+}
+.k-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 40px;
+  padding: 12px 0 44px;
+}
+.k-foot-cols h2 {
+  margin: 0 0 12px;
+  font: 500 11px/16px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.k-foot-cols a {
+  display: inline-block;
+  padding: 4px 0;
+}
+.k-foot-cols a span {
+  color: var(--faint);
+}
+.k-foot-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  padding: 18px 0 32px;
+  font: 400 11px/16px var(--mono);
+  color: var(--faint);
+}
+.k-foot-base a {
+  color: var(--faint);
+}
+.k-foot-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.k-foot-mark img {
+  display: block;
+}
+.k-foot-end {
+  margin-left: auto;
+}
+.k-foot a:hover,
+.k-foot a:hover span {
+  color: var(--sel);
+}
+@media (max-width: 800px) {
+  .k-foot-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-foot-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* the page title with the kit's look (kit.css has .k-tt and .k-lede; .k-title lays them out) */
+.shop-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 32px;
+  margin-bottom: 32px;
+}
+.shop-title .k-tt {
+  font-size: clamp(40px, 7vw, 64px);
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .shop-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.shop-section {
+  margin-top: 40px;
+}
+.shop-section > .k-h2 {
+  margin-bottom: 14px;
+}
+.shop-prose {
+  max-width: 680px;
+}
+.shop-prose p,
+.shop-prose li {
+  margin: 0 0 12px;
+}
+
+/* the traveler: a shop job ticket for the product's price and order state.
+   Rows in mono; done steps plain, the current step the only one marked (--info, "in flight"). */
+.shop-traveler .k-bar b {
+  font-weight: 500;
+}
+.shop-traveler dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+}
+.shop-traveler dt,
+.shop-traveler dd {
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  font: 500 12px/20px var(--mono);
+}
+.shop-traveler dt {
+  color: var(--label);
+}
+.shop-traveler dd {
+  text-align: right;
+}
+.shop-traveler .shop-price {
+  font: 400 32px/40px var(--serif);
+  letter-spacing: -0.02em;
+}
+.shop-traveler .shop-act {
+  padding: 12px 10px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.shop-traveler .shop-act .k-btn {
+  text-align: center;
+}
+.shop-traveler .shop-act p {
+  margin: 0;
+  font: 400 12px/18px var(--mono);
+  color: var(--label);
+}
+.shop-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.shop-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  font: 400 13px/20px var(--sans);
+}
+.shop-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font: 500 12px/20px var(--mono);
+  color: var(--label);
+}
+.shop-steps li.now::before {
+  color: var(--info);
+}
+
+/* specs: the kit's KeySpecs grid, each value with its small source number linking to the source */
+.shop-specs sup a {
+  font: 500 10px/1 var(--mono);
+  color: var(--label);
+  text-decoration: none;
+  margin-left: 3px;
+}
+.shop-specs sup a:hover {
+  color: var(--sel);
+}
+@media (max-width: 600px) {
+  .shop-specs.k-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.shop-sources {
+  margin: 0;
+  padding-left: 22px;
+  font: 400 13px/20px var(--mono);
+  color: var(--label);
+}
+.shop-sources li {
+  margin-bottom: 6px;
+}
+.shop-sources q {
+  color: var(--text);
+}
+
+/* product cards on the home page */
+.shop-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.shop-card {
+  display: block;
+  text-decoration: none;
+}
+.shop-card:hover .k-bar {
+  color: var(--sel);
+}
+.shop-card .shop-card-body {
+  padding: 12px 10px 14px;
+}
+.shop-card h2 {
+  margin: 0 0 4px;
+  font: 400 28px/1.1 var(--serif);
+}
+.shop-card p {
+  margin: 0 0 10px;
+  color: var(--label);
+}
+.shop-note {
+  border: 1px solid var(--line-hi);
+  padding: 10px 12px;
+  max-width: 760px;
+  font: 400 14px/22px var(--sans);
+}
+.shop-note b {
+  font-weight: 500;
+  color: var(--warn);
+}
+
+/* product grids (cards are src/components/ProductCard.astro) */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+/* full-width bands on the landing page */
+html {
+  overflow-x: clip;
+}
+.bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+/* ---------- the 3D loader (components/Loader.astro) ----------
+   Shown while its parent has .loading: a hairline track with the flame gliding along it, the name in mono.
+   The picture under it stays hidden until the live view arrives, or fails and the picture is the fallback. */
+.k-load {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.5s var(--ease),
+    visibility 0s 0.5s;
+}
+.loading > .k-load {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s var(--ease) 0.15s;
+}
+.k-load-track {
+  position: relative;
+  display: block;
+  width: 168px;
+  height: 1px;
+  overflow: hidden;
+  background: var(--line);
+}
+.k-load-track i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 1px;
+  background: var(--sel);
+  box-shadow: 0 0 8px var(--sel);
+  animation: k-load-glide 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+.k-load-word {
+  font: 500 11px/16px var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--label);
+}
+@keyframes k-load-glide {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(168px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-load-track i {
+    animation-duration: 3.2s;
+  }
+}
+/* with a known amount (.k-load.det, --p from 0 to 1): the flame fills the track to where the load is, and stays lit */
+.k-load.det .k-load-track i {
+  width: calc(var(--p, 0) * 168px);
+  min-width: 2px;
+  animation: none;
+  transform: none;
+  transition: width 0.35s var(--ease);
+}
+.k-load-word {
+  font-variant-numeric: tabular-nums;
+}

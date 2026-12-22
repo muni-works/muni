@@ -1,0 +1,13 @@
+---
+// The live 3D view's loader, in Pilot Light: a hairline track with the one flame gliding along it, and the
+// thing being brought up, in mono. It shows while its parent has the class "loading" (styles in shop.css).
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<div class="k-load" aria-hidden="true">
+  <span class="k-load-track"><i></i></span>
+  <span class="k-load-word">{label}</span>
+</div>

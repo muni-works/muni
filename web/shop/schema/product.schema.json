@@ -1,0 +1,926 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "muni shop product",
+  "type": "object",
+  "required": [
+    "sku",
+    "name",
+    "line",
+    "summary",
+    "status",
+    "price",
+    "deposit_pct",
+    "lead_time_weeks",
+    "ships_to",
+    "specs",
+    "sources",
+    "colorways",
+    "category",
+    "progress"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "sku": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "line": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "preorder",
+        "in_stock",
+        "sold_out",
+        "coming_soon",
+        "in_design",
+        "concept"
+      ]
+    },
+    "price": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "amount",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "currency": {
+              "const": "USD"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deposit_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 100
+    },
+    "lead_time_weeks": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "ships_to": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "minItems": 1
+    },
+    "actuators": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "specs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit",
+            "kind",
+            "source",
+            "quote"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "measured",
+                "modelled",
+                "derived",
+                "claimed"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 3
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "type",
+          "retrieved"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "type": {
+            "enum": [
+              "vendor",
+              "independent",
+              "design"
+            ]
+          },
+          "retrieved": {
+            "type": "string",
+            "format": "date"
+          },
+          "ref": {
+            "type": "string",
+            "description": "a design file that isn't public yet: repo @ commit, path"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "url"
+            ]
+          },
+          {
+            "required": [
+              "ref"
+            ]
+          }
+        ]
+      }
+    },
+    "colorways": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "swatch",
+          "images"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "swatch": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "note": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "src",
+                "alt"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "src": {
+                  "type": "string",
+                  "pattern": "^/images/"
+                },
+                "alt": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "video": {
+      "type": "object",
+      "required": ["src", "poster", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "src": { "type": "string" },
+        "poster": { "type": "string" },
+        "title": { "type": "string" },
+        "text": { "type": "string" },
+        "source": { "type": "string" }
+      }
+    },
+    "highlights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "image": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stage": {
+            "description": "On a page with a live 3D scene: how the arm is shown while this chapter is on screen. Wins over image there.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "view": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "joints": { "type": "object", "additionalProperties": { "type": "number" } },
+              "tool": { "type": ["string", "null"] },
+              "explode": { "type": "boolean", "description": "the live arm comes apart into its actuators in this chapter" },
+              "reach": { "type": "boolean", "description": "the reach dome shows in this chapter (its radius is the size's reach_mm)" },
+              "arms": {
+                "description": "on a body page (live3d): what each arm does in this chapter, by mount name",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "joints": { "type": "object", "additionalProperties": { "type": "number" } },
+                    "tool": { "type": "string" },
+                    "place": { "enum": ["mount", "floor"] }
+                  }
+                }
+              },
+              "scene": { "enum": ["pair", "rose"], "description": "company for the arm: a second arm across the bench (pair), or Rose with an arm swinging onto her shoulder (rose)" }
+            }
+          }
+        }
+      }
+    },
+    "joints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "actuator"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "actuator": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "joints_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "quote"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "faq": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "q",
+          "a"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "type": "string"
+          },
+          "a": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "shipping_usd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "pitch": {
+      "type": "string"
+    },
+    "statement": {
+      "type": "string"
+    },
+    "figures_note": {
+      "type": "string"
+    },
+    "image_caption": {
+      "type": "string"
+    },
+    "actuator_specs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit",
+            "source",
+            "quote"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 3
+            }
+          }
+        }
+      }
+    },
+    "datasheet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "spec": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "note": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "modelled",
+                    "derived",
+                    "claimed"
+                  ]
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "spec"
+                  ]
+                },
+                {
+                  "required": [
+                    "label"
+                  ]
+                }
+              ],
+              "dependentRequired": {
+                "value": [
+                  "label",
+                  "source",
+                  "quote"
+                ],
+                "source": [
+                  "quote"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "order": {
+      "type": "integer",
+      "description": "position in the shop's lists, lowest first"
+    },
+    "family": {
+      "type": "string",
+      "description": "sku of the page this product is a size of; the family's own product has family equal to its sku"
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "note"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "description": "how the size picker names this product"
+    },
+    "category": {
+      "enum": [
+        "robots",
+        "tools",
+        "electronics"
+      ],
+      "description": "the shop section it's listed under"
+    },
+    "picker": {
+      "type": "string",
+      "description": "what the family's options are called in the picker (default Size)"
+    },
+    "stats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "spec",
+          "words"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "spec": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "required": [
+        "updated",
+        "steps"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "updated": {
+          "type": "string",
+          "format": "date"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "done",
+                  "now",
+                  "next"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "in_box": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "image": { "type": "string", "description": "a picture of the item, from public/" },
+          "sku": { "type": "string", "description": "the item's own product, linked (and priced when not included)" },
+          "included": { "type": "boolean", "description": "false: not in the box, shown as something to add" }
+        }
+      }
+    },
+    "arm3d": {
+      "description": "a tool shown live in 3D on an arm: that arm's baked scene, wearing this tool at rest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scene", "tool"],
+      "properties": {
+        "scene": { "type": "string" },
+        "tool": { "type": "string" },
+        "colorway": { "type": "string" }
+      }
+    },
+    "live3d": {
+      "description": "a robot body shown live in 3D (a static bake), with arms on its mounts",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scene", "arms"],
+      "properties": {
+        "scene": { "type": "string" },
+        "view": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "arms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["mount", "scene"],
+            "properties": {
+              "mount": { "type": "string" },
+              "scene": { "type": "string" },
+              "tool": { "type": "string" },
+              "colorway": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "head": {
+      "type": "boolean",
+      "description": "the size a family page opens on, when no size's sku is the family name"
+    },
+    "batch": {
+      "type": "object",
+      "description": "numbered batches (Cam, 2026-12-16): the current batch, its size and units sold (a manual count from Stripe for now). When sold reaches size the page shows the next batch, of next_size. shared: the count covers every size in the family.",
+      "required": [
+        "number",
+        "size",
+        "sold"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sold": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "next_size": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "object",
+              "required": [
+                "min",
+                "max"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "shared": {
+          "type": "boolean"
+        }
+      }
+    },
+    "fits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "for a tool or add-on: the skus it fits; the configurator offers it only with those"
+    },
+    "configure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps"
+      ],
+      "description": "the configurator's add-on steps after size and color (Cam, 2026-12-16)",
+      "properties": {
+        "basis": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "per main sku, the payload (kg) the end tool's payload-left figures start from"
+        },
+        "basis_source": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "pick",
+              "options"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z]+$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "pick": {
+                "enum": [
+                  "one",
+                  "many"
+                ]
+              },
+              "intro": {
+                "type": "string"
+              },
+              "default": {
+                "type": "string"
+              },
+              "recommend": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "sku": {
+                      "type": "string"
+                    },
+                    "none": {
+                      "type": "boolean"
+                    },
+                    "included": {
+                      "type": "boolean",
+                      "description": "in the box with the main product: shown, never charged"
+                    },
+                    "orderable": {
+                      "type": "boolean",
+                      "description": "can be ordered with the main product even if its own page isn't for sale (ships with it)"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    },
+                    "max": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10
+                    },
+                    "needs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "for none: what you need instead"
+                    },
+                    "needs_source": {
+                      "type": "string"
+                    },
+                    "show": {
+                      "type": "array",
+                      "description": "sourced figures to show on the card: a spec key of the option's product (\"<size>\" becomes the main product's size, e.g. dia_<size>_mm) and a short label",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "spec",
+                          "label"
+                        ],
+                        "properties": {
+                          "spec": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "short lines for the card, from the product's own page copy"
+                    }
+                  }
+                }
+              },
+              "title": {
+                "type": "string",
+                "description": "the question this step asks, shown large"
+              }
+            }
+          }
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "main skus whose basis is a design target, not a published rating"
+        },
+        "main_show": {
+          "type": "array",
+          "description": "sourced figures on each size card: spec keys of the size's own product",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "spec",
+              "label"
+            ],
+            "properties": {
+              "spec": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

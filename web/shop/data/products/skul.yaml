@@ -1,0 +1,119 @@
+# Skul, the desk agent: rose head/desk/DESK.md on rose branch claude/desk-head (unbuilt; every image a render).
+# Specs are model outputs from NODE-BRIEF v1.21 (kind: modelled/derived).
+# Price: Cam set $1,499 (Orin Nano 8 GB) / $2,499 (NX 16 GB) on 2026-12-16, but the shop's locked-price list
+# (muni session, 2026-12-16) is Lymb x3 and Nerv x3 only, so no price is shown. Battery: 3S1P P50B, 54 Wh
+# nameplate, decided by Cam (DESK.md @ c7e683d); the record keeps SPEC's citable "about 50 Wh" until that merges.
+# Left out on purpose (see DESK.md §6): battery life, any tok/s or model-size claim,
+# temperatures, ship dates, ipse as a shipping feature, privacy promises beyond the camera shutter, "works on Rose today"
+# (the dock pads aren't designed), certifications.
+# Shutter + hardware mute: in (Cam 2026-12-16). No power button: wakes on USB-C or dock power. LOCKED too
+# (DESK.md @ c7e683d): XVF3800 4-mic array in the crown; 3S1P P50B, 54 Wh nameplate; software = frog, with
+# ipse as research only. PROPOSED, off the page: runtime ~1.3 h at 35 W, BOM ~$1,240 q1 (Nano).
+# Name (Cam 2026-12-16): Skul, formerly Cortex.
+sku: skul
+category: robots
+order: 5
+name: Skul
+line: Desk agent
+summary: Rose's head, on your desk. A face for your frog agents. In design.
+status: in_design
+price: null
+deposit_pct: null
+lead_time_weeks: null
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 5, sold: 0 }
+ships_to: [US]
+shipping_usd: null
+pitch: Skul is the head of Rose, our humanoid, standing on a desk dock. It has a screen face, a stereo camera, microphones, speakers, its own battery and an NVIDIA Jetson module. On a desk it joins your frog pool as a node, gives your agents a face and a voice, and asks you out loud when they need you. Skul is at the design stage. Nothing is built.
+statement: The head comes off. It's your desk agent.
+image_caption: On its desk dock.
+figures_note: Figures from the design files; nothing has been measured.
+specs:
+  width_mm:
+    - { value: 123, unit: mm, label: "Width, about", kind: modelled, source: rose_node_brief, quote: "All-black skull head, ~123 W × 125 D × 150 H, 2 mm shell" }
+  depth_mm:
+    - { value: 125, unit: mm, label: "Depth, about", kind: modelled, source: rose_node_brief, quote: "All-black skull head, ~123 W × 125 D × 150 H, 2 mm shell" }
+  height_mm:
+    - { value: 150, unit: mm, label: "Height without the dock, about", kind: modelled, source: rose_node_brief, quote: "All-black skull head, ~123 W × 125 D × 150 H, 2 mm shell" }
+  screen_in:
+    - value: 4
+      unit: in
+      label: Face screen, square, 720 × 720
+      kind: modelled
+      source: rose_node_brief
+      quote: "The 4\" 720×720 square panel's own 84 × 84 glass *is* the face"
+  stereo_baseline_mm:
+    - value: 60
+      unit: mm
+      label: Stereo camera baseline
+      kind: modelled
+      source: rose_node_brief
+      quote: "60 mm baseline"
+  battery_wh:
+    - value: 54
+      unit: Wh
+      label: Battery, nameplate (three 21700 cells)
+      kind: derived
+      source: rose_desk
+      quote: "54 Wh nameplate"
+  desk_tilt_deg:
+    - value: 12
+      unit: °
+      label: Desk dock tilt
+      kind: modelled
+      source: rose_node_brief
+      quote: "puck is a 12° wedge, tall at the back"
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#0a0b0d"
+    images:
+      - { src: /images/skul/desk-hero.webp, alt: "Skul on its desk dock, three-quarter view" }
+      - { src: /images/skul/desk-side.webp, alt: "Skul on its desk dock, side view" }
+      - { src: /images/skul/desk-shutter-closed.webp, alt: "Skul with the camera shutter closed and the screen off" }
+      - { src: /images/skul/desk-back.webp, alt: "Skul from the back, USB-C and mic mute" }
+highlights:
+  - title: Your agents get a face.
+    text: Skul is a node in your frog pool. It shows what your agents are doing and asks you aloud when one needs a decision.
+  - title: A shutter you can see.
+    text: A slider covers both camera lenses. When it's closed, the cameras see the back of the slider.
+  - title: The head from Rose.
+    text: Skul is designed as Rose's head, and docks on Rose's neck with the same pads as its desk dock.
+  - title: A mute that cuts the mics.
+    text: The switch on the back disconnects the microphones in hardware. Software can see that they're muted, but it can't unmute them.
+  - title: One cable.
+    text: USB-C on the back powers it and charges the battery. There's no power button; it wakes when USB-C or the dock powers it.
+sources:
+  rose_node_brief:
+    url: https://github.com/muni-works/rose/blob/main/head/NODE-BRIEF.md
+    type: vendor
+    retrieved: 2026-12-16
+  rose_desk:
+    ref: "rose @ c7e683d, head/desk/DESK.md"
+    type: design
+    retrieved: 2026-12-16
+  rose_head_spec:
+    url: https://github.com/muni-works/rose/blob/main/head/SPEC.md
+    type: vendor
+    retrieved: 2026-12-16
+faq:
+  - q: Can I buy one?
+    a: No. Skul is at the design stage, and nothing is built, so it isn't for sale.
+  - q: How does a preorder work?
+    a: You pay the full price at checkout, through Stripe. Nothing is built or measured yet, and there's no ship date. Preorders ship in the order they're placed, and we email you when yours ships.
+  - q: Does it record?
+    a: We won't describe what it records until the software exists and we can show it. The camera shutter covers the lenses whatever the software does.
+  - q: What's ipse?
+    a: Our research project on a mind for Rose, built around experience it keeps over time. It's early, it runs in simulation today, and Skul doesn't ship with it.
+  - q: Does it work on Rose?
+    a: It's designed to. Rose isn't built, and the dock is still being designed.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Desk design study and renders", state: done }
+    - { title: "Battery chosen", state: done, note: "Three 21700 cells, 54 Wh nameplate." }
+    - { title: "Computer carrier board specified", state: done }
+    - { title: "Prototype print and heat test", state: next }
+    - { title: "Software on the Jetson", state: next }
+related: [rose, frog-mini, nerv]

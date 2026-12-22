@@ -1,0 +1,313 @@
+---
+// One product as a Pilot Light window: a mono title strip (what it is, where it stands), the picture on its
+// stage, then the name, its one line, up to three figures in hairline cells, and the price. Zero radius,
+// hairlines, no colour at rest; the one flame is the title strip, which lights orange when the card is the
+// thing your pointer or keys are on. `size="lg"` is the front page's tall version; `size="wide"` lays the
+// picture beside the words across a whole row, for the one product a page leads a section with.
+import { pageName, usd, productHref, STATUS_LABEL, familyOf, fromPrice, fmt, type Product } from "../lib/products";
+
+interface Props {
+  p: Product;
+  size?: "md" | "lg" | "wide";
+  /** a picture other than the product's first */
+  img?: { src: string; alt: string };
+}
+const { p, size = "md" } = Astro.props;
+const img = Astro.props.img ?? p.colorways[0].images[0];
+const sized = familyOf(p).length > 1;
+const from = sized ? fromPrice(p) : p.price?.amount ?? null;
+// the short names a card has room for; a spec not named here stays on its page
+const SHORT: Record<string, string> = {
+  payload_kg: "Payload",
+  reach_mm: "Reach",
+  mass_kg: "Mass",
+  mass_g: "Mass",
+  opening_mm: "Opening",
+  length_mm: "Length",
+  height_mm: "Height",
+  battery_wh: "Battery",
+  energy_wh: "Energy",
+  hop_cm: "Hop",
+  screen_in: "Screen",
+  servos: "Servos",
+};
+const UNIT: Record<string, string> = { in: "″" };
+const figs = Object.entries(p.specs)
+  .filter(([k, cs]) => SHORT[k] && cs[0])
+  .slice(0, 3)
+  .map(([k, cs]) => ({ k: SHORT[k], v: fmt(cs[0]), u: UNIT[cs[0].unit] ?? cs[0].unit }));
+const line = (p.statement ?? p.line).replace(/:\s*/, ". ");
+---
+
+<a class:list={["pc", `pc-${size}`]} href={productHref(p.sku)}>
+  <span class="pc-bar">
+    <span>{p.line}</span>
+    <span>{STATUS_LABEL[p.status]}</span>
+  </span>
+  <span class="pc-stage">
+    <img src={img.src} alt={img.alt} width="1200" height="1000" loading="lazy" />
+  </span>
+  <span class="pc-body">
+    <span class="pc-name">{pageName(p)}</span>
+    <span class="pc-line">{line}</span>
+    {figs.length > 0 && (
+      <span class="pc-cells">
+        {figs.map((f) => (
+          <span class="pc-cell">
+            <b>{f.v}<small>{/^\W/.test(f.u) ? "" : " "}{f.u}</small></b>
+            <span>{f.k}</span>
+          </span>
+        ))}
+      </span>
+    )}
+    <span class="pc-foot">
+      <span class="pc-price">{from !== null ? `${sized ? "From " : ""}${usd(from)}` : "Price to come"}</span>
+      {p.colorways.length > 1 && (
+        <span class="pc-sw" aria-label={p.colorways.map((c) => c.name).join(", ")}>
+          {p.colorways.map((c) => <i style={`background:${c.swatch}`} title={c.name} />)}
+        </span>
+      )}
+      <span class="pc-go">Learn more <span aria-hidden="true">›</span></span>
+    </span>
+  </span>
+</a>
+
+<style>
+  .pc {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color 0.2s var(--ease);
+  }
+  /* the title strip: the window's name, quiet until the card has focus */
+  .pc-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 10px;
+    font: 500 11px/24px var(--mono);
+    color: var(--label);
+    background: var(--raised);
+    border-bottom: 1px solid var(--line);
+    transition:
+      background 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .pc-bar span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .pc:hover,
+  .pc:focus-visible {
+    border-color: var(--sel);
+    outline: none;
+  }
+  .pc:hover .pc-bar,
+  .pc:focus-visible .pc-bar {
+    color: var(--sel-ink);
+    background: var(--sel);
+    border-color: var(--sel);
+  }
+  .pc-stage {
+    position: relative;
+    display: block;
+    aspect-ratio: 6 / 5;
+    overflow: hidden;
+    background: var(--stage);
+  }
+  .pc-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--photo-dim, none);
+    transition: transform 0.9s var(--ease);
+  }
+  .pc:hover .pc-stage img {
+    transform: scale(1.03);
+  }
+  .pc-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 16px 16px 0;
+  }
+  .pc-name {
+    font: 400 28px/1.1 var(--serif);
+    letter-spacing: -0.015em;
+  }
+  /* the line takes the spare height, so figures and price sit on the window's floor in a row of cards */
+  .pc-line {
+    flex: 1;
+    margin: 4px 0 16px;
+    font: 400 14px/20px var(--sans);
+    color: var(--label);
+  }
+  /* figures: a row of cells on hairlines, mono values */
+  .pc-cells {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 -16px;
+    border-top: 1px solid var(--line);
+  }
+  .pc-cell {
+    display: grid;
+    padding: 8px 16px;
+  }
+  .pc-cell + .pc-cell {
+    border-left: 1px solid var(--line);
+  }
+  .pc-cell b {
+    font: 500 15px/22px var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .pc-cell small {
+    font-size: 11px;
+    color: var(--label);
+  }
+  .pc-cell > span {
+    font: 400 11px/16px var(--mono);
+    color: var(--label);
+  }
+  .pc-foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    min-height: 40px;
+    border-top: 1px solid var(--line);
+    font: 500 12px/20px var(--mono);
+  }
+  .pc-price {
+    color: var(--text);
+  }
+  .pc-sw {
+    display: flex;
+    gap: 4px;
+  }
+  .pc-sw i {
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--line-hi);
+  }
+  .pc-go {
+    margin-left: auto;
+    color: var(--label);
+  }
+  .pc:hover .pc-go {
+    color: var(--text);
+  }
+
+  /* the front page's tall window */
+  .pc-lg .pc-stage {
+    aspect-ratio: 4 / 3;
+  }
+  .pc-lg .pc-body {
+    padding: 22px 22px 0;
+  }
+  .pc-lg .pc-name {
+    font-size: clamp(36px, 3.6vw, 48px);
+    letter-spacing: -0.025em;
+  }
+  .pc-lg .pc-line {
+    margin: 6px 0 22px;
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .pc-lg .pc-cells,
+  .pc-lg .pc-foot {
+    margin-left: -22px;
+    margin-right: -22px;
+  }
+  .pc-lg .pc-cell,
+  .pc-lg .pc-foot {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .pc-lg .pc-cell b {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .pc-lg .pc-foot {
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  /* the wide window: picture left, words right, one row of the grid */
+  .pc-wide {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+  }
+  .pc-wide .pc-bar {
+    grid-column: 1 / -1;
+  }
+  .pc-wide .pc-stage {
+    aspect-ratio: auto;
+    min-height: clamp(420px, 46vw, 640px);
+    border-right: 1px solid var(--line);
+  }
+  .pc-wide .pc-body {
+    justify-content: flex-end;
+    padding: 32px 32px 0;
+  }
+  .pc-wide .pc-name {
+    font-size: clamp(56px, 6vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  .pc-wide .pc-line {
+    flex: 0;
+    margin: 12px 0 32px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .pc-wide .pc-cells,
+  .pc-wide .pc-foot {
+    margin-left: -32px;
+    margin-right: -32px;
+  }
+  .pc-wide .pc-cell,
+  .pc-wide .pc-foot {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  .pc-wide .pc-cell b {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .pc-wide .pc-foot {
+    min-height: 52px;
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .pc-wide {
+      display: flex;
+    }
+    .pc-wide .pc-stage {
+      min-height: 0;
+      aspect-ratio: 4 / 5;
+      border-right: 0;
+    }
+    .pc-wide .pc-body {
+      padding: 22px 22px 0;
+    }
+    .pc-wide .pc-cells,
+    .pc-wide .pc-foot {
+      margin-left: -22px;
+      margin-right: -22px;
+    }
+    .pc-wide .pc-cell,
+    .pc-wide .pc-foot {
+      padding-left: 22px;
+      padding-right: 22px;
+    }
+  }
+</style>

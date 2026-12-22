@@ -1,0 +1,303 @@
+---
+// A product's numbers on a page of their own: the sizes side by side (for a family), then every source
+// for every figure, with the exact words it was taken from. The product page's footnotes point here.
+import Base from "../../../layouts/Base.astro";
+import {
+  SPEC_LABELS,
+  STATUS_LABEL,
+  usd,
+  sourceNumbers,
+  quotesFrom,
+  fmt,
+  listed,
+  familyOf,
+  CATEGORIES,
+  KIND_SHORT,
+  pageName,
+  pagePath,
+  productHref,
+  configurable,
+  configHref,
+  buyable,
+  shipWords,
+  batchNow,
+  type Product,
+} from "../../../lib/products";
+
+export const getStaticPaths = () => listed.map((p) => ({ params: { sku: p.family ?? p.sku }, props: { p } }));
+const { p } = Astro.props as { p: Product };
+
+const members = familyOf(p);
+const sized = members.length > 1;
+const name = pageName(p);
+/** a label without the bracketed asides ("(design target)", "(modelled, ...)") */
+const plain = (l: string) => l.replace(/\s*\([^)]*\)/g, "");
+/** the line compared on the figures a buyer picks by, in that order; axes are the joints when not stated */
+const ORDER = ["payload_kg", "reach_mm", "mass_kg", "dof"];
+const compareKeys = [...new Set([...ORDER, ...members.flatMap((m) => Object.keys(m.specs))])];
+const compare = compareKeys.flatMap((k) => {
+  const cells = members.map((m) => m.specs[k]?.[0] ?? (k === "dof" && m.joints?.length ? { value: m.joints.length, unit: "joints", source: "", kind: "derived" as const, label: "Axes" } : undefined));
+  const any = cells.find((c) => c);
+  return any ? [{ label: SPEC_LABELS[k] ?? plain(any.label ?? k), cells }] : [];
+});
+/** a size's datasheet: its groups of rows resolved to label, value, unit, source number; and how it's sold */
+const sheetOf = (m: Product) => {
+  const nums = sourceNumbers(m);
+  const forSale = buyable(m);
+  const spec = (k: string) => m.specs[k]?.[0];
+  /** a datasheet row resolved to what it shows: label, value text, unit, source number */
+  const groups = m.datasheet ?? (Object.keys(m.specs).length ? [{ title: "Design figures", rows: Object.keys(m.specs).map((spec) => ({ spec })) }] : []);
+  const sheet = groups.map((g) => ({
+    title: g.title,
+    rows: g.rows.map((r) => {
+      const c = r.spec ? spec(r.spec) : undefined;
+      if (r.spec) return { label: plain(c?.label ?? SPEC_LABELS[r.spec] ?? r.spec), value: c ? fmt(c) : null, unit: c?.unit === "joints" ? "" : c?.unit, n: c ? nums[c.source] : undefined, kind: c ? KIND_SHORT[c.kind] : undefined };
+      return { label: plain(r.label!), value: r.value === undefined ? null : String(r.value), unit: r.unit, n: r.source ? nums[r.source] : undefined, kind: r.kind ? KIND_SHORT[r.kind] : undefined };
+    }),
+  }));
+  const orderRows = forSale
+    ? [
+        ["Price", usd(m.price!.amount)],
+        ["Status", STATUS_LABEL[m.status]],
+        ...(m.family === "lymb" ? [["Built in", "The USA"]] : []),
+        ["Payment", "Card or US bank account, through Stripe"],
+        ["Shipping", m.shipping_usd === 0 ? "Included, crated and insured" : "At checkout"],
+        ["Ships to", m.ships_to.join(", ")],
+        ...(shipWords(m) ? [["Ships", shipWords(m)!.replace(/^./, (c) => c.toUpperCase())]] : []),
+        ...(batchNow(m) ? [["Batch", `Batch ${batchNow(m)!.number}: ${batchNow(m)!.left} of ${batchNow(m)!.size} left`]] : []),
+      ]
+    : [];
+  return { nums, sheet, orderRows };
+};
+const sheets = members.map((m) => ({ m, d: sheetOf(m) })).filter(({ d }) => d.sheet.length > 0 || d.orderRows.length > 0);
+const sourced = members.map((m) => ({ m, nums: sourceNumbers(m) })).filter(({ nums }) => Object.keys(nums).length > 0);
+---
+
+<Base title={`${name} specs`} description={sized ? `Compare ${name} sizes and see the tech specs for each.` : `${name} tech specs.`} section={p.category}>
+  <nav class="k-trail" aria-label="Path"><ol>
+    <li><a href="/products/">Shop</a></li>
+    <li><a href={`/products/${p.category}/`}>{CATEGORIES.find((c) => c.id === p.category)?.name}</a></li>
+    <li><a href={pagePath(p)}>{name}</a></li>
+    <li>Specs</li>
+  </ol></nav>
+
+  <header class="sp-head">
+    <h1 class="sp-h1">{sized ? `Which ${name} is right for you?` : `${name} tech specs.`}</h1>
+  </header>
+
+  {sized && (
+    <section class="sp-cmp" aria-label={`Compare ${name} sizes`} style={`--n:${members.length}`}>
+      {members.map((m) => (
+        <div class="sp-col">
+          <a class="sp-pic" href={productHref(m.sku)}>{(() => { const i = m.colorways[0].images.find((x) => !x.src.includes("banner")) ?? m.colorways[0].images[0]; return <img src={i.src} alt={i.alt} loading="lazy" decoding="async" />; })()}</a>
+          <h2 class="sp-name">{m.name}</h2>
+          {m.line && <p class="sp-line">{m.line}</p>}
+          {m.price && <p class="sp-price">{usd(m.price.amount)}</p>}
+          <div class="sp-ctas">
+            {buyable(m) && <a class="k-btn k-ink" href={configurable(p) ? configHref(p, m.sku) : productHref(m.sku)}>{m.status === "preorder" ? "Preorder" : "Buy"}</a>}
+            <a class="k-a sp-more" href={productHref(m.sku)}>Learn more →</a>
+          </div>
+        </div>
+      ))}
+      {compare.map((row) => (
+        <>
+          {row.cells.map((c, i) => {
+            const m = members[i];
+            const n = c?.source ? sourceNumbers(m)[c.source] : undefined;
+            return (
+              <div class="sp-cell">
+                {c ? <b>{fmt(c)}{c.unit !== "joints" && <small> {c.unit}</small>}{n !== undefined && <sup><a href={`#src-${m.sku}-${n}`}>{n}</a></sup>}</b> : <b class="k-z">—</b>}
+                <span>{row.label}</span>
+              </div>
+            );
+          })}
+        </>
+      ))}
+    </section>
+  )}
+
+  {sheets.map(({ m, d }) => (
+    <section class="shop-section" id={`datasheet-${m.sku}`} aria-labelledby={`ds-${m.sku}`}>
+      <h2 class="k-h2" id={`ds-${m.sku}`}>{sized ? `${m.name} tech specs` : "Tech specs"}</h2>
+        <div class="k-sheet sp-sheet">
+          {d.sheet.map((g) => (
+            <div class="k-panel">
+              <div class="k-bar">{g.title}</div>
+              {g.rows.map((r) => (
+                <div class="k-dr">
+                  <span>{r.label}</span>
+                  <span class="k-dv">
+                    {r.value !== null ? <>{r.value}{r.unit && <> <small>{r.unit}</small></>}</> : <span class="k-z" title="not on record">·</span>}
+                    {r.n !== undefined && <sup><a href={`#src-${m.sku}-${r.n}`} aria-label={`source ${r.n}`}>{r.n}</a></sup>}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ))}
+          {m.colorways.length > 1 && (
+            <div class="k-panel">
+              <div class="k-bar">Finishes</div>
+              {m.colorways.map((c) => (
+                <div class="k-dr"><span>{c.name}</span><span class="k-dv sp-dv-text">{c.note}</span></div>
+              ))}
+            </div>
+          )}
+          {d.orderRows.length > 0 && (
+            <div class="k-panel">
+              <div class="k-bar">Order</div>
+              {d.orderRows.map(([k, v]) => (
+                <div class="k-dr"><span>{k}</span><span class="k-dv sp-dv-text">{v}</span></div>
+              ))}
+            </div>
+          )}
+          {m.documents && (
+            <div class="k-panel">
+              <div class="k-bar">Design files</div>
+              {m.documents.map((d) => (
+                <div class="k-dr"><span><a class="k-a" href={d.url} rel="noopener">{d.title}</a></span><span class="k-dv sp-dv-text">{d.note}</span></div>
+              ))}
+            </div>
+          )}
+        </div>
+    </section>
+  ))}
+
+  {sourced.map(({ m, nums }) => (
+    <section class="shop-section" aria-labelledby={`sources-${m.sku}`}>
+      <h2 class="k-lbl sp-fn-h" id={`sources-${m.sku}`}>{sized ? `${m.name} footnotes` : "Footnotes"}</h2>
+      <ol class="shop-sources sp-sources">
+        {Object.entries(nums).map(([key, n]) => {
+          const s = m.sources[key];
+          return (
+            <li id={`src-${m.sku}-${n}`}>
+              {s.url ? <a class="k-a" href={s.url} rel="noopener">{s.url.replace(/^https:\/\//, "")}</a> : <span class="sp-ref">{s.ref}</span>}, read {s.retrieved}.
+              {quotesFrom(m, key).map((q) => <> <q>{q}</q></>)}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  ))}
+
+  <p class="sp-back"><a class="k-a" href={pagePath(p)}>← Back to {name}</a></p>
+</Base>
+
+<style>
+  .sp-head {
+    margin: 24px 0 8px;
+    max-width: 760px;
+  }
+  .sp-h1 {
+    margin: 0 0 16px;
+    font: 400 clamp(40px, 6vw, 72px) / 1 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .sp-cmp {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    column-gap: 32px;
+    margin: 40px 0 0;
+  }
+  .sp-col {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    text-align: center;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sp-pic img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+  .sp-name {
+    margin: 24px 0 6px;
+    font: 400 clamp(28px, 3vw, 40px) / 1.05 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .sp-line {
+    margin: 0 0 12px;
+    font: 400 15px/21px var(--sans);
+    color: var(--label);
+  }
+  .sp-price {
+    margin: 0 0 20px;
+    font: 500 15px/21px var(--sans);
+  }
+  .sp-ctas {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+  .sp-more {
+    font: 400 14px/20px var(--sans);
+  }
+  .sp-cell {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 28px 8px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .sp-cell b {
+    font: 400 clamp(28px, 3vw, 40px) / 1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .sp-cell b small {
+    font: 400 15px/1 var(--sans);
+    color: var(--label);
+  }
+  .sp-cell sup {
+    font: 500 10px/1 var(--mono);
+    margin-left: 2px;
+  }
+  .sp-cell sup a {
+    color: var(--label);
+    text-decoration: none;
+  }
+  .sp-cell span {
+    font: 400 13px/19px var(--sans);
+    color: var(--label);
+  }
+  .sp-fn-h {
+    margin: 0;
+  }
+  @media (max-width: 700px) {
+    .sp-cmp {
+      column-gap: 12px;
+    }
+    .sp-cell b {
+      font-size: 22px;
+    }
+  }
+  .sp-dv-text {
+    font: 400 13px/20px var(--sans);
+    color: var(--label);
+    text-align: right;
+  }
+  .sp-note {
+    margin: 0 0 16px;
+    max-width: 760px;
+  }
+  .sp-sheet {
+    margin-top: 20px;
+  }
+  .sp-sheet sup a {
+    color: var(--label);
+    text-decoration: none;
+  }
+  .sp-sources {
+    margin-top: 16px;
+  }
+  .sp-sources li:target {
+    color: var(--text);
+  }
+  .sp-ref {
+    font: 400 13px/19px var(--mono);
+  }
+  .sp-back {
+    margin: 48px 0 64px;
+  }
+</style>

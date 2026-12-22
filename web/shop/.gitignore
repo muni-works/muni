@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.DS_Store
+.claude/worktrees/
+
+# MOCK: 46 MB of baked 3D scenes kept out of muni history until Cam picks LFS / plain / fetch-at-build.
+# Local build: cp -r <muni-shop checkout>/public/scenes web/shop/public/
+public/scenes/
