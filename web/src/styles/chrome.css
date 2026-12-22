@@ -1,0 +1,260 @@
+/* Site chrome: the floating header and the footer. Plain classes only (no Tailwind).
+   Self-contained: it sets its own type rather than inheriting the page's, so it renders the same on
+   every page. The values are what the landing, vision and research pages render. */
+html {
+  scrollbar-gutter: stable;
+}
+.site-nav,
+.site-footer {
+  --chrome-sans: "IBM Plex Sans", "Helvetica Neue", system-ui, sans-serif;
+  font-family: var(--chrome-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.site-nav-brand,
+.site-footer-brand {
+  font-weight: 700;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   SITE NAV — Logo-only brand. Ghost at top, glass on scroll.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.site-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  transition: background 0.4s ease;
+  background: transparent;
+}
+
+.site-nav-scrolled {
+  background: oklch(0.147 0.004 49.25 / 85%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.site-nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px;
+  display: flex; /* logo left, every link right */
+  justify-content: space-between;
+  align-items: center;
+  transition: padding 0.4s ease;
+}
+
+.site-nav-scrolled .site-nav-inner {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* Left nav links */
+.site-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Centered brand */
+.site-nav-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.site-nav-brand,
+.site-nav-brand:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.site-nav-logo {
+  height: 18px;
+  width: auto;
+}
+
+/* Right side */
+.site-nav-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28px;
+}
+
+.site-nav-link {
+  font-family: var(--chrome-sans);
+  line-height: 1.6;
+  font-size: 12px;
+  font-weight: 500;
+  color: oklch(0.553 0.013 58.071);
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  transition: color 0.15s ease;
+}
+
+.site-nav-link,
+.site-nav-link:hover {
+  background: transparent;
+}
+
+.site-nav-link:hover {
+  color: oklch(0.985 0.001 106.423);
+}
+
+.site-nav-cta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: oklch(0.709 0.01 56.259);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.site-nav-cta,
+.site-nav-cta:hover {
+  background: transparent;
+}
+
+.site-nav-cta:hover {
+  color: oklch(0.705 0.191 47.604);
+}
+
+@media (max-width: 768px) {
+  .site-nav-inner {
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .site-nav-scrolled .site-nav-inner {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  .site-nav-left {
+    display: none;
+  }
+  .site-nav-right {
+    gap: 20px; /* three short links fit on any phone */
+  }
+  .site-nav-logo {
+    height: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .site-nav-inner {
+    padding: 16px;
+  }
+  .site-nav-logo {
+    height: 14px;
+  }
+  .site-nav-cta {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .site-nav-scrolled {
+    background: oklch(0.985 0.001 106.423 / 88%);
+  }
+  .site-nav-link {
+    color: oklch(0.553 0.013 58.071);
+  }
+  .site-nav-link:hover {
+    color: oklch(0.147 0.004 49.25);
+  }
+  .site-nav-cta {
+    color: oklch(0.553 0.013 58.071);
+  }
+  .site-nav-cta:hover {
+    color: oklch(0.705 0.191 47.604);
+  }
+}
+
+/* Redesigned footer */
+/* ─────────────────────────────────────────────────────────────────────────────
+   SITE FOOTER — Minimal. Logo + links + copyright.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.site-footer {
+  width: 100%;
+}
+
+.site-footer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 24px;
+}
+
+.site-footer-brand {
+  display: flex;
+  align-items: center;
+}
+
+.site-footer-brand,
+.site-footer-brand:hover {
+  background: transparent;
+  color: inherit;
+}
+
+.site-footer-logo {
+  height: 16px;
+  width: auto;
+  opacity: 0.5;
+}
+
+.site-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.site-footer-links a {
+  font-family: var(--chrome-sans);
+  line-height: 1.6;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.site-footer-links a:hover {
+  color: var(--orange);
+  background: transparent;
+}
+
+.site-footer-bottom {
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  opacity: 0.6;
+}
+
+.site-footer-sep {
+  margin: 0 8px;
+}
+
+@media (max-width: 768px) {
+  .site-footer-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .site-footer-links {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}

@@ -7,6 +7,9 @@
 /log.html /log 301
 /about.html / 301
 /about / 301
+/rover / 301
+/rover/ / 301
+/rover.html / 301
 /research/master-plan /research/vision 301
 /research/master-plan.pdf /research/vision.pdf 301
 /blog/master-plan /research/vision 301

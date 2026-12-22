@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MuniLogo } from "./Header";
+import { MuniLogo } from "./MuniLogo";
 
 export function FloatingHeader() {
   const [scrolled, setScrolled] = useState(false);
