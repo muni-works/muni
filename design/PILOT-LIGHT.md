@@ -10,6 +10,21 @@ Pilot Light started as muon's design system. muon is the OS (`ecto/muon`, `docs/
 
 > A pilot light is the small flame that stays lit so the big machine can start. muon's interface is a dark, warm, quiet room with exactly one flame in it: an orange mark that shows where your keys and fingers will land. Everything else is words, numbers and hairlines on a character grid. […] Status colours stay dark until something needs a person.
 
+How it spread (first commit per repo):
+
+| repo | commit | date | note |
+|---|---|---|---|
+| muon | `d5a2993` | 2026-10-07 | adopted ("orange only on the focus path … glow only on the focused window edge") |
+| frog | `f57d0fec` | 2026-10-08 | Quickshell window "in muon's Pilot Light design" |
+| muni | `c97fba5` | 2026-10-14 | master plan paper, "Styled to the muon 'Pilot Light' treatment" |
+| phyz | `5b777d7` | 2026-10-27 | site restyle, neon green flame |
+| vcad | `61591b4bb` | 2026-11-07 | launch page, "one flame per page; vcad's flame is coral #ff2052" |
+| home | `1581288` | 2026-12-08 | forgejo theme, then homepage and the Paseo theme |
+| lore | `21c0d17` | 2026-12-09 | web redesign |
+| shop | `e256160` | 2026-12-16 | "pilot light night theme" |
+
+The nav dot (`site-nav-pilot`) was written on 2026-12-22, after Cam asked to "make the dropdown more pilot-light style". It has not been committed yet.
+
 Muni's surfaces cite it directly:
 
 - The papers: "muon 'Pilot Light' treatment" (`paper/vision/vision.typ:2`).
