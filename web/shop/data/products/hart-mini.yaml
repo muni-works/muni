@@ -1,0 +1,73 @@
+# Hart Mini, the 2S1P battery (rose claude/battery-line @ 3afc510, battery/; draft battery/shop/hart-mini.yaml).
+# Unbuilt: no pack exists. NAME NOT CLEARED: the battery drafts say trademark and domain for "hart" are
+# unchecked and not to publish the name until they are. Listed here locally because Cam asked for the full
+# line; clear the name before deploying. PROPOSED price $79 (battery README section 7): not shown.
+# Must not claim: runtime, cycle life, charge time, UN38.3/UL/IEC/CE, "safe", IP rating, air or mail
+# shipping, hot swap, that a pack exists; "ships from" or "built in Cleveland" (factory not confirmed);
+# any IP rating (IP54 is a target only). Energy is nameplate (cell rating x count) only. Everything from
+# the battery session is PROPOSED (2026-12-16 update).
+sku: hart-mini
+category: electronics
+order: 7
+name: Hart Mini
+family: hart # Hart Mini, Pro and Max are sizes of one page
+size: { name: Hart Mini, note: "2S1P, 36 Wh nameplate. For Kywy." }
+line: Battery
+summary: A sealed, latching battery, 2S1P Molicel P50B cells, 36 Wh nameplate. For Kywy. In design.
+status: in_design
+price: null
+deposit_pct: null
+lead_time_weeks: null
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 10, sold: 0 }
+ships_to: [US]
+shipping_usd: null
+pitch: Hart Mini is a sealed battery that latches into Kywy. A battery management board and a fuse are inside, and one connector carries power and the signals that let the robot read its charge and faults. Every Hart uses the same 21700 cell, so the line shares one supply chain. No pack has been built yet.
+statement: One cell, three packs.
+image_caption: Closed and with the lid off.
+figures_note: Energy is nameplate (cell rating times cell count). Mass is an estimate. Nothing has been built or measured.
+stats:
+  - { spec: energy_wh, words: "nameplate, cell rating times count" }
+  - { spec: mass_kg, words: "estimated" }
+specs:
+  energy_wh:
+    - { value: 36, unit: Wh, label: "Energy, nameplate", kind: derived, source: battery_design, quote: "| Wh nameplate | 36 | 54 | 216 | 432 |" }
+  mass_kg:
+    - { value: 0.24, unit: kg, label: "Mass, estimate", kind: modelled, source: battery_design, quote: "| mass [est] | 0.24 kg | 0.25 | 1.24 | 2.23 |" }
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#5f6b7a"
+    images:
+      - { src: /images/hart-mini/closed.webp, alt: "Hart Mini, closed" }
+      - { src: /images/hart-mini/open.webp, alt: "Hart Mini, opened, lid off" }
+highlights:
+  - title: One cell for everything.
+    text: Every Hart uses the Molicel P50B 21700 cell. Packs differ only in how many cells and how they're wired.
+  - title: It talks to the robot.
+    text: The battery management board reports charge and faults to the robot, so it knows what it's running on.
+  - title: Ground shipping only.
+    text: Lithium batteries this size travel by road in the US, not by air or mail. We plan for that from the start.
+sources:
+  battery_design:
+    ref: "rose @ 3afc510, battery/DESIGN.md"
+    type: design
+    retrieved: 2026-12-16
+faq:
+  - q: How long does it last?
+    a: We won't give a runtime until a pack is built and measured. The energy shown is the cells' rating times their count.
+  - q: Can I buy one on its own?
+    a: Hart is planned as the battery for our robots and their spares. It isn't for sale yet.
+  - q: What will it cost?
+    a: There's no price yet.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Sized", state: done, note: "Cells, configurations and US shipping rules for all three packs." }
+    - { title: "Study model and renders", state: done }
+    - { title: "Battery management and connectors", state: done, note: "Off-the-shelf BMS picked (Daly K-series, CAN); connector and fuse chosen; datasheets to confirm." }
+    - { title: "Enclosure: case split, gasket, latch, vent", state: now, note: "Study model." }
+    - { title: "First pack built", state: next }
+    - { title: "Transport testing", state: next, note: "Required before any pack ships." }
+related: [kywy, nerv]

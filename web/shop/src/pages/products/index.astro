@@ -1,0 +1,607 @@
+---
+// The shop's front, laid out like a flagship store's: the lead arm on a dark stage, live in 3D on a desktop;
+// its three sizes in one line; then one window per shop section in a single row, each leading to the whole
+// section. Everything comes from the YAML.
+import Base from "../../layouts/Base.astro";
+import Loader from "../../components/Loader.astro";
+import Promises from "../../components/Promises.astro";
+import { pageName, usd, productHref, buyable, later, listed, fromPrice, familyOf, products, CATEGORIES } from "../../lib/products";
+import { scenesFor } from "../../lib/scenes";
+
+const lead = listed.find((p) => buyable(p) && !later(p)) ?? listed[0];
+const sizes = familyOf(lead);
+const leadFrom = sizes.length > 1 ? fromPrice(lead) : lead.price?.amount ?? null;
+const leadImg = lead.colorways.find((c) => c.id === "white")?.images.find((i) => i.src.includes("-34")) ?? lead.colorways[0].images[0];
+const go = (p: { status: string }) => (p.status === "preorder" ? "Preorder" : "Buy");
+// "Humanoid arm: On your bench" reads as two beats on the front page
+const line = (s?: string) => (s ?? "").replace(/:\s*/, ". ").replace(/([^.])$/, "$1.");
+const leadScene = lead.family ? scenesFor(sizes, lead.family)[lead.sku] : undefined;
+// the hero shows the arm's reach as a dome, at the published figure (J2 to the jaw tips)
+const leadReach = lead.specs.reach_mm?.[0]?.value;
+const leadPayload = lead.specs.payload_kg?.[0]?.value;
+
+const bySku = (s: string) => products.find((p) => p.sku === s);
+// one window per section: its picture is the product that leads it (the arm is already the hero, so Rose leads robots)
+const FACE: Record<string, { sku: string; img?: { src: string; alt: string } }> = {
+  robots: { sku: "rose", img: { src: "/images/rose/stage-34.webp", alt: "Rose, three-quarter view" } },
+  tools: { sku: "gryp" },
+  electronics: { sku: "nerv" },
+};
+const sections = CATEGORIES.map((c) => {
+  const face = bySku(FACE[c.id].sku);
+  const img = FACE[c.id].img ?? face?.colorways[0].images[0];
+  const n = listed.filter((p) => p.category === c.id).length;
+  return { c, img, n };
+}).filter((x) => x.img);
+---
+
+<Base title="Shop" description="Robot arms, tools, boards, batteries and robots from Municipal Robotics. Arms built in the USA.">
+  <section class="hero bleed">
+    <div class="hero-copy">
+      <h1 class="hero-name">{pageName(lead)}</h1>
+      <p class="hero-line">{line(lead.statement)}</p>
+      {leadFrom !== null && <p class="hero-price">From {usd(leadFrom)}</p>}
+      <div class="pills">
+        <a class="pill pill-fill" href={`${productHref(lead.sku)}#buy`}>{go(lead)}</a>
+        <a class="pill" href={productHref(lead.sku)}>Learn more</a>
+      </div>
+    </div>
+    <div class:list={["hero-stage", { loading: !!leadScene }]} id="hero-stage">
+      <img class="hero-img" src={leadImg.src} alt={leadImg.alt} width="1200" height="1000" fetchpriority="high" />
+      {leadScene && <canvas class="hero-3d" id="hero-3d" data-scene={leadScene.url} data-reach={leadReach} data-payload={leadPayload} aria-hidden="true"></canvas>}
+      {leadScene && <p class="hero-cap" id="hero-cap" aria-hidden="true"></p>}
+      {leadScene && <Loader label={`${pageName(lead)} · live 3D`} />}
+    </div>
+  </section>
+
+  {sizes.length > 1 && (
+    <section class="sizes" aria-label={`${pageName(lead)} sizes`}>
+      {sizes.map((s) => (
+        <a class="size" href={productHref(s.sku)}>
+          <span class="size-name">{s.name}</span>
+          <span class="size-line">{line(s.statement)}</span>
+          {s.price && <span class="size-price">{usd(s.price.amount)}</span>}
+          <span class="size-go">{go(s)} <span aria-hidden="true">›</span></span>
+        </a>
+      ))}
+    </section>
+  )}
+
+
+  <section class="secs" aria-label="Shop by section">
+    {sections.map(({ c, img, n }) => (
+      <a class="sec" href={`/products/${c.id}/`}>
+        <span class="sec-stage"><img src={img!.src} alt={img!.alt} width="1200" height="1000" loading="lazy" /></span>
+        <span class="sec-body">
+          <span class="sec-name">{c.name}</span>
+          <span class="sec-line">{c.line}</span>
+          <span class="sec-go">See all {n} <span aria-hidden="true">›</span></span>
+        </span>
+      </a>
+    ))}
+  </section>
+  <Promises />
+</Base>
+
+<script>
+  // The hero: the arm, live, doing the two things its page is about. It twists Gryp onto its wrist, then reaches out
+  // over the bench with its reach drawn as a dome, then comes home and gives the tool back; a quiet caption names
+  // each beat. Every move waits for the picture to settle before the next, and the loop rests when the hero is out
+  // of sight. The loader counts the download (kept between visits, see lib/scene-fetch), then the first render.
+  // The picture shows only if there's no 3D here (no WebGPU, a failed load, or nothing after 25 s). Reduced motion:
+  // one settled pose, no routine.
+  import { watchSceneLoads } from "../../lib/scene-fetch";
+
+  type Pose = { view: [number, number]; joints: Record<string, number> };
+  type V = {
+    setBench(on: boolean): void;
+    setView(az: number, el: number): void;
+    setColorway(id: string): void;
+    setStudio?(theme: "dark" | "light"): void;
+    setJoint(name: string, deg: number): void;
+    getPose(): Pose;
+    swapTool(id: string | null, o?: { ms?: number }): Promise<boolean>;
+    setReach(mm: number | null, o?: object): void;
+    setScaleRef(id: string | null, o?: object): void;
+    getFitScale?(): number | null;
+    setFitScale?(mmPerPx: number | null): void;
+    // pick and place (vcad#1303); missing on an older viewer, and then the beat is skipped
+    placeProp?(id: string, place: { at: number[]; yaw?: number } | null): void;
+    grabProp?(id: string): boolean;
+    releaseProp?(): unknown;
+    toolPose?(): { position: number[]; axis: number[]; slides: Record<string, number[]> };
+    solveTool?(p: number[], o: { axis: number[]; from?: Record<string, number> }): { joints: Record<string, number>; error: number; tilt: number };
+    moveTool?(p: number[], o: { axis: number[]; ms: number }): Promise<boolean>;
+    resize(): void;
+    on(ev: string, fn: (e?: unknown) => void): void;
+  };
+
+  const canvas = document.getElementById("hero-3d") as HTMLCanvasElement | null;
+  const stage = document.getElementById("hero-stage");
+  const cap = document.getElementById("hero-cap");
+  const load = stage?.querySelector<HTMLElement>(".k-load");
+  const word = load?.querySelector<HTMLElement>(".k-load-word");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fallback = () => stage?.classList.remove("loading");
+  const mb = (n: number) => (n / 1e6).toFixed(1);
+
+  // the bar: the download is the first 85%, the first render the rest
+  let phase: "bytes" | "render" = "bytes";
+  const bar = (p: number, text: string) => {
+    if (!load || !word) return;
+    load.classList.add("det");
+    load.style.setProperty("--p", String(Math.max(0, Math.min(1, p))));
+    word.textContent = text;
+  };
+
+  if (canvas) {
+    watchSceneLoads(({ got, total }) => {
+      if (phase !== "bytes" || !total) return;
+      bar((got / total) * 0.85, `Lymb · ${mb(got)} of ${mb(total)} MB`);
+    });
+    let shown = false;
+    setTimeout(() => void (shown || fallback()), 25000);
+    (async () => {
+      try {
+        const url = "/viewer/viewer.js";
+        const mod = (await import(/* @vite-ignore */ url)) as { supported(): Promise<boolean>; createViewer(c: HTMLCanvasElement, o: object): Promise<V> };
+        if (!(await mod.supported())) return fallback();
+        const scheme = matchMedia("(prefers-color-scheme: dark)");
+        const dark = scheme.matches;
+        const v = await mod.createViewer(canvas, { scene: canvas.dataset.scene, orbit: false, grab: false, fit: "product", fitMargin: 0.24, studio: dark ? "dark" : "light" });
+        phase = "render";
+        bar(0.9, "Lymb · rendering");
+        // a bench under it, so the black base and drums sit on something in the dark studio
+        v.setBench(true);
+        // the arm in the page's own colour: black on dark, white on light
+        v.setColorway(dark ? "black" : "white");
+        // the page can change scheme while it's open: the stage and the arm follow it
+        scheme.addEventListener("change", (e) => {
+          v.setStudio?.(e.matches ? "dark" : "light");
+          v.setColorway(e.matches ? "black" : "white");
+        });
+        v.setView(-75, 16);
+        new ResizeObserver(() => v.resize()).observe(canvas);
+
+        // settled: the picture has converged; each wait resolves on the next one (or a timeout, so nothing stalls)
+        let settledAt = 0;
+        const waiters: (() => void)[] = [];
+        v.on("settled", () => {
+          settledAt = performance.now();
+          waiters.splice(0).forEach((w) => w());
+        });
+        const settled = (ms = 5000) => new Promise<void>((r) => (waiters.push(r), setTimeout(r, ms)));
+        const show = () => {
+          if (shown) return;
+          shown = true;
+          bar(1, "Lymb");
+          canvas.classList.add("on");
+          fallback();
+        };
+        v.on("error", () => {
+          canvas.classList.remove("on");
+          fallback();
+        });
+        await settled(8000);
+        // One framing for the whole routine: left to itself the camera reframes for every beat (a tool on, the mug,
+        // the arm straight out), and the picture breathes by a fifth. A floor a little wider than home, measured
+        // before the picture shows so it holds at any screen size, keeps it still; the viewer eases what's left.
+        const fitHome = v.getFitScale?.();
+        if (fitHome) v.setFitScale?.(fitHome * 1.3);
+        if (fitHome) await settled(3000);
+        show();
+        if (calm) return;
+
+        // ---- the routine
+        const home = v.getPose();
+        const reach = Number(canvas.dataset.reach) || null;
+        const payload = Number(canvas.dataset.payload) || null;
+        let visible = true;
+        new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+        const awake = async () => {
+          while (!visible || document.hidden) await new Promise((r) => setTimeout(r, 400));
+        };
+        const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, t)));
+        /** move the arm (and the camera) to a pose, smoothly, at a calm joint speed */
+        const move = (to: Partial<Pose>) =>
+          new Promise<void>((done) => {
+            const from = v.getPose();
+            const joints = { ...from.joints, ...(to.joints ?? {}) };
+            const view = to.view ?? (from.view as [number, number]);
+            const most = Math.max(...Object.keys(joints).map((j) => Math.abs(joints[j] - (from.joints[j] ?? joints[j]))), Math.abs(view[0] - from.view[0]) / 2);
+            const dur = Math.max(1600, (most / 32) * 1000);
+            const t0 = performance.now();
+            const step = (now: number) => {
+              const k = ease((now - t0) / dur);
+              v.setView(from.view[0] + (view[0] - from.view[0]) * k, from.view[1] + (view[1] - from.view[1]) * k);
+              for (const j of Object.keys(joints)) v.setJoint(j, (from.joints[j] ?? joints[j]) + (joints[j] - (from.joints[j] ?? joints[j])) * k);
+              if (k < 1) requestAnimationFrame(step);
+              else done();
+            };
+            requestAnimationFrame(step);
+          });
+        const say = (text: string) => {
+          if (!cap) return;
+          cap.classList.remove("on");
+          if (!text) return;
+          setTimeout(() => ((cap.textContent = text), cap.classList.add("on")), 250);
+        };
+        /** hold a beat: until the picture has settled, then a moment to look at it */
+        const hold = async (ms: number) => {
+          await settled();
+          await sleep(ms);
+          await awake();
+        };
+
+        /** the jaw, eased open or shut (mm between the pads) */
+        const jaw = (mm: number, ms: number) =>
+          new Promise<void>((done) => {
+            const a = v.getPose().joints.jaw ?? mm;
+            const t0 = performance.now();
+            const step = (now: number) => {
+              const k = ease((now - t0) / ms);
+              v.setJoint("jaw", a + (mm - a) * k);
+              if (k < 1) requestAnimationFrame(step);
+              else done();
+            };
+            requestAnimationFrame(step);
+          });
+        /** Gryp picks a mug up off the bench, carries it level, and sets it down a quarter turn round. The grip is
+         *  solved, not posed by eye: the mug stands where the jaws come down, and rides in the tool's frame once
+         *  grabbed. Skipped (false) on a viewer or scene without the jaw, or if the solve misses. */
+        const pick = async () => {
+          if (!v.grabProp || !v.solveTool || !v.moveTool || !v.toolPose || !v.placeProp || !v.releaseProp) return false;
+          if (v.getPose().joints.jaw == null) return false;
+          const MUG = "mug";
+          const b = (-40 * Math.PI) / 180;
+          const at = [480 * Math.cos(b), 480 * Math.sin(b)];
+          const tilt = (30 * Math.PI) / 180; // down at 30° off vertical, about the jaws' axis: the long gryp reaches the floor
+          const axis = [Math.sin(tilt) * Math.cos(b), Math.sin(tilt) * Math.sin(b), -Math.cos(tilt)];
+          const GRIP = 80; // grip height on the mug's body
+          const j7 = home.joints.J7 + 90; // jaws across the reach
+          const s = v.solveTool([at[0], at[1], GRIP + 90], { axis, from: { ...home.joints, J7: j7 } });
+          if (s.error > 1 || s.tilt > 0.5) return false;
+          say("Gryp picks it up.");
+          await move({ view: [-75, 20], joints: { ...s.joints, J7: j7 } });
+          const ja = v.toolPose().slides.jaw;
+          v.placeProp(MUG, { at, yaw: (Math.atan2(ja[1], ja[0]) * 180) / Math.PI - 90 }); // handle across the jaws, pointing out
+          await settled();
+          await jaw(100, 600);
+          await v.moveTool([at[0], at[1], GRIP], { axis, ms: 1100 });
+          await jaw(82, 700);
+          if (!v.grabProp(MUG)) return v.placeProp(MUG, null), false;
+          await v.moveTool([at[0], at[1], GRIP + 70], { axis, ms: 1100 });
+          say("And sets it down.");
+          await move({ joints: { J1: v.getPose().joints.J1 + 75 } });
+          const there = v.toolPose().position;
+          await v.moveTool([there[0], there[1], GRIP], { axis: v.toolPose().axis, ms: 1100 });
+          v.releaseProp();
+          await jaw(100, 500);
+          await v.moveTool([there[0], there[1], GRIP + 90], { axis: v.toolPose().axis, ms: 900 });
+          await hold(1200);
+          return true;
+        };
+
+        for (;;) {
+          await sleep(1800);
+          await awake();
+          // 1. a tool, twisted on
+          say("Twist on a tool.");
+          await move({ view: [-62, 12], joints: { ...home.joints, J6: -25 } });
+          await v.swapTool("gryp");
+          await hold(2200);
+          // 2. useful work: a mug picked up and set down
+          if (await pick()) {
+            await move({ joints: { ...home.joints, J6: -25 } });
+            v.placeProp!("mug", null);
+            await jaw(home.joints.jaw ?? 80, 500);
+          }
+          // 3. the published payload, in the one pose it's rated in: straight out
+          if (payload) {
+            say(`Holds ${payload} kg, straight out.`);
+            await move({ view: [-15, 12], joints: { J1: -75, J2: 0, J3: 0, J4: 0, J6: 0 } });
+            await hold(2600);
+          }
+          // 4. the reach, drawn
+          if (reach) {
+            say(`${reach} mm of reach.`);
+            await move({ view: [-35, 26], joints: { J1: 10, J2: -20, J4: 40, J6: -20 } });
+            // the dome in the one flame, so it reads on a light page as on a dark one
+            v.setReach(reach, { color: getComputedStyle(document.documentElement).getPropertyValue("--sel").trim(), opacity: 0.28 });
+            await hold(3200);
+            v.setReach(null);
+          }
+          // 5. the other tool, in its own words
+          say("Or a ball, not a hand.");
+          await move({ view: [-62, 12], joints: { ...home.joints, J6: -25 } });
+          await v.swapTool("knub");
+          await hold(2400);
+          // 6. home, and the tool given back
+          say("");
+          await move(home);
+          await v.swapTool(null);
+          await hold(2400);
+        }
+      } catch {
+        fallback();
+      }
+    })();
+  }
+</script>
+
+<style>
+  /* ---------- shared ---------- */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 10px 22px;
+    font: 400 15px/20px var(--sans);
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px var(--line-hi);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      box-shadow 0.2s;
+  }
+  .pill:hover {
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+  .pill-fill {
+    color: var(--bg);
+    background: var(--text);
+    box-shadow: none;
+  }
+  .pill-fill:hover {
+    background: #fff;
+  }
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: calc(100svh - 52px);
+    min-height: 640px;
+    max-height: 1000px;
+    margin-top: -24px;
+    padding-top: clamp(48px, 7vh, 80px);
+    overflow: visible;
+    text-align: center;
+    /* the page's own ground and ink, so the stage follows light and dark mode */
+    --stage: var(--bg);
+    --ink: var(--text);
+    background: var(--stage);
+  }
+  .hero .pill {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .hero .pill-fill {
+    color: var(--stage);
+    background: var(--ink);
+    box-shadow: none;
+  }
+  .hero .pill-fill:hover {
+    opacity: 0.85;
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding: 0 var(--gutter);
+  }
+  .hero-name {
+    margin: 0;
+    font: 400 clamp(72px, 11vw, 148px) / 0.95 var(--serif);
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+  .hero-line {
+    margin: 14px 0 0;
+    font: 400 clamp(22px, 2.6vw, 32px) / 1.2 var(--sans);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .hero-price {
+    margin: 10px 0 24px;
+    font: 400 17px/24px var(--sans);
+    color: var(--label);
+  }
+  .hero-stage {
+    position: relative;
+    flex: 1;
+    min-height: 320px;
+    margin-top: -24px;
+  }
+  .hero-img,
+  .hero-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-img {
+    inset: auto auto 0 50%;
+    width: auto;
+    max-width: 100%;
+    transform: translateX(-50%);
+    object-fit: cover;
+    /* the render's grey studio sinks into the page */
+    mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+    filter: brightness(0.82) contrast(1.05);
+    transition: opacity 1.2s;
+  }
+  @media (prefers-color-scheme: light) {
+    .hero-img {
+      filter: none;
+      mix-blend-mode: multiply;
+    }
+  }
+  /* the live stage runs on above and below its box, under the words, and fades into the page at both ends, so
+     the arm's stage has no edges; it's centred on the box, so the arm sits where the picture would */
+  .hero-3d {
+    top: -180px;
+    height: calc(100% + 360px);
+    opacity: 0;
+    transition: opacity 1.2s;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 26%, #000 70%, transparent 100%);
+  }
+  /* the routine's caption: one quiet line at the foot of the stage */
+  .hero-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: clamp(20px, 4vh, 40px);
+    z-index: 2;
+    margin: 0;
+    font: 500 13px/20px var(--mono);
+    color: var(--label);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.5s var(--ease);
+    pointer-events: none;
+  }
+  .hero-cap.on {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-3d.on {
+    opacity: 1;
+  }
+  .hero-stage:has(.hero-3d.on) .hero-img,
+  .hero-stage.loading .hero-img {
+    opacity: 0;
+  }
+
+  /* ---------- sizes ---------- */
+  .sizes {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: clamp(72px, 9vw, 136px) 0 var(--beat);
+    text-align: center;
+  }
+  .size {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 8px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .size-name {
+    font: 400 36px/1.1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .size-line {
+    font: 400 16px/22px var(--sans);
+    color: var(--label);
+  }
+  .size-price {
+    font: 400 15px/22px var(--sans);
+    color: var(--text);
+  }
+  .size-go {
+    margin-top: 6px;
+    font: 400 15px/20px var(--sans);
+    color: var(--sel);
+  }
+  .size:hover .size-go {
+    text-decoration: underline;
+  }
+
+  /* ---------- the sections: one row, one window each ---------- */
+  .secs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .sec {
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color 0.2s var(--ease);
+  }
+  .sec:hover,
+  .sec:focus-visible {
+    border-color: var(--line-hi);
+  }
+  .sec-stage {
+    display: block;
+    aspect-ratio: 6 / 5;
+    overflow: hidden;
+    background: #11100e;
+  }
+  .sec-stage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: var(--photo-dim, none);
+    transition: transform 0.8s var(--ease);
+  }
+  .sec:hover .sec-stage img {
+    transform: scale(1.03);
+  }
+  .sec-body {
+    display: grid;
+    gap: 8px;
+    padding: 24px 24px 22px;
+  }
+  .sec-name {
+    font: 400 clamp(28px, 2.4vw, 36px) / 1.05 var(--serif);
+    letter-spacing: -0.01em;
+  }
+  .sec-line {
+    font: 400 15px/22px var(--sans);
+    color: var(--label);
+  }
+  .sec-go {
+    margin-top: 8px;
+    font: 500 13px/20px var(--mono);
+  }
+  .sec:hover .sec-go {
+    color: var(--sel);
+  }
+
+  @media (max-width: 900px) {
+    .sizes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 48px;
+      padding: 64px 0 var(--beat);
+    }
+    .secs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .hero {
+      height: auto;
+      min-height: 0;
+    }
+    .hero-stage {
+      flex: none;
+      height: 52vh;
+      margin-top: -8px;
+    }
+    .hero-img {
+    }
+  }
+</style>

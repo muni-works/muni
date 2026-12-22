@@ -1,0 +1,83 @@
+# Rose, the humanoid (Cam, 2026-12-16): not for sale, in a "coming later" section apart from the
+# arms. Design stage per the rose README (muni-works/rose @ 22962da): nothing built, every image a
+# render. Words are the README's facts in the shop's voice. Left out on purpose:
+# - a price: the master plan's "$15,000 target" is on unmerged branches only and is conditional
+#   ("assumes rana"), so it isn't citable as Rose's price yet
+# - the size ladder's heights and masses: the README says the current body doesn't match them
+#   (its mini is 100 cm against the ladder's 1200 mm), so no figure sits beside a render
+# - mega, actuator models, jump and speed figures, anything measured or tested, any date
+sku: rose
+category: robots
+order: 4
+name: Rose
+line: Humanoid robot
+summary: Muni's humanoid line, in design. Mini and full sizes on one structure.
+status: in_design
+price: null
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+pitch: "The humanoid we're building for your home: two hands, a mind you can carry, and parts you can buy today. Rose is at the design stage. Nothing is built."
+statement: Rose folds the laundry.
+image_caption: Left, Rose mini; right, Rose full.
+specs: {}
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#2b2d31"
+    images:
+      - { src: /images/rose/hero.webp, alt: "Rose mini and Rose full side by side" }
+      - { src: /images/rose/mini-34.webp, alt: "Rose mini with the Skul head, three-quarter view" }
+      - { src: /images/rose/mini-front.webp, alt: "Rose mini, front view" }
+      - { src: /images/rose/full-34.webp, alt: "Rose full, three-quarter view" }
+      - { src: /images/rose/full-front.webp, alt: "Rose full, front view" }
+# the jobs below are the goal Cam set for Rose (2026-12-19), written as what we're building it to do, not as abilities
+highlights:
+  - title: Hands for the work nobody wants.
+    stage: { view: [-45, 10], arms: { shoulder_l: { joints: { J1: -20, J2: -8, J4: -90, J6: 0 } }, shoulder_r: { joints: { J1: 20, J2: -8, J4: -90, J6: 0 } } } }
+    text: We're building Rose to fold laundry, load the dishwasher, put the groceries away and tidy up. Nothing is built yet; these are the jobs it's designed for.
+  - title: Its mind goes where you go.
+    stage: { view: [-25, 14], arms: { shoulder_l: { joints: { J1: -150, J2: -20, J4: -80, J6: -30 } } } }
+    text: Skul, the head, lifts off and keeps working on your desk or kitchen counter. It holds the compute, battery, cameras, microphones and screen face.
+  - title: Fits your home.
+    stage: { view: [-90, 6] }
+    text: Full is sized to a standard adult. Mini fits smaller spaces.
+  - title: The right hand for every job.
+    stage: { view: [-60, 8], arms: { shoulder_r: { joints: { J1: 20, J2: -8, J4: -90, J6: 0 }, tool: gryp } } }
+    text: Tools twist on at the wrist in an eighth of a turn.
+  - title: Fixed in an afternoon, not shipped away.
+    stage: { view: [-60, 12], arms: { shoulder_l: { place: floor } } }
+    text: Every joint is a standard actuator you can order anywhere.
+  - title: Start today. Rose grows with you.
+    stage: { view: [-45, 10] }
+    text: Its arm (Lymb), limb controller (Nerv) and head (Skul) are each a piece of Rose, on sale or coming now.
+  - title: Nothing hidden. Change anything.
+    stage: { view: [150, 12] }
+    text: The CAD, boards and scripts are open, in the rose repository.
+  - title: Watch Rose get built.
+    stage: { view: [-30, 10] }
+    text: Every step, posted here as it happens.
+sources: {}
+faq:
+  - q: Can I buy one?
+    a: No. Rose is at the design stage, and nothing is built, so it isn't for sale.
+  - q: What will it cost?
+    a: There's no price yet. We'll set one when there's a built robot to price.
+  - q: Why no specs?
+    a: Rose's numbers today are model outputs from its design files, and the design is still changing. We'll publish specs we can point to when there's a robot to measure.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Body, two sizes", state: done, note: "Mini and full share one structure and one electronics stack." }
+    - { title: "Arm: Lymb", state: now, note: "Parts for the first arm are coming in." }
+    - { title: "Head: Skul", state: now }
+    - { title: "Legs, power and the rest of the body", state: next }
+related: [lymb-pro, skul, nerv, hart-max]
+# live 3D: Rose full (public/scenes/rose/full, see PROVENANCE.md) with a Lymb Pro on each shoulder mount
+live3d:
+  scene: /scenes/rose/full/scene.json
+  view: [-30, 10]
+  arms:
+    - { mount: shoulder_l, scene: /scenes/lymb/pro/scene.json, tool: knub, colorway: black }
+    - { mount: shoulder_r, scene: /scenes/lymb/pro/scene.json, tool: knub, colorway: black }

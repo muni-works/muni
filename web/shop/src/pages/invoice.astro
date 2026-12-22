@@ -1,0 +1,33 @@
+---
+// Where /api/quote sends someone. The request is stored (and drafted in Stripe when INVOICES is on);
+// the invoice is checked and sent by hand.
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL } from "../lib/products";
+---
+
+<Base title="Invoice requested" description="Your invoice request is in.">
+  <section class="ty">
+    <p class="k-lbl">Pay by invoice or PO</p>
+    <h1 class="ty-tt">Request received.</h1>
+    <p class="ty-lede">We'll email you a Stripe invoice, due in 30 days. The order ships within its lead time once it's paid.</p>
+    <p class="k-lbl">Questions, a W-9 or a vendor form: <a class="k-a" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+    <p><a class="k-btn" href="/products/">Back to the shop</a></p>
+  </section>
+</Base>
+
+<style>
+  .ty {
+    max-width: 640px;
+    padding: 64px 0;
+  }
+  .ty-tt {
+    margin: 6px 0 16px;
+    font: 400 clamp(56px, 10vw, 104px) / 0.95 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .ty-lede {
+    margin: 0 0 24px;
+    font: 400 19px/29px var(--sans);
+    color: var(--label);
+  }
+</style>

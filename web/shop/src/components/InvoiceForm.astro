@@ -1,0 +1,107 @@
+---
+// Pay by invoice or PO (worker/quote.ts), for labs and companies. Sits under the buy box. The sku
+// follows the size picker (one hidden sku per size); the colorway is copied from the buy box on submit, and in the
+// configurator the whole setup (family, step_*) too.
+import { TURNSTILE_SITEKEY } from "../lib/flags";
+
+interface Props {
+  sizes: { sku: string; on: boolean }[];
+  /** when it ships after payment, e.g. "6–8 weeks after you order" or "within days" */
+  lead?: string | null;
+}
+const { sizes, lead } = Astro.props;
+---
+
+<details class="iv" id="invoice">
+  <summary class="k-lbl">Pay by invoice or PO</summary>
+  <form class="iv-form" method="post" action="/api/quote">
+    <p class="iv-plain">For labs and companies. We email a Stripe invoice, due in 30 days{lead && <>; once it's paid, the order ships {lead.replace(" after you order", " after payment")}</>}.</p>
+    {sizes.map((s) => <span data-size={sizes.length > 1 ? s.sku : undefined} hidden={!s.on}><input type="hidden" name="sku" value={s.sku} disabled={!s.on} /></span>)}
+    <input type="hidden" name="colorway" value="" />
+    <div class="iv-grid">
+      <label><span class="k-lbl">Name</span><input class="su-in" name="name" required maxlength="200" autocomplete="name" /></label>
+      <label><span class="k-lbl">Organization</span><input class="su-in" name="organization" required maxlength="200" autocomplete="organization" /></label>
+      <label><span class="k-lbl">Email</span><input class="su-in" name="email" type="email" required autocomplete="email" /></label>
+      <label><span class="k-lbl">Quantity</span><input class="su-in" name="quantity" type="number" min="1" max="50" value="1" inputmode="numeric" /></label>
+      <label class="iv-wide"><span class="k-lbl">PO number, if you have one</span><input class="su-in" name="po_number" maxlength="100" /></label>
+      <label class="iv-wide"><span class="k-lbl">Note</span><textarea class="su-in" name="note" rows="2" maxlength="2000" placeholder="Billing address, tax exemption, anything else"></textarea></label>
+    </div>
+    <div class="su-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-theme="dark" data-size="flexible" data-appearance="interaction-only"></div>
+    <button class="k-btn iv-go" type="submit">Request an invoice</button>
+  </form>
+</details>
+
+<script>
+  // send the colorway picked in the buy box
+  document.querySelector<HTMLFormElement>(".iv-form")?.addEventListener("submit", (e) => {
+    const f = e.currentTarget as HTMLFormElement;
+    const pick = document.querySelector<HTMLInputElement>('#buy [name="colorway"]:not(:disabled):checked, #buy input[type="hidden"][name="colorway"]:not(:disabled)');
+    (f.elements.namedItem("colorway") as HTMLInputElement).value = pick?.value ?? "";
+    // from the configurator: send the whole setup (family and every step) so the invoice matches it
+    f.querySelectorAll(".iv-setup").forEach((x) => x.remove());
+    const buy = document.getElementById("buy") as HTMLFormElement | null;
+    if (!buy?.elements.namedItem("family")) return;
+    for (const [k, v] of new FormData(buy)) {
+      if (k !== "family" && !k.startsWith("step_")) continue;
+      const i = Object.assign(document.createElement("input"), { type: "hidden", name: k, value: String(v), className: "iv-setup" });
+      f.append(i);
+    }
+  });
+</script>
+
+<style>
+  .iv {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  .iv summary {
+    cursor: pointer;
+  }
+  .iv summary:hover {
+    color: var(--sel);
+  }
+  .iv-form {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .iv-plain {
+    margin: 0;
+    font: 400 13px/20px var(--sans);
+    color: var(--label);
+  }
+  .iv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .iv-grid label {
+    display: grid;
+    gap: 4px;
+  }
+  .iv-wide {
+    grid-column: 1 / -1;
+  }
+  .su-in {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    font: 400 15px/21px var(--sans);
+    color: var(--text);
+    background: var(--surface, #15110c);
+    border: 1px solid var(--line-hi);
+    border-radius: 0;
+  }
+  .su-hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .iv-go {
+    justify-self: start;
+  }
+</style>

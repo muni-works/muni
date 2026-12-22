@@ -1,0 +1,80 @@
+# Gryp Mini: a size of Gryp, for Lymb Mini (line brief section 3; rose claude/gryp-nub @ f6d6bab,
+# arm/tool/numbers.txt, "first sizing"). Drawn 2026-12-17 (rose claude/gryp-beauty-618404, gryp4.py).
+# Price ~$249 is an estimate, not locked: not shown. Left out: grip force (modelled, but the line's
+# quote has column spacing), jaw speed, cost ($166/$116 q1/q10 est).
+# Names locked by Cam, 2026-12-16; every figure is proposed, derived from the design, nothing built or
+# measured. The design files call Lymb Pro "lymb" and Lymb Max "pro".
+# 2026-12-17: new look, direction D "wrist" (Cam: "stop A, D is the play"; figures OKed by Cam for the shop).
+# 2026-12-17 (gryp-beauty @ a590036): no grip or hold figure (peak grip is capped in firmware); not
+# "production ready".
+# Must not claim: continuous grip force or hold (the enclosed motor's heating isn't modelled), "holds without
+# power", anything measured or tested; on Gryp Mini, a camera (it has none).
+sku: gryp-mini
+category: tools
+order: 2
+name: Gryp Mini
+family: gryp
+size: { name: Gryp Mini, note: "For Lymb Mini. A 60 mm opening." }
+line: Parallel gripper
+summary: A smaller two-finger gripper for Lymb Mini. It locks onto the chuk.
+status: in_design
+price: { amount: 299, currency: USD }
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+pitch: Gryp Mini is Gryp at Lymb Mini's scale, a 60 mm opening on one EduLite actuator that stands inside its wrist, on the tool axis. Like every tool, it locks onto the chuk and takes power and CAN through it. Gryp Mini is in design, and nothing is built.
+statement: Two fingers, Mini-sized.
+figures_note: Figures from the CAD of the new look, with the chuk tool plate included. Nothing has been made or measured. Payload left is Lymb Mini's published figure, continuous and straight out, less Gryp Mini.
+stats:
+  - { spec: opening_mm, words: "widest opening" }
+  - { spec: mass_g, words: "with its chuk plate, counts against payload" }
+  - { spec: left_mini_kg, words: "payload left on Lymb Mini" }
+  - { spec: length_mm, words: "chuk to jaw tip" }
+specs:
+  opening_mm:
+    - { value: 60, unit: mm, label: "Opening, widest", kind: modelled, source: rose_tool_numbers, quote: "stroke 30 mm/side, 0-60 mm opening" }
+  mass_g:
+    - { value: 434, unit: g, label: "Mass, with chuk tool plate", kind: derived, source: rose_gryp_wrist, quote: "with the chuk v3 tool half: 434 g" }
+  left_mini_kg:
+    - { value: 0.17, unit: kg, label: "Payload left on Lymb Mini, with Gryp Mini", kind: derived, source: rose_gryp_wrist, quote: "payload left: lymb mini 0.17 kg" }
+  length_mm:
+    - { value: 123, unit: mm, label: "Length, chuk flange to jaw tip", kind: modelled, source: rose_gryp_wrist, quote: "envelope: column Ø64, crossbar 104 wide x 57 deep; chuk flange to bar bottom 85, to jaw tip 123" }
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#2b2d31"
+    images:
+      - { src: /images/gryp-mini/wrist-alone.webp, alt: "Gryp Mini, open: a round black column into a short crossbar, amber grip pads" }
+      - { src: /images/gryp-mini/on-wrist.webp, alt: "Gryp Mini on the wrist of Lymb Mini" }
+highlights:
+  - title: Sized for the Mini.
+    text: A shorter stroke and a narrower crossbar than Gryp, on the same motor in the same round wrist.
+sources:
+  rose_gryp_look:
+    ref: "rose @ effde45 (branch claude/gryp-beauty-618404), arm/tool/GRYP-LOOK.md, line 4"
+    type: design
+    retrieved: 2026-12-18
+  rose_gryp_wrist:
+    ref: "rose @ 4d62f6b (branch claude/gryp-beauty-618404), arm/tool/numbers3.txt, direction D 'v4' sections (chuk v3 tool half)"
+    type: design
+    retrieved: 2026-12-18
+  rose_tool_numbers:
+    ref: "rose @ d9276b0, arm/tool/numbers.txt"
+    type: design
+    retrieved: 2026-12-16
+faq:
+  - q: Will it fit Lymb Pro or Lymb Max?
+    a: Yes, the chuk is the same on every arm. Gryp opens wider and suits the bigger arms better.
+  - q: What will it cost?
+    a: $299. Cam set it on 2026-12-16. Gryp Mini is in design, so it isn't for sale yet.
+progress:
+  updated: 2026-12-18
+  steps:
+    - { title: "First sizing", state: done, note: "Stroke, mass and grip worked out." }
+    - { title: "New look drawn", state: done, note: "The motor moved inside the wrist, on the tool axis." }
+    - { title: "Details locked", state: now, note: "Locked on the chuk v3 tool plate. Nothing is fab-ready." }
+    - { title: "Parts in hand, measured", state: next, note: "Measure the motors and parts in hand before anything is cut." }
+    - { title: "First build", state: next }
+fits: [lymb-mini] # Cam 2026-12-16
+related: [chuk, lymb-mini]

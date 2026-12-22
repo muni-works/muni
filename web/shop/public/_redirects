@@ -1,0 +1,36 @@
+# Arms folded into Robots, Power into Electronics (Cam, 2026-12-18)
+/arms/ /products/robots/ 301
+/arms /products/robots/ 301
+/power/ /products/electronics/ 301
+/power /products/electronics/ 301
+# Sizes live on their family page (Lymb Mini on /products/lymb/, Frog Pro on /products/frog/, ...). Regenerate when a size is added.
+/products/gryp-mini/ /products/gryp/?size=gryp-mini 301
+/products/gryp-mini /products/gryp/?size=gryp-mini 301
+/products/hart-pro/ /products/hart/?size=hart-pro 301
+/products/hart-pro /products/hart/?size=hart-pro 301
+/products/lymb-mini/ /products/lymb/?size=lymb-mini 301
+/products/lymb-mini /products/lymb/?size=lymb-mini 301
+/products/nerv-cm/ /products/nerv/ 301
+/products/nerv-cm /products/nerv/ 301
+/products/frog-pro/ /products/frog/?size=frog-pro 301
+/products/frog-pro /products/frog/?size=frog-pro 301
+/products/hart-max/ /products/hart/?size=hart-max 301
+/products/hart-max /products/hart/?size=hart-max 301
+/products/lymb-pro/ /products/lymb/ 301
+/products/lymb-pro /products/lymb/ 301
+/products/lymb-max/ /products/lymb/?size=lymb-max 301
+/products/lymb-max /products/lymb/?size=lymb-max 301
+/products/nerv-nx/ /products/nogn/ 301
+/products/nerv-nx /products/nogn/ 301
+/products/frog-max/ /products/frog/?size=frog-max 301
+/products/frog-max /products/frog/?size=frog-max 301
+/products/frog-mini/ /products/frog/ 301
+/products/frog-mini /products/frog/ 301
+/products/hart-mini/ /products/hart/ 301
+/products/hart-mini /products/hart/ 301
+/products/nogn-mini/ /products/nogn/?size=nogn-mini 301
+/products/nogn-mini /products/nogn/?size=nogn-mini 301
+/products/nogn-pro/ /products/nogn/ 301
+/products/nogn-pro /products/nogn/ 301
+/products/nogn-max/ /products/nogn/?size=nogn-max 301
+/products/nogn-max /products/nogn/?size=nogn-max 301

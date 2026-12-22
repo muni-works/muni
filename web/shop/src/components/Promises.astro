@@ -1,0 +1,59 @@
+---
+// Two quiet facts about the shop, side by side at the foot of the page: it's open, and it's built in Cleveland.
+// No heading and no chrome: a serif line, one sentence, a link. The only colour is the link, as on the sizes.
+---
+
+<section class="pr" aria-label="About what you buy">
+  <a class="pr-item" href="https://github.com/muni-works/rose" rel="noopener">
+    <span class="pr-title">Open, all of it.</span>
+    <span class="pr-line">The hardware, the CAD and the firmware are published, for you to build on.</span>
+    <span class="pr-go">See it on GitHub <span aria-hidden="true">↗</span></span>
+  </a>
+  <a class="pr-item" href="/terms/#shipping">
+    <span class="pr-title">Built in Cleveland.</span>
+    <span class="pr-line">We design every product here and build the arms ourselves, then ship them crated, anywhere in the US.</span>
+    <span class="pr-go">How shipping works <span aria-hidden="true">›</span></span>
+  </a>
+</section>
+
+<style>
+  .pr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: var(--beat) 0 0;
+    text-align: center;
+  }
+  .pr-item {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 12px;
+    padding: 8px clamp(24px, 5vw, 72px);
+    color: inherit;
+    text-decoration: none;
+  }
+  .pr-title {
+    font: 400 clamp(32px, 3.4vw, 44px) / 1.08 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .pr-line {
+    max-width: 30em;
+    font: 400 17px/26px var(--sans);
+    color: var(--label);
+  }
+  .pr-go {
+    margin-top: 4px;
+    font: 400 15px/20px var(--sans);
+    color: var(--sel);
+  }
+  .pr-item:hover .pr-go,
+  .pr-item:focus-visible .pr-go {
+    text-decoration: underline;
+  }
+  @media (max-width: 900px) {
+    .pr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 56px;
+    }
+  }
+</style>

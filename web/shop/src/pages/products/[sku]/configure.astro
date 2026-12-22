@@ -1,0 +1,1484 @@
+---
+// The configurator: one decision at a time, full screen. The left side is a stage that shows the thing
+// you're deciding about (the arm for size and color, the tool for the end, the board for the
+// controller...), edge to edge; the right side asks one question, with Back and Next under it and the
+// running total. The last step is the review, with the buy button and pay-by-invoice. The steps after
+// size and color come from the family's YAML `configure` block. The form POSTs to /api/checkout with
+// `family`, and the Worker re-checks the whole setup against /products/<family>/configure.json.
+// ?size= &color= &end= &brain= ... restore a setup; #<step> opens on a step.
+import Base from "../../../layouts/Base.astro";
+import InvoiceForm from "../../../components/InvoiceForm.astro";
+import Loader from "../../../components/Loader.astro";
+import {
+  usd,
+  CHECKOUT,
+  buyable,
+  listed,
+  familyOf,
+  STATUS_LABEL,
+  pageName,
+  pagePath,
+  configurable,
+  shipWords,
+  CONTACT_EMAIL,
+  DISCORD,
+  type Product,
+} from "../../../lib/products";
+import { setupOf } from "../../../lib/setup";
+import { scenesFor } from "../../../lib/scenes";
+
+export const getStaticPaths = () =>
+  listed.filter(configurable).map((p) => ({ params: { sku: p.family ?? p.sku }, props: { p } }));
+const { p } = Astro.props as { p: Product };
+
+const members = familyOf(p).filter(buyable);
+const start = members.includes(p) ? p : members[0];
+const sized = members.length > 1;
+const name = pageName(p);
+const setup = setupOf(p);
+/** a color step only when some size has more than one colorway (Nerv's one "colorway" is its render) */
+const colors = members.some((m) => m.colorways.length > 1);
+const pics = Object.fromEntries(
+  members.map((m) => [m.sku, Object.fromEntries(m.colorways.map((c) => [c.id, { name: c.name, src: c.images[0].src, alt: c.images[0].alt }]))]),
+);
+const boxes = Object.fromEntries(members.map((m) => [m.sku, m.in_box ?? []]));
+/** live 3D scenes per size (src/lib/scenes.ts); none on disk, and the stage stays on pictures */
+const family = p.family ?? p.sku;
+const scenes = scenesFor(members, family);
+const panes = [
+  ...(sized ? [{ id: "size", name: p.picker ?? "Size" }] : []),
+  ...(colors ? [{ id: "color", name: "Color" }] : []),
+  ...setup.steps.map((s) => ({ id: s.id, name: s.name })),
+  { id: "review", name: "Review" },
+];
+const p_name = (o: { name: string }) => o.name.replace(/^Spare /, "");
+const price = (o: { price: number | null; included: boolean; orderable: boolean; sku: string | null }) =>
+  o.included ? "In the box" : o.sku === null ? "" : o.price === null ? "No price yet" : o.orderable ? `+${usd(o.price)}` : usd(o.price);
+---
+
+<Base title={`Configure ${name}`} description={`Build your ${name} setup and order it in one checkout.`} section={p.category}>
+  <div class="cf" id="cf">
+    <section class:list={["cf-view", { loading: Object.keys(scenes).length > 0 }]} id="cf-view" aria-label="What you're choosing">
+      <a class="cf-exit" href={pagePath(p)}>← {name}</a>
+      <img class="cf-bg" id="cf-bg" src={start.colorways[0].images[0].src} alt="" aria-hidden="true" />
+      <img class="cf-img" id="cf-img" src={start.colorways[0].images[0].src} alt={start.colorways[0].images[0].alt} width="1200" height="1000" fetchpriority="high" />
+      <canvas class="cf-3d" id="cf-3d" aria-label="Live 3D view of the arm. Drag to turn it."></canvas>
+      {Object.keys(scenes).length > 0 && <Loader label={`${name} · live 3D`} />}
+      <span class="cf-tag" id="cf-tag" hidden>Drag to turn</span>
+      <div class="cf-cap">
+        <b id="cf-cap-name">{start.name}</b>
+        <span id="cf-cap-sub"></span>
+      </div>
+      {setup.basis && (
+        <div class="cf-gauge" id="cf-gauge" hidden>
+          <div class="cf-gauge-top"><span>Payload left at the flange</span><b id="cf-gauge-v">–</b></div>
+          <div class="cf-gauge-bar"><span id="cf-gauge-fill"></span></div>
+          <p id="cf-gauge-note"></p>
+        </div>
+      )}
+      <div class="cf-adds" id="cf-adds"></div>
+    </section>
+
+    <div class="cf-side">
+      <header class="cf-head">
+        <span class="cf-count" id="cf-count"></span>
+        <ol class="cf-dots" id="cf-dots">
+          {panes.map((x) => <li><button type="button" data-go={x.id} aria-label={x.name} title={x.name}></button></li>)}
+        </ol>
+      </header>
+
+      <div class="cf-scroll" id="cf-scroll">
+        <form id="buy" method="post" action={CHECKOUT} aria-label={`Configure ${name}`}>
+          <input type="hidden" name="family" value={setup.family} />
+
+          {sized ? (
+            <fieldset class="cf-pane" data-pane="size">
+              <legend>Pick your {(p.picker ?? "size").toLowerCase()}.</legend>
+              <p class="cf-intro">{STATUS_LABEL[start.status]}. {members.map((m) => <span data-size={m.sku} hidden={m !== start}>{shipWords(m) ? `Ships ${shipWords(m)}.` : ""}</span>)}</p>
+              <div class="cf-list">
+                {members.map((m) => (
+                  <label class="cf-opt">
+                    <input type="radio" name="sku" value={m.sku} checked={m === start} />
+                    <span class="cf-card">
+                      <span class="cf-top"><b>{m.size?.name ?? m.name}</b><span>{usd(m.price!.amount)}</span></span>
+                      <span class="cf-note">{m.size?.note ?? m.summary}</span>
+                      {setup.main.find((x) => x.sku === m.sku)!.facts.length > 0 && (
+                        <span class="cf-facts">{setup.main.find((x) => x.sku === m.sku)!.facts.map((f) => <span><small>{f.label}</small>{f.value}</span>)}</span>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p class="cf-help">Figures are from the design, not measured. Not sure? <a class="k-a" href={`${pagePath(p)}#compare`}>Compare the {name} line</a>.</p>
+            </fieldset>
+          ) : (
+            <input type="hidden" name="sku" value={start.sku} />
+          )}
+
+          {colors ? (
+            <fieldset class="cf-pane" data-pane="color" hidden>
+              <legend>Pick your color.</legend>
+              {members.map((m) => (
+                <div class="cf-list" data-size={m.sku} hidden={m !== start}>
+                  {m.colorways.map((c, i) => (
+                    <label class="cf-opt">
+                      <input type="radio" name="colorway" value={c.id} checked={i === 0} disabled={m !== start} />
+                      <span class="cf-card cf-row">
+                        <span class="cf-chip"><i style={`background:${c.swatch}`} /></span>
+                        <span><b>{c.name}</b>{c.note && <small>{c.note}</small>}</span>
+                        <span class="cf-price">Included</span>
+                      </span>
+                    </label>
+                  ))}
+                  {m.colorways.length === 1 && <p class="cf-help">{m.size?.name ?? m.name} comes in {m.colorways[0].name.toLowerCase()} only.</p>}
+                </div>
+              ))}
+            </fieldset>
+          ) : (
+            members.map((m) => (
+              <span data-size={m.sku} hidden={m !== start}><input type="radio" name="colorway" value={m.colorways[0].id} checked disabled={m !== start} hidden /></span>
+            ))
+          )}
+
+          {setup.steps.map((s) => (
+            <fieldset class="cf-pane" data-pane={s.id} data-step={s.id} hidden>
+              <legend>{s.title}</legend>
+              {s.intro && <p class="cf-intro">{s.intro}</p>}
+              {s.why && <p class="cf-intro"><b>Recommended: {s.options.find((o) => o.key === s.recommend)?.name}.</b> {s.why}</p>}
+              <div class="cf-list">
+                {s.options.map((o) =>
+                  s.pick === "one" ? (
+                    <label class="cf-opt" data-opt={o.key}>
+                      <input type="radio" name={`step_${s.id}`} value={o.key} checked={o.key === (s.default ?? s.options[0].key)} disabled={!o.orderable} />
+                      <span class={`cf-card${o.img && o.sku ? " cf-pic" : ""}`}>
+                        {o.img && o.sku && <img class="cf-thumb" src={o.img} alt="" width="84" height="70" loading="lazy" />}
+                        <span class="cf-top">
+                          <b>{o.name}{o.key === s.recommend && <em class="cf-rec">Recommended</em>}</b>
+                          <span>{price(o)}</span>
+                        </span>
+                        {o.note && <span class="cf-note">{o.note}</span>}
+                        <span class="cf-status"></span>
+                        {o.facts && <span class="cf-facts" data-facts></span>}
+                        {o.points && <ul class="cf-points">{o.points.map((x) => <li>{x}</li>)}</ul>}
+                        {o.href && <a class="cf-more" href={o.href} target="_blank" rel="noopener">About {p_name(o)} ↗</a>}
+                        {o.needs && (
+                          <span class="cf-needs">
+                            <span class="k-lbl">You'll need instead</span>
+                            <ul>{o.needs.map((x) => <li>{x}</li>)}</ul>
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  ) : (
+                    <div class="cf-opt cf-many" data-opt={o.key}>
+                      <span class="cf-card cf-row">
+                        <span><b>{o.name}</b>{o.note && <small>{o.note}</small>}</span>
+                        <span class="cf-status"></span>
+                        {o.facts && <span class="cf-facts" data-facts></span>}
+                        <span class="cf-qty">
+                          <span class="cf-price">{o.price ? `${usd(o.price)} each` : ""}</span>
+                          <button type="button" class="cf-q" data-d="-1" aria-label={`One fewer ${o.name}`}>−</button>
+                          <input type="number" name={`step_${s.id}_${o.key}`} value="0" min="0" max={o.max} inputmode="numeric" aria-label={`${o.name}, quantity`} />
+                          <button type="button" class="cf-q" data-d="1" aria-label={`One more ${o.name}`}>+</button>
+                        </span>
+                      </span>
+                    </div>
+                  ),
+                )}
+              </div>
+            </fieldset>
+          ))}
+
+          <section class="cf-pane" data-pane="review" aria-labelledby="cf-review" hidden>
+            <h2 id="cf-review" class="cf-legend">Your {name}.</h2>
+            <dl class="cf-sum" id="cf-sum"></dl>
+            <div class="cf-box" id="cf-box"></div>
+            <ul class="cf-assure">
+              {start.status === "preorder" && <li>Paid in full at checkout; cancel any time before it ships for a full refund</li>}
+              <li>Everything in one order, shipped together</li>
+              <li>Secure checkout by Stripe: card or US bank account</li>
+              <li><a class="k-a" href="/terms/">Terms</a> · questions on <a class="k-a" href={DISCORD} rel="noopener">Discord</a> or <a class="k-a" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+            </ul>
+            <p class="cf-help"><button type="button" class="cf-link" id="cf-share">Copy a link to this setup</button></p>
+          </section>
+        </form>
+        <div class="cf-invoice" id="cf-invoice" hidden>
+          <InvoiceForm sizes={members.map((m) => ({ sku: m.sku, on: m === start }))} lead={shipWords(start)} />
+        </div>
+      </div>
+
+      <dialog class="cf-sheet" id="cf-sheet" aria-labelledby="cf-sheet-h">
+        <p class="cf-sheet-eye" id="cf-sheet-eye"></p>
+        <h3 id="cf-sheet-h"></h3>
+        <p class="cf-sheet-p" id="cf-sheet-p"></p>
+        <div class="cf-sheet-rows" id="cf-sheet-rows"></div>
+        <button type="button" class="cf-sheet-keep" id="cf-sheet-keep"></button>
+      </dialog>
+
+      <footer class="cf-foot">
+        <div class="cf-total"><b id="cf-total"></b><span id="cf-total-sub"></span></div>
+        <button class="k-btn cf-back" type="button" id="cf-back" aria-label="Back">←</button>
+        <button class="k-btn k-ink cf-next" type="button" id="cf-next">Next</button>
+        <button class="k-btn k-ink cf-next" type="submit" form="buy" id="cf-go" hidden>Preorder</button>
+      </footer>
+    </div>
+  </div>
+
+  <script type="application/json" id="cf-data" set:html={JSON.stringify({ start: start.sku, name, pics, scenes, setup, boxes, panes })} />
+  <script>
+    import { watchSceneLoads } from "../../../lib/scene-fetch";
+    // One state: size, color, one pick per "one" step, a count per "many" option, and the pane on
+    // screen. The stage shows what the pane is about (or the option under the pointer); the total, the
+    // review, the gauge and the address redraw from the state. The form itself is the order.
+    type Opt = { key: string; sku: string | null; name: string; note?: string; price: number | null; included: boolean; orderable: boolean; fits: string[] | null; max: number; left?: Record<string, number>; img?: string; facts?: Record<string, { label: string; value: string }[]> };
+    type Step = { id: string; name: string; pick: "one" | "many"; default: string | null; options: Opt[] };
+    type Main = { sku: string; name: string; size: string; price: number; status: string; colorways: { id: string; name: string }[]; ships: string | null; shipping_usd: number | null; batch: { number: number; size: number; left: number } | null };
+    type Pic = { name: string; src: string; alt: string };
+    type Data = {
+      start: string;
+      name: string;
+      pics: Record<string, Record<string, Pic>>;
+      scenes: Record<string, { url: string; tools: string[]; colorways: string[] }>;
+      setup: { family: string; main: Main[]; basis: Record<string, number> | null; targets: string[]; steps: Step[] };
+      boxes: Record<string, { name: string; note?: string; included?: boolean }[]>;
+      panes: { id: string; name: string }[];
+    };
+    const D = JSON.parse(document.getElementById("cf-data")!.textContent!) as Data;
+    const form = document.getElementById("buy") as HTMLFormElement;
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+    const money = (n: number) => "$" + n.toLocaleString("en-US");
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    let size = D.start;
+    let pane = D.panes[0].id;
+    const main = () => D.setup.main.find((m) => m.sku === size)!;
+    const fits = (o: Opt) => !o.fits || o.fits.includes(size);
+    const fitName = (o: Opt) => (o.fits ?? []).map((s) => D.setup.main.find((m) => m.sku === s)?.name ?? s).join(" and ");
+    const color = () => form.querySelector<HTMLInputElement>(`[data-size="${size}"] input[name="colorway"]:checked`)?.value ?? main().colorways[0].id;
+    const pick = (s: Step) => {
+      const v = form.querySelector<HTMLInputElement>(`input[name="step_${s.id}"]:checked`)?.value;
+      return s.options.find((o) => o.key === v) ?? null;
+    };
+    const count = (s: Step, o: Opt) => Number(form.querySelector<HTMLInputElement>(`input[name="step_${s.id}_${o.key}"]`)?.value || 0);
+
+    /** apply the size: show its parts, disable what's hidden or doesn't fit, keep every radio group picked */
+    const applySize = () => {
+      document.querySelectorAll<HTMLElement>("[data-size]").forEach((el) => {
+        const on = el.dataset.size === size;
+        el.hidden = !on;
+        el.querySelectorAll<HTMLInputElement>("input").forEach((i) => (i.disabled = !on));
+      });
+      const here = [...form.querySelectorAll<HTMLInputElement>(`[data-size="${size}"] input[name="colorway"]`)];
+      if (here.length && !here.some((i) => i.checked)) here[0].checked = true;
+      for (const s of D.setup.steps) {
+        for (const o of s.options) {
+          const el = form.querySelector<HTMLElement>(`[data-step="${s.id}"] [data-opt="${o.key}"]`)!;
+          const ok = fits(o);
+          el.classList.toggle("off", !o.orderable); // not available: greyed out
+          el.classList.toggle("unfit", !ok && o.orderable); // available, on another size: click to switch
+          el.querySelectorAll<HTMLInputElement>("input").forEach((i) => (i.disabled = !ok || !o.orderable));
+          el.querySelectorAll<HTMLButtonElement>("button").forEach((b) => (b.disabled = !ok || !o.orderable));
+          const st = el.querySelector<HTMLElement>(".cf-status");
+          if (st) st.textContent = !o.orderable ? "Not available yet" : !ok ? `For ${fitName(o)}` : "";
+          const fa = el.querySelector<HTMLElement>("[data-facts]");
+          // figures for the size picked; a tool that doesn't fit shows them for a size it does fit
+          const shown = o.facts?.[ok ? size : (o.fits?.[0] ?? size)] ?? [];
+          if (fa) fa.innerHTML = shown.map((f) => `<span><small>${esc(f.label)}</small>${esc(f.value)}</span>`).join("");
+          if (s.pick === "many" && !ok) el.querySelector<HTMLInputElement>("input")!.value = "0";
+        }
+        if (s.pick === "one") {
+          const cur = form.querySelector<HTMLInputElement>(`input[name="step_${s.id}"]:checked`);
+          if (!cur || cur.disabled) {
+            const fallback = form.querySelector<HTMLInputElement>(`input[name="step_${s.id}"][value="${s.default}"]:not(:disabled)`) ?? form.querySelector<HTMLInputElement>(`input[name="step_${s.id}"]:not(:disabled)`);
+            if (fallback) fallback.checked = true;
+          }
+        }
+      }
+      const r = form.querySelector<HTMLInputElement>(`input[name="sku"][value="${size}"]`);
+      if (r) r.checked = true;
+    };
+
+    /** put a picture on the stage, with its name and a line under it */
+    let shown = "";
+    const stage = (src: string, alt: string, title: string, sub: string) => {
+      $("cf-cap-name")!.textContent = title;
+      $("cf-cap-sub")!.textContent = sub;
+      if (src === shown) return;
+      shown = src;
+      const img = $<HTMLImageElement>("cf-img")!;
+      img.classList.add("swap");
+      const next = new Image();
+      next.onload = next.onerror = () => {
+        if (shown !== src) return;
+        img.src = src;
+        img.alt = alt;
+        $<HTMLImageElement>("cf-bg")!.src = src;
+        img.classList.remove("swap");
+      };
+      next.src = src;
+    };
+    const armPic = () => D.pics[size][color()];
+
+    /** the live 3D stage: vcad's path tracer on a canvas over the picture, when the browser can run it */
+    type Viewer = {
+      setColorway(id: string): void;
+      setTool(id: string | null): void;
+      swapTool?(id: string | null, o?: { ms?: number }): Promise<boolean>;
+      setStudio?(theme: "dark" | "light"): void;
+      setBench?(on: boolean): void;
+      setScaleRef?(id: string | null): void;
+      setFitScale?(mm: number | "auto" | null, urls?: string[]): void;
+      loadScene(url: string): Promise<void>;
+      resize(): void;
+      on(ev: "settled" | "error", fn: () => void): void;
+    };
+    let v3: Viewer | null = null;
+    let live = false;
+    let sceneNow = "";
+    let queue: Promise<unknown> = Promise.resolve();
+    let toolNow: string | null | undefined;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tag = $("cf-tag")!;
+    const cf = $("cf")!;
+    const hide3d = () => {
+      cf.classList.remove("live3d");
+      tag.hidden = true;
+    };
+    const show3d = (sc: { url: string; colorways: string[] }, tool: string | null, title: string, sub: string) => {
+      $("cf-cap-name")!.textContent = title;
+      $("cf-cap-sub")!.textContent = sub;
+      const c = color();
+      queue = queue
+        .then(async () => {
+          const fresh = sc.url !== sceneNow;
+          if (fresh) {
+            await v3!.loadScene((sceneNow = sc.url));
+            toolNow = undefined;
+          }
+          if (sc.colorways.includes(c)) v3!.setColorway(c);
+          // a new tool twists on like a lens, as on the product page; a new scene or reduced motion just puts it there
+          if (tool !== toolNow) {
+            const swap = !fresh && !calm && toolNow !== undefined && v3!.swapTool;
+            toolNow = tool;
+            if (swap) void v3!.swapTool!(tool);
+            else await v3!.setTool(tool);
+          }
+        })
+        .catch(() => {});
+      cf.classList.add("live3d");
+      tag.hidden = false;
+    };
+    // the stage holds the loader (download counted, kept between visits) until the arm has settled into a clean
+    // frame; the picture shows only if there's no 3D here (no WebGPU, a failed load, or nothing after 20 s)
+    const viewEl = $("cf-view")!;
+    const fallback = () => viewEl.classList.remove("loading");
+    const start3d = async () => {
+      const first = D.scenes[size] ?? Object.values(D.scenes)[0];
+      if (!first) return;
+      const load = viewEl.querySelector<HTMLElement>(".k-load");
+      const word = viewEl.querySelector<HTMLElement>(".k-load-word");
+      const mb = (n: number) => (n / 1e6).toFixed(1);
+      watchSceneLoads(({ got, total }) => {
+        if (!total || !load || !word || live) return;
+        load.classList.add("det");
+        load.style.setProperty("--p", String(Math.min(1, (got / total) * 0.85)));
+        word.textContent = `${D.name} · ${mb(got)} of ${mb(total)} MB`;
+      });
+      setTimeout(() => void (live || fallback()), 20000);
+      try {
+        const url = "/viewer/viewer.js";
+        const mod = (await import(/* @vite-ignore */ url)) as { supported(): Promise<boolean>; createViewer(c: HTMLCanvasElement, o: object): Promise<Viewer> };
+        if (!(await mod.supported())) return fallback();
+        sceneNow = first.url;
+        // the studio look: the arm on the page colour, a shadow-only floor; a bench and a mug at one scale for every
+        // size, so Mini, Pro and Max read true to size as you switch between them
+        const dark = matchMedia("(prefers-color-scheme: dark)");
+        v3 = await mod.createViewer($<HTMLCanvasElement>("cf-3d")!, { scene: first.url, orbit: true, fit: "product", studio: dark.matches ? "dark" : "light" });
+        dark.addEventListener("change", (e) => v3?.setStudio?.(e.matches ? "dark" : "light"));
+        v3.setBench?.(true);
+        v3.setScaleRef?.("mug");
+        v3.setFitScale?.("auto", Object.values(D.scenes).map((x) => x.url));
+        v3.on("error", () => {
+          live = false;
+          fallback();
+          hide3d();
+          drawStage();
+        });
+        const goLive = () => {
+          if (live) return;
+          live = true;
+          fallback();
+          drawStage();
+        };
+        v3.on("settled", goLive);
+        setTimeout(goLive, 4000);
+        new ResizeObserver(() => v3?.resize()).observe($("cf-3d")!);
+      } catch {
+        live = false;
+        fallback();
+      }
+    };
+    /** the stage for the pane on screen; `over` is an option under the pointer */
+    const drawStage = (over?: Opt | null) => {
+      const m = main();
+      const s = D.setup.steps.find((x) => x.id === pane);
+      const o = over ?? (s ? (s.pick === "one" ? pick(s) : s.options[0]) : null);
+      const sc = live ? D.scenes[size] : undefined;
+      const in3d = (x?: Opt | null) => !!x?.sku && !!sc?.tools.includes(x.sku);
+      const endStep = D.setup.steps.find((x) => x.id === "end");
+      const kept = endStep ? pick(endStep) : null;
+      const sub = m.colorways.length > 1 ? armPic().name : "";
+      // live: the arm itself, wearing the tool on show (End step) or the end already picked
+      if (sc && s?.id === "end" && in3d(o)) show3d(sc, o!.sku!, o!.name, o!.note ?? "");
+      else if (o?.img && o.sku) hide3d(), stage(o.img, o.name, o.name, o.note ?? "");
+      else if (sc) show3d(sc, in3d(kept) ? kept!.sku! : null, m.name, in3d(kept) && !kept!.included ? `${sub ? `${sub} · ` : ""}with ${kept!.name}` : sub);
+      else hide3d(), stage(armPic().src, armPic().alt, m.name, sub);
+      const g = $("cf-gauge");
+      if (g) g.hidden = pane !== "end";
+      $("cf-adds")!.hidden = pane !== "review";
+    };
+
+    const draw = () => {
+      const m = main();
+      const pic = armPic();
+      const lines: { name: string; sub?: string; amount: number | null; qty: number }[] = [{ name: m.name, sub: m.colorways.length > 1 ? pic.name : undefined, amount: m.price, qty: 1 }];
+      const inBox = [...(D.boxes[size] ?? [])].filter((b) => b.included !== false);
+      const adds: Opt[] = [];
+      let end: Opt | null = null;
+      for (const s of D.setup.steps) {
+        if (s.pick === "one") {
+          const o = pick(s);
+          if (!o) continue;
+          if (s.id === "end") end = o;
+          if (o.included || !o.sku) continue;
+          lines.push({ name: o.name, sub: `ships with your ${m.name}`, amount: o.price, qty: 1 });
+          adds.push(o);
+        } else
+          for (const o of s.options) {
+            const q = count(s, o);
+            if (q > 0) {
+              lines.push({ name: o.name, sub: `ships with your ${m.name}`, amount: o.price, qty: q });
+              adds.push(o);
+            }
+          }
+      }
+      const total = lines.reduce((t, l) => t + (l.amount ?? 0) * l.qty, 0);
+      const word = m.status === "preorder" ? "Preorder" : "Buy now";
+      $("cf-sum")!.innerHTML =
+        lines.map((l) => `<div><dt>${esc(l.name)}${l.qty > 1 ? ` × ${l.qty}` : ""}${l.sub ? `<small>${esc(l.sub)}</small>` : ""}</dt><dd>${l.amount !== null ? money(l.amount * l.qty) : ""}</dd></div>`).join("") +
+        `<div><dt>Shipping</dt><dd>${m.shipping_usd === 0 ? "Included, crated and insured" : "Added at checkout"}</dd></div>` +
+        (m.ships ? `<div><dt>Ships</dt><dd>${esc(m.ships)}</dd></div>` : "") +
+        (m.batch ? `<div><dt>Batch ${m.batch.number}</dt><dd>${m.batch.left} of ${m.batch.size} left</dd></div>` : "") +
+        `<div class="cf-sum-total"><dt>${m.status === "preorder" ? "Due today" : "Total"}</dt><dd>${money(total)}</dd></div>`;
+      $("cf-box")!.innerHTML = inBox.length
+        ? `<p class="k-lbl">In the box</p><ul>${inBox.map((b) => `<li><b>${esc(b.name)}</b>${b.note ? ` <span>${esc(b.note)}</span>` : ""}</li>`).join("")}</ul>${adds.length ? `<p class="k-lbl">Added, ships with it</p><ul>${adds.map((o) => `<li><b>${esc(o.name)}</b></li>`).join("")}</ul>` : ""}`
+        : "";
+      $("cf-total")!.textContent = money(total);
+      $("cf-total-sub")!.textContent = lines.length > 1 ? `${m.name} + ${lines.length - 1} more` : m.name;
+      $("cf-go")!.textContent = `${word} · ${money(total)}`;
+      $("cf-adds")!.innerHTML = adds
+        .filter((o, i, a) => a.findIndex((x) => x.key === o.key) === i)
+        .map((o) => `<span class="cf-add">${o.img ? `<img src="${esc(o.img)}" alt="" width="64" height="53">` : ""}<b>+ ${esc(o.name)}</b></span>`)
+        .join("");
+
+      // the gauge: payload left with the end tool, from the tool's own sourced figure
+      const basis = D.setup.basis?.[size];
+      if (basis !== undefined && $("cf-gauge")) {
+        const left = end?.left?.[size];
+        const target = D.setup.targets.includes(size);
+        $("cf-gauge-v")!.textContent = left !== undefined ? `${left.toFixed(2)} kg` : `${basis.toFixed(1)} kg`;
+        $("cf-gauge-fill")!.style.width = `${Math.max(2, Math.min(100, ((left ?? basis) / basis) * 100))}%`;
+        $("cf-gauge-note")!.textContent = `of ${m.name}'s ${basis.toFixed(1)} kg ${target ? "design target" : "published payload"}, continuous, straight out${end ? `, with ${end.name}` : ""}. Worked out from the design, not measured.`;
+      }
+
+      // the address: this setup, shareable
+      const u = new URL(location.href);
+      u.search = "";
+      if (D.setup.main.length > 1) u.searchParams.set("size", size);
+      if (m.colorways.length > 1) u.searchParams.set("color", color());
+      for (const s of D.setup.steps) {
+        if (s.pick === "one") {
+          const o = pick(s);
+          if (o && o.key !== s.default) u.searchParams.set(s.id, o.key);
+        } else for (const o of s.options) if (count(s, o)) u.searchParams.set(`${s.id}_${o.key}`, String(count(s, o)));
+      }
+      history.replaceState(null, "", u);
+      drawStage();
+    };
+
+    /** show one pane */
+    const go = (id: string, focus = true) => {
+      const i = Math.max(0, D.panes.findIndex((x) => x.id === id));
+      pane = D.panes[i].id;
+      document.querySelectorAll<HTMLElement>("[data-pane]").forEach((el) => (el.hidden = el.dataset.pane !== pane));
+      const last = i === D.panes.length - 1;
+      $("cf-invoice")!.hidden = !last;
+      $("cf-back")!.hidden = i === 0;
+      $("cf-next")!.hidden = last;
+      $("cf-go")!.hidden = !last;
+      if (!last) $("cf-next")!.textContent = `Next: ${D.panes[i + 1].name}`;
+      $("cf-count")!.textContent = `${i + 1} of ${D.panes.length} · ${D.panes[i].name}`;
+      document.querySelectorAll<HTMLButtonElement>("#cf-dots button").forEach((b, j) => {
+        b.classList.toggle("on", j === i);
+        b.classList.toggle("done", j < i);
+        if (j === i) b.setAttribute("aria-current", "step");
+        else b.removeAttribute("aria-current");
+      });
+      $("cf-scroll")!.scrollTop = 0;
+      $("cf")!.dataset.now = pane;
+      history.replaceState(null, "", `${location.pathname}${location.search}#${pane}`);
+      drawStage();
+      if (focus) document.querySelector<HTMLElement>(`[data-pane="${pane}"] input:checked:not(:disabled), [data-pane="${pane}"] input:not(:disabled)`)?.focus({ preventScroll: true });
+    };
+    const step = (d: number) => go(D.panes[Math.max(0, Math.min(D.panes.length - 1, D.panes.findIndex((x) => x.id === pane) + d))].id);
+
+    form.addEventListener("change", (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.type === "number") t.value = String(Math.max(0, Math.min(Number(t.max), Math.floor(Number(t.value) || 0))));
+      if (t.name === "sku") {
+        size = t.value;
+        applySize();
+      }
+      draw();
+    });
+    // Enter moves on; only the review submits
+    form.addEventListener("submit", (e) => {
+      if (pane === "review") return;
+      e.preventDefault();
+      step(1);
+    });
+    form.querySelectorAll<HTMLButtonElement>(".cf-q").forEach((b) =>
+      b.addEventListener("click", () => {
+        const i = b.parentElement!.querySelector<HTMLInputElement>("input")!;
+        i.value = String(Math.max(0, Math.min(Number(i.max), Number(i.value || 0) + Number(b.dataset.d))));
+        draw();
+      }),
+    );
+    // the stage previews the option under the pointer
+    for (const s of D.setup.steps)
+      for (const o of s.options) {
+        const el = form.querySelector<HTMLElement>(`[data-step="${s.id}"] [data-opt="${o.key}"]`)!;
+        el.addEventListener("pointerenter", (e) => (e as PointerEvent).pointerType === "mouse" && o.sku && drawStage(o));
+        el.addEventListener("pointerleave", (e) => (e as PointerEvent).pointerType === "mouse" && drawStage());
+        // an option you can't pick yet still shows on the stage when tapped
+        el.addEventListener("click", (e) => {
+          if (el.classList.contains("off") && o.sku) drawStage(o);
+          if (!el.classList.contains("unfit") || (e.target as HTMLElement).closest("a")) return;
+          // made for another size: a sheet offers the arms it fits, with what each changes
+          const m = main();
+          const to = D.setup.main.filter((x) => o.fits?.includes(x.sku));
+          $("cf-sheet-eye")!.textContent = o.name;
+          $("cf-sheet-h")!.textContent = `${o.name} is made for ${to.length > 1 ? "a different arm" : to[0].name}.`;
+          $("cf-sheet-p")!.textContent = `It doesn't fit ${m.name}. Switch arms to add it; your other picks carry over where they fit.`;
+          $("cf-sheet-rows")!.innerHTML = to
+            .map((x) => {
+              const d = x.price - m.price;
+              const left = o.left?.[x.sku];
+              return `<button type="button" data-switch="${x.sku}"><span><b>${esc(x.name)}</b><small>${left !== undefined ? `${left.toFixed(2)} kg payload left` : esc(x.size)}</small></span><span><b>${money(x.price)}</b><small>${d === 0 ? "same price" : `${d > 0 ? "+" : "−"}${money(Math.abs(d))}`}</small></span></button>`;
+            })
+            .join("");
+          $("cf-sheet-keep")!.textContent = `Keep ${m.name}`;
+          const sheet = $<HTMLDialogElement>("cf-sheet")!;
+          sheet.onclick = (ev) => {
+            const sw = (ev.target as HTMLElement).closest<HTMLElement>("[data-switch]");
+            if (sw) {
+              size = sw.dataset.switch!;
+              applySize();
+              const r = el.querySelector<HTMLInputElement>("input")!;
+              if (s.pick === "one") r.checked = true;
+              else r.value = "1";
+              draw();
+            }
+            // a pick, Keep, or a click on the dimmed backdrop closes it
+            if (sw || ev.target === sheet || (ev.target as HTMLElement).id === "cf-sheet-keep") sheet.close();
+          };
+          sheet.onclose = () => drawStage();
+          sheet.showModal();
+          if (o.sku) drawStage(o);
+        });
+      }
+    $("cf-next")!.addEventListener("click", () => step(1));
+    $("cf-back")!.addEventListener("click", () => step(-1));
+    document.querySelectorAll<HTMLButtonElement>("#cf-dots button").forEach((b) => b.addEventListener("click", () => go(b.dataset.go!)));
+    $("cf-share")?.addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(location.href.split("#")[0]).catch(() => {});
+      $("cf-share")!.textContent = "Link copied";
+      setTimeout(() => ($("cf-share")!.textContent = "Copy a link to this setup"), 2000);
+    });
+
+    // restore a setup from the address
+    const q = new URLSearchParams(location.search);
+    const hash = location.hash.slice(1);
+    const asked = q.get("size");
+    if (asked && D.pics[asked]) size = asked;
+    applySize();
+    const c = q.get("color");
+    const cr = c && form.querySelector<HTMLInputElement>(`[data-size="${size}"] input[name="colorway"][value="${CSS.escape(c)}"]`);
+    if (cr) cr.checked = true;
+    for (const s of D.setup.steps) {
+      if (s.pick === "one") {
+        const v = q.get(s.id);
+        const r = v && form.querySelector<HTMLInputElement>(`input[name="step_${s.id}"][value="${CSS.escape(v)}"]:not(:disabled)`);
+        if (r) r.checked = true;
+      } else
+        for (const o of s.options) {
+          const v = Number(q.get(`${s.id}_${o.key}`) || 0);
+          const i = form.querySelector<HTMLInputElement>(`input[name="step_${s.id}_${o.key}"]:not(:disabled)`);
+          if (i && v > 0) i.value = String(Math.min(o.max, v));
+        }
+    }
+    draw();
+    go(D.panes.some((x) => x.id === hash) ? hash : D.panes[0].id, false);
+    void start3d();
+  </script>
+</Base>
+
+<style>
+  [data-size][hidden],
+  [data-pane][hidden] {
+    display: none !important;
+  }
+  :global(body) {
+    overflow: hidden;
+  }
+  /* full screen, over the shop's masthead and footer */
+  .cf {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 34vw, 480px);
+    height: 100dvh;
+    background: var(--bg, #0b0907);
+  }
+  .cf-view {
+    position: relative;
+    overflow: hidden;
+    container-type: size;
+    background: #1a1816;
+    transition: background 0.6s var(--ease);
+  }
+  /* live or loading, the arm stands on the page itself (the viewer's studio is the page colour): no box, no blur */
+  .cf.live3d .cf-view,
+  .cf-view.loading {
+    background: var(--bg);
+  }
+  .cf.live3d .cf-bg,
+  .cf.live3d .cf-img,
+  .cf-view.loading .cf-bg,
+  .cf-view.loading .cf-img {
+    opacity: 0;
+  }
+  .cf.live3d .cf-cap,
+  .cf.live3d .cf-tag,
+  .cf.live3d .cf-exit {
+    color: var(--text);
+    background: transparent;
+    border-color: transparent;
+  }
+  .cf.live3d .cf-cap span {
+    color: var(--label);
+  }
+  .cf.live3d .cf-gauge {
+    color: var(--text);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    border-color: var(--line);
+    backdrop-filter: blur(12px);
+  }
+  .cf.live3d .cf-gauge-bar {
+    background: var(--line);
+  }
+  .cf.live3d .cf-gauge-bar span {
+    background: var(--text);
+  }
+  .cf.live3d .cf-gauge p {
+    color: var(--label);
+  }
+  .cf-bg {
+    position: absolute;
+    inset: -8%;
+    width: 116%;
+    height: 116%;
+    object-fit: cover;
+    filter: blur(48px) saturate(0.9) brightness(0.92);
+    transition: opacity 0.6s var(--ease);
+  }
+  .cf-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* the picture at its own 6:5 shape, as large as the stage allows, so its edges can fade */
+    width: min(100cqw, 120cqh);
+    height: auto;
+    aspect-ratio: 6 / 5;
+    object-fit: cover;
+    transform: translate(-50%, -50%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+    mask-composite: intersect;
+    transition: opacity 0.28s ease, transform 0.5s ease;
+  }
+  .cf-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    cursor: grab;
+    transition: opacity 0.4s ease;
+  }
+  .cf-3d:active {
+    cursor: grabbing;
+  }
+  .cf.live3d .cf-3d {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .cf-img.swap {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.015);
+  }
+  .cf-tag[hidden] {
+    display: none;
+  }
+  .cf-tag {
+    position: absolute;
+    right: 24px;
+    top: 24px;
+    padding: 3px 10px;
+    font: 500 11px/16px var(--mono);
+    color: #e8e1d2;
+    background: #0b0907cc;
+    border: 1px solid #ffffff33;
+  }
+  .cf-cap {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    max-width: min(520px, 60%);
+    padding: 12px 16px;
+    color: #e8e1d2;
+    background: #0b0907d9;
+    border: 1px solid #ffffff26;
+  }
+  .cf-cap b {
+    display: block;
+    font: 400 28px/32px var(--serif);
+  }
+  .cf-cap span {
+    display: block;
+    font: 400 13px/19px var(--sans);
+    color: #b9b1a1;
+  }
+  .cf-cap span:empty {
+    display: none;
+  }
+  .cf-gauge {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    width: min(340px, 40%);
+    padding: 14px 16px;
+    color: #e8e1d2;
+    background: #0b0907d9;
+    border: 1px solid #ffffff26;
+  }
+  .cf-gauge[hidden],
+  .cf-adds[hidden] {
+    display: none;
+  }
+  .cf-gauge-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font: 500 11px/16px var(--mono);
+  }
+  .cf-gauge-top b {
+    font: 400 30px/1 var(--serif);
+  }
+  .cf-gauge-bar {
+    height: 6px;
+    margin: 10px 0 8px;
+    background: #ffffff26;
+  }
+  .cf-gauge-bar span {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: #e8e1d2;
+    transition: width 0.35s ease;
+  }
+  .cf-gauge p {
+    margin: 0;
+    font: 400 12px/17px var(--sans);
+    color: #b9b1a1;
+  }
+  .cf-adds {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .cf-adds :global(.cf-add) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 6px;
+    background: #0b0907e6;
+    border: 1px solid #ffffff33;
+    font: 500 13px/18px var(--mono);
+    color: #e8e1d2;
+  }
+  .cf-adds :global(.cf-add img) {
+    width: 64px;
+    height: 53px;
+    object-fit: cover;
+    background: #e9e9e9;
+  }
+
+  .cf-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    min-width: 0;
+    border-left: 1px solid var(--line);
+    background: var(--bg, #0b0907);
+  }
+  .cf-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 12px;
+    align-items: center;
+    padding: 16px 28px 14px;
+    border-bottom: 1px solid var(--line);
+    font: 500 12px/18px var(--mono);
+  }
+  .cf-exit {
+    position: absolute;
+    z-index: 2;
+    left: 24px;
+    top: 24px;
+    padding: 5px 12px;
+    font: 500 12px/18px var(--mono);
+    color: #e8e1d2;
+    text-decoration: none;
+    background: #0b0907cc;
+    border: 1px solid #ffffff22;
+    transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+  .cf-exit:hover {
+    background: #0b0907f2;
+    border-color: #ffffff55;
+  }
+  .cf-count {
+    color: var(--label);
+  }
+  .cf-dots {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cf-dots li {
+    flex: 1;
+  }
+  .cf-dots button {
+    display: block;
+    width: 100%;
+    height: 14px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-top: 3px solid var(--line);
+    cursor: pointer;
+  }
+  .cf-dots button.done {
+    border-top-color: var(--label);
+  }
+  .cf-dots button.on {
+    border-top-color: var(--text);
+  }
+  .cf-side > * {
+    min-width: 0;
+  }
+  .cf-scroll {
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 28px 28px 32px;
+  }
+  .cf-pane {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    animation: cf-in 0.3s ease-out;
+  }
+  @keyframes cf-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cf-pane {
+      animation: none;
+    }
+    .cf-img {
+      transition: none;
+    }
+  }
+  .cf-pane legend,
+  .cf-legend {
+    padding: 0;
+    margin: 0 0 12px;
+    font: 400 clamp(34px, 3.2vw, 46px) / 1.04 var(--serif);
+    letter-spacing: -0.025em;
+  }
+  .cf-intro {
+    margin: 0 0 18px;
+    font: 400 15px/22px var(--sans);
+    color: var(--label);
+  }
+  .cf-intro b {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .cf-list {
+    display: grid;
+    gap: 10px;
+  }
+  .cf-opt {
+    position: relative;
+  }
+  .cf-opt input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cf-card {
+    display: grid;
+    gap: 4px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease), background 0.2s var(--ease), opacity 0.12s;
+  }
+  .cf-opt:hover .cf-card {
+    border-color: var(--line-hi);
+  }
+  /* the chosen one: a filled cell, as on the product page; no bright outline */
+  .cf-opt input:checked + .cf-card {
+    border-color: var(--line-hi);
+    background: var(--raised);
+  }
+  .cf-opt input:focus-visible + .cf-card {
+    outline: 2px solid var(--sel);
+    outline-offset: 2px;
+  }
+  /* not available yet: greyed out */
+  .cf-opt.off .cf-card {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  /* available, but for another size: full contrast; a click warns and offers to switch the arm */
+  .cf-opt.unfit .cf-card {
+    border-style: dashed;
+  }
+  .cf-opt.unfit .cf-status {
+    padding: 0;
+    border: 0;
+    color: var(--label);
+  }
+  .cf-opt.unfit .cf-status::after {
+    content: " · switch arm";
+    text-decoration: underline;
+  }
+  /* the switch-arm sheet: rises from the bottom of the panel, the stage dims behind it */
+  .cf-sheet {
+    position: fixed;
+    inset: auto 0 0 auto;
+    width: clamp(380px, 34vw, 480px);
+    max-width: 100vw;
+    margin: 0;
+    padding: 28px 28px 22px;
+    color: var(--text);
+    background: var(--surface, var(--bg));
+    border: 0;
+    border-top: 1px solid var(--line-hi);
+    box-shadow: 0 -24px 60px #000a;
+  }
+  .cf-sheet[open] {
+    animation: cf-rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .cf-sheet::backdrop {
+    background: #0b090766;
+  }
+  @keyframes cf-rise {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  .cf-sheet-eye {
+    margin: 0 0 6px;
+    font: 500 11px/16px var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+  .cf-sheet h3 {
+    margin: 0 0 8px;
+    font: 400 30px/1.08 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .cf-sheet-p {
+    margin: 0 0 18px;
+    font: 400 14px/21px var(--sans);
+    color: var(--label);
+  }
+  .cf-sheet-rows {
+    display: grid;
+    gap: 8px;
+  }
+  .cf-sheet-rows :global(button) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    text-align: left;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .cf-sheet-rows :global(button:hover),
+  .cf-sheet-rows :global(button:focus-visible) {
+    border-color: var(--text);
+    outline: 0;
+  }
+  .cf-sheet-rows :global(span) {
+    display: grid;
+    gap: 2px;
+  }
+  .cf-sheet-rows :global(span:last-child) {
+    text-align: right;
+  }
+  .cf-sheet-rows :global(b) {
+    font: 500 17px/22px var(--sans);
+  }
+  .cf-sheet-rows :global(small) {
+    white-space: nowrap;
+    font: 500 11px/16px var(--mono);
+    color: var(--label);
+  }
+  .cf-sheet-keep {
+    display: block;
+    margin: 16px auto 0;
+    padding: 6px 10px;
+    font: 500 13px/18px var(--mono);
+    color: var(--label);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .cf-sheet-keep:hover {
+    color: var(--text);
+  }
+  @media (max-width: 900px) {
+    .cf-sheet {
+      width: 100vw;
+      padding: 22px 16px 16px;
+    }
+  }
+  .cf-pic {
+    grid-template-columns: 84px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  .cf-pic > * {
+    grid-column: 2;
+  }
+  .cf-pic > .cf-thumb {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    width: 84px;
+    height: 70px;
+    object-fit: cover;
+    background: #e9e9e9;
+  }
+  .cf-pic > .cf-facts,
+  .cf-pic > .cf-points,
+  .cf-pic > .cf-more,
+  .cf-pic > .cf-needs {
+    grid-column: 1 / -1;
+  }
+  .cf-status {
+    justify-self: start;
+    padding: 1px 7px;
+    font: 500 11px/17px var(--mono);
+    color: var(--text);
+    border: 1px solid var(--line-hi);
+  }
+  .cf-status:empty {
+    display: none;
+  }
+  .cf-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font: 400 19px/24px var(--serif);
+  }
+  .cf-facts:empty {
+    display: none;
+  }
+  .cf-facts :global(span) {
+    display: grid;
+  }
+  .cf-facts :global(small) {
+    font: 500 10px/14px var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+  .cf-points {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 3px;
+    font: 400 13px/19px var(--sans);
+    color: var(--label);
+  }
+  .cf-points li::before {
+    content: "— ";
+  }
+  .cf-more {
+    justify-self: start;
+    margin-top: 6px;
+    font: 500 12px/18px var(--mono);
+    color: var(--label);
+  }
+  .cf-more:hover {
+    color: var(--text);
+  }
+  .cf-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font: 500 18px/24px var(--sans);
+  }
+  .cf-top > span,
+  .cf-price {
+    font: 500 14px/24px var(--mono);
+    white-space: nowrap;
+  }
+  .cf-rec {
+    margin-left: 10px;
+    padding: 1px 6px;
+    font: 500 11px/16px var(--mono);
+    font-style: normal;
+    color: var(--bg, #0b0907);
+    background: var(--text);
+    vertical-align: 2px;
+  }
+  .cf-note,
+  .cf-row small {
+    font: 400 14px/20px var(--sans);
+    color: var(--label);
+  }
+  .cf-left,
+  .cf-nofit {
+    font: 500 12px/18px var(--mono);
+    color: var(--label);
+  }
+  .cf-left:empty,
+  .cf-nofit:empty {
+    display: none;
+  }
+  .cf-needs {
+    display: none;
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .cf-opt input:checked + .cf-card .cf-needs {
+    display: block;
+  }
+  .cf-needs ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font: 400 13px/20px var(--sans);
+  }
+  .cf-row {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+  }
+  .cf-row b {
+    display: block;
+    font: 500 17px/23px var(--sans);
+  }
+  .cf-row small {
+    display: block;
+  }
+  .cf-chip {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50% !important;
+    box-shadow: inset 0 0 0 1.5px transparent;
+    transition: box-shadow 0.2s var(--ease);
+  }
+  .cf-chip i {
+    width: 26px;
+    height: 26px;
+    border-radius: 50% !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
+  }
+  .cf-opt input:checked + .cf-card .cf-chip {
+    box-shadow: inset 0 0 0 1.5px var(--text);
+  }
+  .cf-many .cf-card {
+    cursor: default;
+  }
+  .cf-many .cf-row {
+    grid-template-columns: 1fr;
+  }
+  .cf-qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cf-qty .cf-price {
+    margin-right: auto;
+  }
+  .cf-qty input {
+    width: 44px;
+    padding: 7px 0;
+    text-align: center;
+    font: 500 14px/20px var(--mono);
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--line-hi);
+    -moz-appearance: textfield;
+  }
+  .cf-qty input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+  }
+  .cf-q {
+    width: 34px;
+    height: 36px;
+    font: 500 16px/1 var(--mono);
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--line-hi);
+    cursor: pointer;
+  }
+  .cf-q:disabled {
+    cursor: not-allowed;
+  }
+  .cf-help {
+    margin: 14px 0 0;
+    font: 400 13px/19px var(--sans);
+    color: var(--label);
+  }
+  .cf-sum {
+    margin: 0 0 16px;
+    border-top: 1px solid var(--line);
+  }
+  .cf-sum :global(div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+    font: 400 14px/20px var(--sans);
+  }
+  .cf-sum :global(dt small) {
+    display: block;
+    color: var(--label);
+    font-size: 12px;
+  }
+  .cf-sum :global(dd) {
+    margin: 0;
+    text-align: right;
+    font: 500 14px/20px var(--mono);
+  }
+  .cf-sum :global(.cf-sum-total) {
+    padding: 16px 0;
+    border-bottom: 0;
+  }
+  .cf-sum :global(.cf-sum-total dt) {
+    font: 400 22px/28px var(--serif);
+  }
+  .cf-sum :global(.cf-sum-total dd) {
+    font: 400 32px/1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .cf-box :global(p) {
+    margin: 14px 0 0;
+  }
+  .cf-box :global(ul) {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+    font: 400 13px/19px var(--sans);
+  }
+  .cf-box :global(li span) {
+    color: var(--label);
+  }
+  .cf-link {
+    padding: 0;
+    font: inherit;
+    color: var(--label);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .cf-assure {
+    list-style: none;
+    margin: 20px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font: 400 13px/19px var(--sans);
+    color: var(--label);
+  }
+  .cf-assure li::before {
+    content: "— ";
+  }
+  .cf-invoice {
+    margin-top: 20px;
+  }
+  .cf-invoice[hidden] {
+    display: none;
+  }
+  .cf-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-top: 1px solid var(--line);
+    background: var(--surface, var(--bg));
+  }
+  .cf-total {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .cf-foot .cf-back {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .cf-total b {
+    display: block;
+    font: 400 26px/28px var(--serif);
+    letter-spacing: -0.02em;
+  }
+  .cf-total span {
+    display: block;
+    font: 500 11px/16px var(--mono);
+    color: var(--label);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cf-foot .k-btn {
+    padding: 13px 18px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .cf-foot .k-btn[hidden] {
+    display: none;
+  }
+  .cf-next {
+    border-color: var(--text);
+  }
+  /* on the review the button carries the total */
+  .cf[data-now="review"] .cf-total {
+    display: none;
+  }
+  .cf[data-now="review"] #cf-go {
+    flex: 1;
+  }
+  @media (max-width: 900px) {
+    .cf {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 38dvh minmax(0, 1fr);
+    }
+    .cf-side {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+    .cf-head {
+      padding: 10px 16px 8px;
+    }
+    .cf-scroll {
+      padding: 18px 16px 24px;
+    }
+    .cf-foot {
+      padding: 10px 16px;
+    }
+    .cf-tag {
+      right: 12px;
+      top: 12px;
+    }
+    .cf-exit {
+      left: 12px;
+      top: 12px;
+      padding: 3px 10px;
+    }
+    .cf-cap {
+      left: 12px;
+      bottom: 12px;
+      padding: 8px 12px;
+    }
+    .cf-cap b {
+      font-size: 20px;
+      line-height: 24px;
+    }
+    .cf-cap span,
+    .cf-gauge p {
+      display: none;
+    }
+    .cf-gauge,
+    .cf-adds {
+      right: 12px;
+      bottom: 12px;
+    }
+    .cf-gauge {
+      width: 46%;
+      padding: 8px 12px;
+    }
+    .cf-gauge-top b {
+      font-size: 22px;
+    }
+    .cf-adds :global(.cf-add img) {
+      display: none;
+    }
+    .cf-pane legend,
+    .cf-legend {
+      font-size: 30px;
+    }
+    .cf-total span {
+      display: none;
+    }
+  }
+</style>

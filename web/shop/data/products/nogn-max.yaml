@@ -1,0 +1,55 @@
+# Nogn, the brain board (Cam, 2026-12-16, shared notes hat-skunkworks.md §9-10): the NX hat PCB renamed
+# (rose claude/nerv-review electronics/nx-hat), a SO-DIMM 260 carrier that runs on its own or stacks on
+# Nerv. Sold with the module fitted, tested and imaged; the fitted module sets the tier: mini = Turing
+# RK1 8 GB, pro = Orin Nano 8 GB, max = Orin NX 16 GB. PRICES LOCKED (Cam, 2026-12-16, via the muni
+# session): mini $599, pro $899, max $1,699, module fitted, Nerv not included. Pro and Max are paid
+# preorders, 6-8 weeks. Mini shows its price but isn't orderable until the RK1 pin check passes; it
+# has no display output. No bare Nogn without a module. Batch size 10 (Cam, 2026-12-16).
+# Not listed: kore (on hold), nogn ultra (unbuilt). No specs yet: nothing quoted to cite.
+sku: nogn-max
+category: electronics
+order: 6
+name: Nogn Max
+family: nogn
+picker: Module
+size: { name: Max, note: "Fitted with an NVIDIA Jetson Orin NX, 16 GB." }
+line: Brain board
+summary: The computer for a robot, with the module fitted. Runs on its own or stacked on Nerv, which is separate.
+status: preorder # paid preorder through Stripe Checkout
+price: { amount: 1699, currency: USD }
+deposit_pct: 100
+lead_time_weeks: { min: 6, max: 8 } # Cam, 2026-12-16
+# batch of 10 (Cam, 2026-12-16: "Keep 10"). sold is a manual count from the Stripe Dashboard.
+batch: { number: 1, size: 10, sold: 0, shared: true }
+ships_to: [US]
+shipping_usd: null
+pitch: Nogn is the brain board. It holds a compute module, fitted, tested and imaged by us, and runs on its own or stacks on Nerv, the body board, so a robot runs without a laptop. The module you pick sets the tier. Nerv ($249) is separate and not included.
+statement: The brain, on one board.
+image_caption: A name card, not a picture.
+specs: {}
+colorways:
+  - id: standard
+    name: Name card
+    swatch: "#2a2a2a"
+    images:
+      - { src: /images/nogn/placeholder.webp, alt: "Nogn name card" }
+highlights:
+  - title: Fitted, not bring-your-own.
+    text: Nogn comes with its module fitted, tested and imaged. Mini, Pro and Max differ only in the module.
+  - title: On its own, or on Nerv.
+    text: It runs from its own power, or stacks on Nerv and runs the robot that Nerv drives.
+sources: {}
+faq:
+  - q: Does it come with Nerv?
+    a: No. Nerv, the body board that drives the motors, is $249 and sold separately. Nogn runs on its own or stacks on a Nerv.
+  - q: Can I buy Nogn yet?
+    a: Nogn Pro and Nogn Max are open as paid preorders and ship 6 to 8 weeks after you order. Nogn Mini has a price but can't be ordered until its module passes a pin check on the board.
+  - q: Can I bring my own module?
+    a: No. Nogn is only sold with the module fitted, so we can test and image it before it ships.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Carrier specified (was the NX hat)", state: done, note: "SO-DIMM 260 socket, its own power in, a link to Nerv." }
+    - { title: "Pin check for the RK1 (Mini)", state: now }
+    - { title: "Prices set", state: done, note: "Mini $599, Pro $899, Max $1,699, module fitted." }
+related: [nerv, lymb-pro]

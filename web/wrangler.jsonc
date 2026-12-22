@@ -2,13 +2,34 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "muni-web",
   "compatibility_date": "2026-10-01",
+  // MOCK (claude/shop-fold-mock): the shop's Worker (web/shop/worker) answers /api/*; everything
+  // else is static out/ (Next export + shop/dist merged by scripts/merge-shop.mjs).
+  "main": "shop/worker/index.ts",
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "muni-shop",
+      // placeholder: no D1 database has been created
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "shop/migrations"
+    }
+  ],
+  "vars": {
+    "SITE_URL": "https://muni.works",
+    "ORDERS_OPEN": "1",
+    "STRIPE_TAX": "0",
+    "INVOICES": "0"
   },
   "routes": [
     { "pattern": "muni.works", "custom_domain": true },
     { "pattern": "www.muni.works", "custom_domain": true }
+    // shop.muni.works -> muni.works 301 would go here as a custom domain + a host check in the Worker
   ]
 }

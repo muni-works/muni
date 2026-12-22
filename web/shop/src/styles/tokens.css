@@ -1,0 +1,83 @@
+/* Pilot Light, shop edition. kit.css is copied unchanged from kinepedia (src/styles/kit.css there);
+   these tokens are the one place the shop differs.
+
+   The twist: night is the default ground, not paper. Kinepedia reads as the reference on paper;
+   the shop is the workshop, on muon's warm black (frame-bootc design/agency/treatment tokens,
+   "dark"). The rules are the same: orange (--sel) only for focus and hover, never a fill; the one
+   primary button per view is ink (.k-btn.k-ink); status color only for exceptions.
+   A visitor whose system asks for light gets kinepedia's paper values. */
+:root {
+  --bg: #0b0907;
+  --surface: #15110d;
+  --raised: #1e1813;
+  --line: #2a2119;
+  /* kinepedia's night outline: muon's #4a3a2a misses 3:1 on this ground */
+  --line-hi: #8c7d69;
+  --hi: #8c7d69;
+  --text: #e8e1d2;
+  --rule: #5c5043;
+  --bar: #2a2119;
+  --bar-ink: #e8e1d2;
+  --label: #a08d70;
+  --faint: #6b5a44;
+  --sel: #ff6a00;
+  --sel-ink: #000000;
+  --warn: #d6a640;
+  --info: #5fb3cc;
+  --good: #6fb57f;
+  --stage: #d6cdbd;
+  --photo-dim: brightness(0.84);
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --gutter: clamp(16px, 4vw, 40px);
+  color-scheme: dark light;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f3eee4;
+    --surface: #fbf8f2;
+    --raised: #e9e2d5;
+    --line: #d9cfbf;
+    --line-hi: #8a7a64;
+    --hi: #8a7a64;
+    --text: #1a140e;
+    --rule: #1a140e;
+    --bar: #1a140e;
+    --bar-ink: #f3eee4;
+    --label: #655644;
+    --faint: #8a7a64;
+    --sel: #d45500;
+    --warn: #7d5c00;
+    --info: #1d6a80;
+    --good: #2e6b3c;
+  }
+}
+* {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 0 var(--gutter);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/24px var(--sans);
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--sel);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0s !important;
+  }
+}

@@ -1,0 +1,85 @@
+# Knub, the ball end (Cam 2026-12-16, names locked: knub is a round ball end, the arm's default end
+# effector, and mounts on the chuk like any tool). Design per rose claude/gryp-nub @ f6d6bab,
+# arm/tool/README.md section 1b. Every figure is proposed, derived from the design; nothing is made.
+# The design files call Lymb Pro "lymb" and Lymb Max "pro". Only the Mini ball is rendered.
+# LOCKED by Cam 2026-12-16 (rose @ d9276b0, README §1b): it mounts on the chuk; Ø64 / Ø72 / Ø84 for
+# Lymb Mini / Pro / Max; one ships in the box with every Lymb; $49 for a spare or another size.
+# Masses and payload left stay derived. Left out: cost (~$27/$13 q1/q10, est), tool swap speed.
+sku: knub
+category: tools
+order: 3
+name: Knub
+line: Ball end
+summary: A round ball end for Lymb. One comes in the box with every arm, on its chuk.
+status: in_design
+price: { amount: 49, currency: USD }
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+pitch: Knub is a hollow ball, one PA12 print, sized to each arm. It mounts on the chuk like any tool, so the chuk stays the one end on every Lymb. It's passive, with no contacts, so the chuk keeps its 48 V and CAN off while the arm wears it. Knub is in design, and nothing has been made.
+statement: A ball, not a hand.
+image_caption: The Lymb Mini ball on its chuk.
+figures_note: Figures from the CAD, in PA12. Nothing has been made or measured. Payload left is each arm's published figure, continuous and straight out, less the ball; the design files call Lymb Pro "lymb" and Lymb Max "pro".
+stats:
+  - { spec: dia_mini_mm, words: "ball for Lymb Mini" }
+  - { spec: dia_pro_mm, words: "ball for Lymb Pro" }
+  - { spec: dia_max_mm, words: "ball for Lymb Max" }
+specs:
+  dia_mini_mm:
+    - { value: 64, unit: mm, label: "Ball for Lymb Mini, diameter", kind: derived, source: rose_tool_readme, quote: "**Size per arm:** mini Ø64" }
+  dia_pro_mm:
+    - { value: 72, unit: mm, label: "Ball for Lymb Pro, diameter", kind: derived, source: rose_tool_readme, quote: "lymb Ø72, pro Ø84." }
+  dia_max_mm:
+    - { value: 84, unit: mm, label: "Ball for Lymb Max, diameter", kind: derived, source: rose_tool_readme, quote: "lymb Ø72, pro Ø84." }
+  mass_mini_g:
+    - { value: 32, unit: g, label: "Ball for Lymb Mini, mass", kind: derived, source: rose_tool_numbers_v3, quote: "mini  Ø64   32 g (geometry, PA12 1.01)" }
+  mass_pro_g:
+    - { value: 39, unit: g, label: "Ball for Lymb Pro, mass", kind: derived, source: rose_tool_numbers_v3, quote: "lymb  Ø72   39 g (geometry, PA12 1.01)" }
+  mass_max_g:
+    - { value: 49, unit: g, label: "Ball for Lymb Max, mass", kind: derived, source: rose_tool_numbers_v3, quote: "pro   Ø84   49 g (geometry, PA12 1.01)" }
+  left_mini_kg:
+    - { value: 0.57, unit: kg, label: "Payload left on Lymb Mini, with Knub", kind: derived, source: rose_tool_numbers_v3, quote: "mini    0.60         0.60      0.57 (32g)           0.03             0.20" }
+  left_pro_kg:
+    - { value: 0.96, unit: kg, label: "Payload left on Lymb Pro, with Knub", kind: derived, source: rose_tool_numbers_v3, quote: "lymb    1.00         1.00      0.96 (39g)           0.43             0.60" }
+  left_max_kg:
+    - { value: 2.95, unit: kg, label: "Payload left on Lymb Max, with Knub", kind: derived, source: rose_tool_numbers_v3, quote: "pro     3.00         3.00      2.95 (49g)           2.43             2.60" }
+colorways:
+  - id: standard
+    name: Standard
+    swatch: "#7aa0c8"
+    images:
+      - { src: /images/knub/iso.webp, alt: "Knub, the Lymb Mini ball locked on its chuk" }
+highlights:
+  - title: A ball, not a hand.
+    text: Where a hand would be, a round end. One size for each arm, 64, 72 and 84 mm across.
+  - title: On the chuk, like any tool.
+    text: Knub uses the same tool plate as Gryp, so the chuk is the one end on every arm and there's no second end cap to keep in step.
+  - title: No power at the face.
+    text: Knub has no contacts, so the chuk's enable never closes and its 48 V and CAN stay off while the arm wears it.
+sources:
+  rose_tool_numbers_v3:
+    ref: "rose @ 04d00bd (branch claude/gryp-nub), arm/tool/numbers.txt (chuk v3 tool plate)"
+    type: design
+    retrieved: 2026-12-18
+  rose_tool_readme:
+    ref: "rose @ d9276b0, arm/tool/README.md"
+    type: design
+    retrieved: 2026-12-16
+faq:
+  - q: What's the difference between knub and chuk?
+    a: Chuk is the tool changer at the end of every Lymb. Knub is the ball end that mounts on it when no tool is on.
+  - q: Does it come with Lymb?
+    a: Yes. Every Lymb ships with the Knub sized for it. A spare, or another size, is $49.
+  - q: Which size do I need?
+    a: The one for your arm. Lymb Mini takes the 64 mm ball, Lymb Pro the 72 mm and Lymb Max the 84 mm.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Drawn for every arm", state: done, note: "Three ball sizes on the chuk tool plate; the Mini ball rendered." }
+    - { title: "Mount and sizes locked", state: done, note: "On the chuk like any tool; 64, 72 and 84 mm." }
+    - { title: "Design for review", state: now, note: "Drawn and worked out; with Cam for review. Nothing is fab-ready." }
+    - { title: "Measurements, bayonet detent and contact board", state: next, note: "Measure the motors in hand, model the lock's detent, design the contact strip's board." }
+    - { title: "First print", state: next }
+fits: [lymb-mini, lymb-pro, lymb-max] # one size per arm; a spare comes sized to the arm it is ordered with
+related: [chuk, gryp, lymb-pro]

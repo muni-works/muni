@@ -1,0 +1,35 @@
+---
+// Where Stripe Checkout sends a buyer after paying. Static: Stripe has already emailed the receipt.
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL } from "../lib/products";
+---
+
+<Base title="Thank you" description="Your order is in.">
+  <section class="ty">
+    <p class="k-lbl">Order placed</p>
+    <h1 class="ty-tt">It's yours.</h1>
+    <p class="ty-lede">
+      Your receipt is on its way from Stripe. Your order ships within the lead time on its page, and we'll email you the
+      tracking number the day it leaves the bench.
+    </p>
+    <p class="k-lbl">Questions: <a class="k-a" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
+    <p><a class="k-btn" href="/products/">Back to the shop</a></p>
+  </section>
+</Base>
+
+<style>
+  .ty {
+    max-width: 640px;
+    padding: 64px 0;
+  }
+  .ty-tt {
+    margin: 6px 0 16px;
+    font: 400 clamp(56px, 10vw, 104px) / 0.95 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .ty-lede {
+    margin: 0 0 24px;
+    font: 400 19px/29px var(--sans);
+    color: var(--label);
+  }
+</style>

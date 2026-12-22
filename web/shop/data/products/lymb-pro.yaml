@@ -1,0 +1,379 @@
+# Sizes (Cam, 2026-12-16, "lymb is mini/pro/max"): Lymb Mini, Lymb Pro (the design files' "lymb", $2,999) and
+# Lymb Max (the design files' "lymb pro", twin shoulder, $3,999). Source quotes keep the files' own names.
+# Lymb Pro, the six-axis table arm. Every spec is a claim with a source and an exact quote, under
+# kinepedia's rules (CONTRIBUTING.md there), so kinepedia can list this page like any vendor's.
+# Frame: the kit (Cam, 2026-12-16, "Kit, elbow out"; rose @ 56d2367, arm/V10.9.md "DECIDED 2026-12-16"):
+# laser-cut 6061 plate joints on 6061 tube, bolted, cable inside. Billet "bones" is no longer the frame.
+# Figures are the skinned kit model with the nub (kind modelled). Sold skinned only (Cam, 2026-12-16): the bare frame is not for sale. The 1.0 kg payload is
+# the published rating. Must not claim: payload in any pose but straight out (J3 is an RS04 since 2026-12-18, 4.79 kg with the
+# forearm sideways), sag (old plate model), centerline / no-offset (bones joints are single-sided),
+# anything built or measured. Ranges are the skin-limited ones (skin_clash.py). The chuk (the tool
+# changer base on every arm) is part of the arm, not a product. (Knub is the K1-style ball end.)
+# When a built arm is measured, add `kind: measured` claims beside these; don't overwrite them.
+sku: lymb-pro
+head: true # the family page opens on this size
+category: robots
+order: 1
+name: Lymb Pro
+family: lymb # Lymb Mini, Lymb Pro and Lymb Max are sizes of this page
+size: { name: Pro, note: "766 mm reach. 1.0 kg straight out, at the flange." }
+line: Six-axis table arm
+summary: The arm we designed for our humanoid, made for your bench.
+status: preorder # preorder | in_stock | sold_out
+price:
+  amount: 2999
+  currency: USD
+# decided by Cam 2026-12-16: $2,999 (lymb-line-brief, LOCKED), 1.0 kg published payload at the flange.
+# Paid in full at checkout; shipping included in the US (Cam, 2026-12-16).
+deposit_pct: 100
+lead_time_weeks: { min: 6, max: 8 } # Cam, 2026-12-16: "orders will ship 6-8 weeks after purchase"
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 5, sold: 0, next_size: 10 }
+ships_to: [US]
+shipping_usd: 0
+# the sales copy: facts only, from the design notes cited below
+pitch: Six RobStride joints, 766 mm of reach and not one cable on the outside. Lymb Pro is the arm from Rose, our humanoid, standing on a desk pedestal. Bolt it down and make it move.
+statement: "Humanoid arm: On your bench"
+image_caption: The frame under the skin is now laser-cut plate and tube; skinned, the arm looks the same, and the last picture shows the earlier billet frame. The close-ups and the white pictures show the skin on the earlier fork frame.
+figures_note: Figures from the design model of the skinned arm on its laser-cut frame, with the nub fitted; small numbers link to the sources.
+specs:
+  dof:
+    - value: 6
+      unit: joints
+      kind: derived
+      source: rose_arm_v10
+      quote: "J1 yaw (RS04), J2 pitch (RS04), J3 upper-arm roll (RS02), J4 elbow (RS04), J6 wrist pitch (RS02), J7 tool roll (RS00)"
+      note: counted from the v10 joint order
+  reach_mm:
+    - value: 766
+      unit: mm
+      label: Reach, J2 to jaw tips
+      kind: modelled
+      source: rose_arm_proreach
+      quote: "Lymb Pro reach (modelled, nub): J2 to the chuk flange 625 mm; to gryp's jaw tips 766 mm; to the Ø72 knub's tip 691 mm. This replaces the old 734 mm figure."
+  payload_kg:
+    # the published rating (Cam, 2026-12-16), set below the model's hold for headroom
+    - value: 1.0
+      unit: kg
+      label: Payload, straight out, at the flange
+      kind: derived
+      source: rose_arm_proj3
+      quote: "Pro 9.83 kg, 1.58 kg payload."
+      note: published rating, below the modelled 1.58 kg continuous hold at J2 (skinned, with the nub); continuous, straight out, at the flange (a tool comes out of it)
+    - value: 1.58
+      unit: kg
+      label: Modelled continuous hold at J2, straight out, with the nub
+      kind: modelled
+      source: rose_arm_proj3
+      quote: "Pro 9.83 kg, 1.58 kg payload."
+  mass_kg:
+    - value: 9.83
+      unit: kg
+      label: Arm mass, skinned, with the nub
+      kind: modelled
+      source: rose_arm_proj3
+      quote: "Pro 9.83 kg, 1.58 kg payload."
+  repeatability_mm: []
+# per joint, v10 order (Rose repo, arm/V10.md); ranges where the design notes give them
+joints:
+  - { id: J1, name: Base yaw, actuator: RobStride RS04 }
+  - { id: J2, name: Shoulder pitch, actuator: RobStride RS04, range: "-175° to 0°" }
+  - { id: J3, name: Upper-arm roll, actuator: RobStride RS04, range: "±180°" }
+  - { id: J4, name: Elbow, actuator: RobStride RS04, range: "±100°" }
+  - { id: J6, name: Wrist pitch, actuator: RobStride RS02, range: "±70°" }
+  - { id: J7, name: Tool roll, actuator: RobStride RS00 }
+# the joints table is the one place the motors are written: the Actuators counts and the motors chapter are made
+# from it (src/lib/products.ts), and the build checks it against the baked 3D scene (scripts/validate.ts)
+joints_sources:
+  - { source: rose_arm_v10, quote: "J1 yaw (RS04), J2 pitch (RS04), J3 upper-arm roll (RS02), J4 elbow (RS04), J6 wrist pitch (RS02), J7 tool roll (RS00)" }
+  - { source: rose_arm_proj3, quote: "Pro J3 = RS04" }
+  - { source: rose_arm_proj3, quote: "Ranges: J2 −175..0, J4 ±100, J6 ±70. Watertight; coverage clean. Reach unchanged: 625 / 766 / 691 mm." }
+  - { source: rose_arm_v10, quote: "J3 ±180" }
+actuators: [RobStride RS04, RobStride RS02, RobStride RS00]
+# RobStride's published numbers for each actuator model (the vendor pages, as Kinepedia reads them)
+actuator_specs:
+  RobStride RS04:
+    peak_torque_nm: { value: 120, unit: N·m, source: robstride_rs04, quote: "Peak Torque 120N.m" }
+    rated_torque_nm: { value: 40, unit: N·m, source: robstride_rs04, quote: "Rated Torque 40N.m" }
+    mass_g: { value: 1420, unit: g, source: robstride_rs04, quote: "Weight 1420g ± 20g" }
+  RobStride RS02:
+    peak_torque_nm: { value: 17, unit: N·m, source: robstride_rs02, quote: "Peak Torque 17N.m" }
+    rated_torque_nm: { value: 6, unit: N·m, source: robstride_rs02, quote: "Rated Torque 6N.m" }
+    mass_g: { value: 405, unit: g, source: robstride_rs02, quote: "Weight 405g ± 5g" }
+  RobStride RS00:
+    peak_torque_nm: { value: 14, unit: N·m, source: robstride_rs00, quote: "Peak Load 14N.m" }
+    rated_torque_nm: { value: 5, unit: N·m, source: robstride_rs00, quote: "Rated Load 5N.m" }
+    mass_g: { value: 310, unit: g, source: robstride_rs00, quote: "Weight 310g ± 10g" }
+# the datasheet: panels of rows. `spec:` shows that spec's first claim; other rows carry their own
+# value, source and exact quote. A row with no value shows the muted dot.
+datasheet:
+  - title: Arm
+    rows:
+      - { spec: dof }
+      - { spec: reach_mm }
+      - { spec: payload_kg }
+      - { spec: mass_kg }
+      - { spec: repeatability_mm }
+  - title: Geometry
+    rows:
+      - { label: Upper arm, value: 300, unit: mm, kind: derived, source: rose_arm_v10, quote: "| upper / fore | 260 / 220 mm | 300 / 200 mm |" }
+      - { label: Forearm, value: 200, unit: mm, kind: derived, source: rose_arm_v10, quote: "| upper / fore | 260 / 220 mm | 300 / 200 mm |" }
+      - { label: Shoulder height over the table, value: 177, unit: mm, kind: derived, source: rose_arm_v102, quote: "J2 now sits at 177 mm over the table, down from 200." }
+      - { label: Foot diameter, value: 170, unit: mm, kind: derived, source: rose_arm_v104, quote: "The foot shrank from Ø180 to Ø170 (r 85, bolts on r 72)" }
+      - { label: Foot bolt circle, value: 144, unit: mm, kind: derived, source: rose_arm_v104, quote: "The foot shrank from Ø180 to Ø170 (r 85, bolts on r 72)", note: "twice r 72" }
+  - title: Continuous holds, straight out (skinned, with the nub)
+    rows:
+      - { label: "Shoulder (J2), with the nub", value: 1.58, unit: kg, kind: modelled, source: rose_arm_proj3, quote: "Pro 9.83 kg, 1.58 kg payload." }
+      - { label: "Elbow (J4), with the nub", value: 5.66, unit: kg, kind: modelled, source: rose_arm_proj3, quote: "J2 binds; was 1.85), J4 5.66 / J6 2.67 / J3 4.79 kg." }
+      - { label: "Wrist (J6), with the nub", value: 2.67, unit: kg, kind: modelled, source: rose_arm_proj3, quote: "J2 binds; was 1.85), J4 5.66 / J6 2.67 / J3 4.79 kg." }
+      - { label: "Upper-arm roll (J3), forearm out level to the side", value: 4.79, unit: kg, kind: modelled, source: rose_arm_proj3, quote: "J2 binds; was 1.85), J4 5.66 / J6 2.67 / J3 4.79 kg." }
+  - title: Actuators
+    rows:
+      - { counts: joints } # one row per actuator model, counted from the joints table
+      - { label: "Peak torque, shoulder and elbow", value: 120, unit: N·m, kind: claimed, source: robstride_rs04, quote: "Peak Torque 120N.m" }
+      - { label: Rated voltage, value: 48, unit: V, kind: claimed, source: robstride_rs04, quote: "Rated Voltage 48V" }
+  - title: Construction
+    rows:
+      - { label: "Frame, under the skin", value: "Laser-cut 6061 plate joints on 6061 tube, bolted", kind: derived, source: rose_arm_kit, quote: '3/16" (.190") 6061 plates', note: "from the shoulder out" }
+      - { label: Base and foot, value: "Laser-cut 5052 aluminum plate", kind: derived, source: rose_arm_v109, quote: "| base, foot, turret, pedestal | SCS laser, as v10.8 |" }
+      - { label: Skin, value: "MJF PA12, internally ribbed", kind: derived, source: rose_arm_v104, quote: "from 1.2 to 0.9 mm MJF PA12 with internal ribs" }
+      - { label: Cable routing, value: "Inside the tubes", kind: derived, source: rose_arm_v109, quote: "it runs inside the tubes" }
+# the two colorways in the Rose repo's arm/V10.8.md; images are renders cropped from arm/render/ there
+colorways:
+  - id: black
+    name: Black
+    swatch: "#121213"
+    note: Black links, black-anodized aluminum drums
+    images:
+      - { src: /images/lymb/black-banner.webp, alt: "Lymb Pro in black on a desk, with its name behind it" }
+      - { src: /images/lymb/bones-black.webp, alt: "Lymb Pro in black, skinned, on a desk" }
+      - { src: /images/lymb/black-elbow.webp, alt: "Lymb Pro in black, the elbow drum and upper arm" }
+      - { src: /images/lymb/black-wrist.webp, alt: "Lymb Pro in black, wrist and tool flange, with a gripper fitted" }
+      - { src: /images/lymb/rose-bones.webp, alt: "two skinned Lymb Pro arms as the arms of Rose, Municipal Robotics' humanoid" }
+      - { src: /images/lymb-mini/line-bones.webp, alt: "Lymb Mini, Lymb Pro and Lymb Max without skins, on the earlier billet frame" }
+  - id: white
+    name: White
+    swatch: "#ECECE9"
+    note: White links, black joints and drums
+    images:
+      - { src: /images/lymb/white-banner.webp, alt: "Lymb Pro in white on a desk, with its name behind it" }
+      - { src: /images/lymb/white-34.webp, alt: "Lymb Pro in white, three-quarter view" }
+      - { src: /images/lymb/white-elbow.webp, alt: "Lymb Pro in white, the elbow drum and upper arm" }
+      - { src: /images/lymb/white-wrist.webp, alt: "Lymb Pro in white, wrist and tool flange, with a gripper fitted" }
+      - { src: /images/lymb/white-rose.webp, alt: "two Lymb Pro arms in white as the arms of Rose, Municipal Robotics' humanoid (the earlier fork frame)" }
+      - { src: /images/lymb-mini/line-bones.webp, alt: "Lymb Mini, Lymb Pro and Lymb Max without skins, on the earlier billet frame" }
+# what the design does, from the Rose repo's arm/README.md
+highlights:
+  - title: A frame you can fix.
+    stage: { view: [-62, 16] }
+    text: Laser-cut aluminum plate bolted to each motor, aluminum tube between them. Nothing exotic, nothing glued. Under the skin, that's the whole frame.
+  - title: Reach your whole bench.
+    stage: { view: [-35, 30], reach: true, tool: gryp }
+    text: 766 mm from the shoulder to the tips of Gryp's jaws. Bolt it down once and it covers the bench around it, shown here to scale beside a mug.
+  - title: Nothing to catch.
+    image: 3
+    stage: { view: [-118, 10] }
+    text: Every cable runs inside the tubes. No loops to snag on parts, fixtures or you, and nothing to wear through as it moves.
+  - title: Motors you can order anywhere.
+    image: 1
+    stage: { view: [12, 14], joints: { J1: 10, J2: -62, J4: 95, J6: -35 }, explode: true }
+    text: "Every joint is a standard RobStride actuator. {motors}. If one ever needs replacing, you order the same part."
+  - title: Change tools in a twist.
+    stage: { view: [-70, 12], joints: { J1: 25, J4: 100 }, tool: gryp }
+    text: The chuk at the wrist locks a tool on with an eighth of a turn. Power and CAN pass through the lock, so a new tool needs no cable run down the arm.
+  - title: Use them as a pair.
+    stage: { view: [-100, 12], joints: { J1: 0, J2: -75, J3: 0, J4: 100, J6: -25 }, tool: gryp, scene: pair }
+    text: Put two on one bench. One holds the part out, the other works on it.
+  - title: Built for our humanoid.
+    image: 4
+    stage: { view: [40, 10], scene: rose }
+    text: It's the arm of Rose, our humanoid. The same design that has to work on a robot is the one on your bench, on a pedestal instead of a shoulder.
+sources:
+  rose_arm_proj3:
+    ref: "rose @ a2ccd6d (main), arm/V10.9.md, 'Neck T-nuts, Pro J3 = RS04' and 'Face-to-wall corner joint' sections"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_proreach:
+    ref: "rose @ b324117 (branch claude/lymb-mini, PR #3), arm/V10.9.md, the Lymb Pro reach line"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_readme:
+    url: https://github.com/muni-works/rose/blob/22962da/arm/README.md
+    type: vendor
+    retrieved: 2026-12-16
+  rose_arm_v10:
+    url: https://github.com/muni-works/rose/blob/22962da/arm/V10.md
+    type: vendor
+    retrieved: 2026-12-16
+  rose_arm_v104:
+    url: https://github.com/muni-works/rose/blob/22962da/arm/V10.4.md
+    type: vendor
+    retrieved: 2026-12-16
+  rose_arm_tulip:
+    ref: "rose @ a6b48d6 (branch claude/lymb-mini), arm/V10.9.md, 'tool end, cap rings' section"
+    type: design
+    retrieved: 2026-12-17
+  rose_arm_thermal:
+    ref: "rose @ 83ea53f (branch claude/lymb-mini), arm/V10.9.md, 'Thermal tables regenerated on the kit frame' section"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_v102:
+    ref: "rose @ 83ea53f (branch claude/lymb-mini), arm/V10.2.md, 'Desk tube'"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_sleek:
+    ref: "rose @ cff098d (branch claude/lymb-mini), arm/V10.9.md, 'B - small stepped drums, round links' section"
+    type: design
+    retrieved: 2026-12-17
+  rose_arm_kit:
+    ref: "rose @ 56d2367, arm/V10.9.md"
+    type: design
+    retrieved: 2026-12-16
+  rose_arm_v109:
+    ref: "rose @ 461a439, arm/V10.9.md"
+    type: design
+    retrieved: 2026-12-16
+  rose_arm_v108:
+    url: https://github.com/muni-works/rose/blob/22962da/arm/V10.8.md
+    type: vendor
+    retrieved: 2026-12-16
+  robstride_rs04:
+    url: https://www.robstride.com/products/robStride04
+    type: vendor
+    retrieved: 2026-11-29
+  robstride_rs02:
+    url: https://robstride.com/products/robStride02
+    type: vendor
+    retrieved: 2026-11-29
+  robstride_rs00:
+    url: https://www.robstride.com/products/robStride00
+    type: vendor
+    retrieved: 2026-11-29
+# the design notes behind this page, all public in the Rose repo
+documents:
+  - { title: "Arm design notes (README)", url: "https://github.com/muni-works/rose/blob/22962da/arm/README.md", note: "cable routing, how to run the checks (written for the earlier fork frame)" }
+  - { title: "v10: joint order and holds", url: "https://github.com/muni-works/rose/blob/22962da/arm/V10.md", note: "why the roll moved to the upper arm, and its limits" }
+  - { title: "v10.8: drums, cooling, colorways", url: "https://github.com/muni-works/rose/blob/22962da/arm/V10.8.md", note: "drums, cooling and colorways; the skin" }
+  - { title: "Source, CAD and fab scripts", url: "https://github.com/muni-works/rose/tree/22962da/arm", note: "Python generators and loon files" }
+faq:
+  - q: Can I buy it without the skin?
+    a: No. Every Lymb comes skinned. The aluminum frame underneath, laser-cut plate joints and tube, is how we build it, in the USA, not a version we sell.
+  - q: Where do you ship?
+    a: Anywhere in the United States, crated and insured, with shipping included.
+  - q: Is it the same arm as Rose's?
+    a: Yes. The same part is the arm of Rose, our humanoid.
+  - q: Does it come with a gripper?
+    a: No. Lymb Pro ends in its chuk, ready for a tool. Gryp, our gripper, is sold on its own, and the gripper in the pictures isn't included. The 1.0 kg payload is at the flange, so a tool's mass comes out of it.
+  - q: Black or white?
+    a: Black is black links and black-anodized aluminum drums. White is white links with black joints and drums. Same arm, same price.
+# The configurator's setup steps after size and color (Cam, 2026-12-16): end tool, controller, extras.
+# Knub comes in the box; Gryp ships with the arm (orderable here though its own page isn't for sale);
+# Gryp Mini is priced but not orderable until drawn. Nerv is optional but recommended (Nogn, the brain board, joins when it's priced) ("we should
+# strongly encourage it in the configurator"); the no-Nerv list is from rose arm/V10.9.md @ 3633044,
+# "In the box, and what you need to run it" (derived, nothing measured on a Lymb).
+configure:
+  main_show:
+    - { spec: reach_mm, label: Reach }
+    - { spec: payload_kg, label: Payload }
+    - { spec: mass_kg, label: Arm mass }
+  basis: { lymb-mini: 0.5, lymb-pro: 1.0, lymb-max: 3.0 }
+  basis_source: "published payload: Mini 0.5 kg, Pro 1.0 kg and Max 3 kg (their payload_kg)"
+  targets: []
+  steps:
+    - id: end
+      name: End
+      title: What should it hold?
+      pick: one
+      intro: What the arm holds. Tools lock onto the chuk with a quarter-turn.
+      default: knub
+      options:
+        - sku: knub
+          included: true
+          name: Knub
+          note: The ball end, sized to your arm. In the box.
+          show: [{ spec: "dia_<size>_mm", label: Ball }, { spec: "mass_<size>_g", label: Mass }, { spec: "left_<size>_kg", label: Payload left }]
+          points: ["A hollow ball, one PA12 print", "Passive: no contacts, so the chuk's 48 V and CAN stay off"]
+        - sku: gryp
+          orderable: true
+          note: Two-finger gripper. Ships with your arm.
+          show: [{ spec: opening_mm, label: Opens to }, { spec: mass_g, label: Mass }, { spec: "left_<size>_kg", label: Payload left }]
+          points: ["Locks onto the chuk with a quarter-turn", "48 V and CAN through the chuk, so no cable of its own"]
+        - sku: gryp-mini
+          note: A smaller two-finger gripper, for Lymb Mini.
+          show: [{ spec: opening_mm, label: Opens to }, { spec: mass_g, label: Mass }, { spec: "left_<size>_kg", label: Payload left }]
+          points: ["Same motor in the same round wrist as Gryp", "48 V and CAN through the chuk"]
+    - id: brain
+      name: Controller
+      title: Add the controller.
+      pick: one
+      default: nerv
+      recommend: nerv
+      why: "Nerv is designed to power the motors up gently, take the energy they push back when they brake, and cut motor power from an e-stop input or a hardware watchdog. It isn't safety-rated." # nerv.yaml pitch and highlights
+      options:
+        - sku: nerv
+          name: Nerv
+          note: The board that powers and drives the arm. Bring your own computer over USB-C or Ethernet.
+          points:
+            - "Designed to power the motors up gently"
+            - "A resistor to take braking energy"
+            - "An e-stop input and a hardware watchdog, designed to cut motor power"
+            - "Runs from a 2S to 12S battery or supply"
+            - "Not safety-rated"
+        - none: true
+          name: No controller
+          note: Skip Nerv if this arm replaces a Rose limb or you have your own controller.
+          needs:
+            - "A USB-to-CAN adapter, classic CAN at 1 Mbit/s"
+            - "A 48 V DC supply, 600 W"
+            - "A supply that sinks current, or a 3 to 10 Ω, 50 W+ bleed resistor for braking energy"
+            - "A hardware e-stop that cuts the 48 V to the motors"
+            - "Your own controller software, or the open arm software on a computer"
+            - "Without Nerv there's no hardware watchdog, and a software stop is not a safety stop."
+          needs_source: "rose @ 3633044, arm/V10.9.md, In the box, and what you need to run it"
+    # Cam 2026-12-17: Nogn can be ordered with a Lymb without Nerv ("Yes").
+    - id: nogn
+      name: Brain
+      title: Give it a brain?
+      pick: one
+      intro: Optional. Nogn is the onboard computer, with its module fitted, so the arm runs without a laptop. It stacks on Nerv.
+      default: none
+      options:
+        - { none: true, name: No brain, note: "Run the arm from your own computer, over USB-C or Ethernet to Nerv." }
+        - sku: nogn-pro
+          note: Fitted with an NVIDIA Jetson Orin Nano, 8 GB.
+          points: ["Module fitted, tested and imaged by us", "Runs on its own or stacked on Nerv", "Ships with your arm"]
+        - sku: nogn-max
+          note: Fitted with an NVIDIA Jetson Orin NX, 16 GB.
+          points: ["Module fitted, tested and imaged by us", "Runs on its own or stacked on Nerv", "Ships with your arm"]
+        - sku: nogn-mini
+          note: Fitted with a Turing RK1, 8 GB.
+          points: ["No display output", "Module fitted, tested and imaged by us", "Waiting on a pin check of the module on the board"]
+    - id: extras
+      name: Extras
+      title: Anything extra?
+      pick: many
+      options:
+        - sku: knub
+          orderable: true
+          name: Spare Knub
+          note: Another ball end, sized to your arm.
+          max: 3
+          show: [{ spec: "dia_<size>_mm", label: Ball }, { spec: "mass_<size>_g", label: Mass }]
+in_box:
+  - { name: "The arm, skinned", image: /images/lymb/bones-black.webp, note: "Six joints, with the chuk on the wrist, ready for a tool." }
+  - { name: "Knub", sku: knub, image: /images/knub/iso.webp, note: "The 72 mm ball end, on the chuk, for when no tool is fitted." }
+  - { name: "Gryp", sku: gryp, included: false, image: /images/gryp/wrist-alone-closed.webp, note: "The gripper. Twists onto the chuk." }
+  - { name: "Gryp Mini", sku: gryp-mini, included: false, image: /images/gryp-mini/wrist-alone.webp, note: "The smaller gripper, same chuk." }
+  - { name: "Nerv", sku: nerv, included: false, image: /images/nerv/board-3d.webp, note: "The limb controller. Or bring your own controller and power supply." }
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "Design, v10.8", state: done, note: "Drawn and checked in the model: reach, holds, cooling." }
+    - { title: "Motors for arm #1 ordered", state: done }
+    - { title: "Frame redesigned: laser-cut plate joints and tube", state: done, note: "One laser house cuts all the metal; one print house makes the skin." }
+    - { title: "Cut files for the frame, then quotes", state: now }
+    - { title: "Bench the motor bearings under one-sided load", state: next }
+    - { title: "First measurements on a built arm", state: next, note: "Payload, sag and repeatability, published here when they exist." }
+    - { title: "First arms ship", state: next }
+related: [gryp, chuk, nerv]

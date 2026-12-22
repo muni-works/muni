@@ -1,0 +1,6 @@
+# Local secrets for `npx wrangler dev --local`: copy to .dev.vars (ignored by git).
+# Cloudflare's published Turnstile test secret: always passes. Never a real key here.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+SITE_URL=http://localhost:8787
+# only when orders open (ORDERS_OPEN=1): a Stripe test key
+# STRIPE_SECRET_KEY=sk_test_your_key_here

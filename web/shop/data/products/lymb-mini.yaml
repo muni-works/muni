@@ -1,0 +1,158 @@
+# Sizes (Cam, 2026-12-16, "lymb is mini/pro/max"): Lymb Mini, Lymb Pro (the design files' "lymb", $2,999) and
+# Lymb Max (the design files' "lymb pro", twin shoulder, $3,999). Source quotes keep the files' own names.
+# Lymb Mini, the compact six-axis arm. Price and motor set LOCKED by Cam 2026-12-16
+# (lymb-line-brief-for-shop.md in the shop's session notes). Frame: the kit (Cam, 2026-12-16, "Kit, elbow
+# out"): laser-cut 6061 plate joints on 6061 tube; upper arm / forearm now 220 / 150 mm. Sold skinned only
+# (Cam). Mass and holds are the skinned kit model with the nub (rose @ 56d2367, arm/V10.9.md): 4.55 kg,
+# superseded by the skin re-tune (rose @ 11888d8, "Mini skin re-tuned"): 4.57 kg, holds 0.65 / 0.65 / 0.66,
+# ranges J2 -130..20, J4 ±115, J6 ±105, now publishable (skin-limited).
+# 2026-12-18: thermal tables regenerated on the kit frame (rose @ 83ea53f): the Mini models 0.49 kg straight out
+# (J4 binds). Cam, 2026-12-18: "leave the RS00 and just claim 0.5kg. we'll measure after building anyway."
+# Published payload 0.5 kg (rose @ a0f6d87). Reach from the full model (rose @ 30c1d25).
+# Must not claim: measured or tested, ship dates, repeatability, speed, safety ratings.
+sku: lymb-mini
+category: robots
+order: 2
+name: Lymb Mini
+family: lymb
+size: { name: Mini, note: "Bench scale. 0.5 kg payload." }
+line: Compact six-axis arm
+summary: The Lymb design, sized for a small bench.
+status: preorder # paid preorder through Stripe Checkout
+price:
+  amount: 1999
+  currency: USD
+deposit_pct: null
+lead_time_weeks: { min: 6, max: 8 } # Cam, 2026-12-16: "orders will ship 6-8 weeks after purchase"
+# batches (Cam, 2026-12-16, marketing-plan.md §9). sold is a manual count from the Stripe Dashboard;
+# when it reaches size the page shows the next batch. Shown only while the product is for sale.
+batch: { number: 1, size: 5, sold: 0, next_size: 10 }
+ships_to: [US]
+shipping_usd: 0
+pitch: The same frame, joint order and internal cabling as Lymb Pro, at a smaller scale. A twin RS02 shoulder, an RS00 elbow, and EduLite 05 actuators at the base, upper-arm roll, wrist and tool. It carries 0.5 kg, continuous, straight out, at the flange.
+statement: "Humanoid arm: Bench scale"
+image_caption: The Mini on its own, beside Lymb Pro, then the whole line with and without skins. The frame under the skin is now laser-cut plate and tube, so the bare-frame picture shows the earlier billet design; the white line picture is the earlier fork design.
+figures_note: Figures from the design model of the skinned Mini on its laser-cut frame, with the nub fitted.
+specs:
+  payload_kg:
+    - value: 0.5
+      unit: kg
+      label: Payload, straight out, at the flange
+      kind: derived
+      source: rose_arm_minipay
+      quote: "Lymb mini payload straight out at the flange, continuous, skinned, with the nub: 0.5 kg claimed (modelled 0.49 kg, J4 binds; to be measured on the built arm)."
+      note: published payload; the model of the skinned Mini holds 0.49 kg continuous, straight out, with the nub
+    - value: 0.49
+      unit: kg
+      label: Modelled continuous hold, straight out, with the nub
+      kind: modelled
+      source: rose_arm_thermal
+      quote: "Lymb mini continuous holds, skinned, nub: J2 0.50 / J4 0.49 / J6 0.72 kg (modelled; J4 binds, payload straight out 0.49 kg, was 0.64)."
+  reach_mm:
+    - value: 590
+      unit: mm
+      label: Reach, J2 to Gryp Mini's jaw tips
+      kind: modelled
+      source: rose_arm_maxfig
+      quote: "Lymb mini reach (full model): J2 to the chuk flange 467 mm; to gryp mini's jaw tips 590 mm; to the Ø64 knub's tip 525 mm."
+  mass_kg:
+    - value: 4.58
+      unit: kg
+      label: Arm mass, skinned, with the nub
+      kind: modelled
+      source: rose_arm_tulip
+      quote: "coverage as before (6 lymb points the ray test misreads are inside the collar, checked exactly); mass mini 4.58 kg, lymb 8.59 kg (modelled)."
+datasheet:
+  - title: Design figures
+    rows:
+      - { spec: mass_kg }
+      - { spec: reach_mm }
+      - { label: "Reach, J2 to the chuk flange", value: 467, unit: mm, kind: modelled, source: rose_arm_maxfig, quote: "Lymb mini reach (full model): J2 to the chuk flange 467 mm; to gryp mini's jaw tips 590 mm; to the Ø64 knub's tip 525 mm." }
+  - title: Continuous holds, straight out (skinned, with the nub)
+    rows:
+      - { label: "Shoulder (J2), with the nub", value: 0.50, unit: kg, kind: modelled, source: rose_arm_thermal, quote: "Lymb mini continuous holds, skinned, nub: J2 0.50 / J4 0.49 / J6 0.72 kg (modelled; J4 binds, payload straight out 0.49 kg, was 0.64)." }
+      - { label: "Elbow (J4), with the nub", value: 0.49, unit: kg, kind: modelled, source: rose_arm_thermal, quote: "Lymb mini continuous holds, skinned, nub: J2 0.50 / J4 0.49 / J6 0.72 kg (modelled; J4 binds, payload straight out 0.49 kg, was 0.64)." }
+      - { label: "Wrist (J6), with the nub", value: 0.72, unit: kg, kind: modelled, source: rose_arm_thermal, quote: "Lymb mini continuous holds, skinned, nub: J2 0.50 / J4 0.49 / J6 0.72 kg (modelled; J4 binds, payload straight out 0.49 kg, was 0.64)." }
+joints:
+  - { id: J1, name: Base yaw, actuator: EduLite 05 }
+  - { id: J2, name: Shoulder pitch, actuator: 2× RobStride RS02, range: "-180° to 15°" }
+  - { id: J3, name: Upper-arm roll, actuator: EduLite 05 }
+  - { id: J4, name: Elbow, actuator: RobStride RS00, range: "±105°" }
+  - { id: J6, name: Wrist pitch, actuator: EduLite 05, range: "±75°" }
+  - { id: J7, name: Tool roll, actuator: EduLite 05 }
+joints_sources:
+  - { source: rose_arm_sleek, quote: "J2 -180..15, J4 ±100, J6 ±75. Structure outside max 0.7 / 1.1 mm. Range cost vs slim: ~30 deg elbow, ~35 deg wrist." }
+  - { source: rose_arm_finish, quote: "Ranges unchanged (J2 -180..10 / 15, J4 +-100 / 105, J6 +-70 / 75); coverage as before, all parts watertight; mass mini 4.57 kg, lymb 8.59 kg (modelled)." }
+colorways:
+  - id: black
+    name: Black
+    swatch: "#121213"
+    note: Black links, black-anodized aluminum drums
+    images:
+      - { src: /images/lymb-mini/kit-black.webp, alt: "Lymb Mini in black, skinned, on a desk" }
+      - { src: /images/lymb-mini/kit-mini-lymb.webp, alt: "Lymb Mini (left) and Lymb Pro (right), skinned" }
+      - { src: /images/lymb-mini/line-plastic.webp, alt: "The Lymb line, left to right: Lymb Mini, Lymb Pro, Lymb Max, in white" }
+      - { src: /images/lymb-mini/line-bones.webp, alt: "The same three arms without skins, on the earlier billet frame" }
+  - id: white
+    name: White
+    swatch: "#ECECE9"
+    note: White links, black joints and drums
+    images:
+      - { src: /images/lymb-mini/line-plastic.webp, alt: "The Lymb line in white, left to right: Lymb Mini, Lymb Pro, Lymb Max" }
+      - { src: /images/lymb-mini/kit-mini-lymb.webp, alt: "Lymb Mini (left) and Lymb Pro (right), skinned, in black" }
+      - { src: /images/lymb-mini/line-bones.webp, alt: "The same three arms without skins, on the earlier billet frame" }
+highlights:
+  - title: Everything Pro has, for a smaller bench.
+    stage: { view: [-62, 16] }
+    text: The same frame, joint order and internal cabling as Lymb Pro, scaled down to fit a desk. Learn on the Mini, move up to the Pro.
+  - title: Strength where it counts.
+    stage: { view: [28, 10] }
+    text: Two RS02 actuators share the shoulder, the joint that works hardest when the arm reaches out. More lift, in a compact arm.
+sources:
+  rose_arm_tulip:
+    ref: "rose @ a6b48d6 (branch claude/lymb-mini), arm/V10.9.md, 'tool end, cap rings' section"
+    type: design
+    retrieved: 2026-12-17
+  rose_arm_finish:
+    ref: "rose @ ef0dcc8 (branch claude/lymb-mini), arm/V10.9.md, 'finish pass' section"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_minipay:
+    ref: "rose @ a0f6d87 (branch claude/lymb-mini), arm/V10.9.md, the Mini's payload quote line"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_thermal:
+    ref: "rose @ 83ea53f (branch claude/lymb-mini), arm/V10.9.md, 'Thermal tables regenerated on the kit frame' section"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_maxfig:
+    ref: "rose @ 30c1d25 (branch claude/lymb-mini), arm/V10.9.md, 'Figures (lymb max, modelled, skinned, nub)' quote lines"
+    type: design
+    retrieved: 2026-12-18
+  rose_arm_sleek:
+    ref: "rose @ cff098d (branch claude/lymb-mini), arm/V10.9.md, 'B - small stepped drums, round links' section"
+    type: design
+    retrieved: 2026-12-17
+  rose_arm_kit:
+    ref: "rose @ 11888d8, arm/V10.9.md"
+    type: design
+    retrieved: 2026-12-16
+faq:
+  - q: How much can it carry?
+    a: 0.5 kg, continuous, straight out, at the flange.
+in_box:
+  - { name: "The arm, skinned", image: /images/lymb-mini/kit-black.webp, note: "Six joints, with the chuk on the wrist, ready for a tool." }
+  - { name: "Knub", sku: knub, image: /images/knub/iso.webp, note: "The 64 mm ball end, on the chuk, for when no tool is fitted." }
+  - { name: "Gryp", sku: gryp, included: false, image: /images/gryp/wrist-alone-closed.webp, note: "The gripper. Twists onto the chuk." }
+  - { name: "Gryp Mini", sku: gryp-mini, included: false, image: /images/gryp-mini/wrist-alone.webp, note: "The smaller gripper, same chuk." }
+  - { name: "Nerv", sku: nerv, included: false, image: /images/nerv/board-3d.webp, note: "The limb controller. Or bring your own controller and power supply." }
+progress:
+  updated: 2026-12-18
+  steps:
+    - { title: "Motor set and price", state: done }
+    - { title: "Drawn in the line's model", state: done, note: "Frame and skin, rendered next to Lymb Pro and Lymb Max." }
+    - { title: "Frame redesigned: laser-cut plate joints and tube", state: done, note: "With the whole line. The elbow moved out 15 mm." }
+    - { title: "Cut files for the frame, then quotes", state: now }
+    - { title: "Reach in the full model", state: done }
+    - { title: "First Mini built", state: next }
+related: [gryp-mini, chuk, nerv]

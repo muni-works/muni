@@ -1,0 +1,49 @@
+# Torc, the single-motor driver. A teaser only (Cam, 2026-12-16): the board is an unbuilt study
+# on engineering hold, with no price and no measured spec. Its design files are on a branch that
+# isn't public yet, so no spec can carry a checkable quote: specs stay empty until a pushed commit
+# (or a built board) can be cited. Must not claim: any current/voltage/thermal rating (the old
+# 20 A / 60 A figures are retired), a $99 price, motor or actuator fit, a finish, or anything from
+# ecto/torc (Ethernet, PoE). See torc-for-shop.md in the shop's session notes.
+sku: torc
+category: electronics
+order: 2
+name: Torc
+line: Single-motor driver
+summary: One driver per motor, designed around RobStride RS00-class actuators.
+status: in_design # on hold; not for sale (2026-12-16)
+price: null
+deposit_pct: null
+lead_time_weeks: null
+ships_to: [US]
+shipping_usd: null
+pitch: Power and CAN chain from board to board, the encoder sits on the motor axis, and USB-C on the board handles bring-up.
+statement: One motor. One driver.
+specs: {}
+colorways:
+  - id: board
+    name: Board
+    swatch: "#2a2a2a"
+    images:
+      - { src: /images/torc/board-hero.webp, alt: "Torc driver board, parts placement" }
+highlights:
+  - title: One board, two builds.
+    text: A dev build with a motor plug for the bench, or built into an actuator.
+  - title: Power and CAN chain through.
+    text: Two combined power-and-CAN plugs, so drivers daisy-chain down an arm like RobStride actuators do.
+  - title: Encoder on the axis.
+    text: A magnetic encoder sits at the center of the board, on the motor axis.
+  - title: USB-C on board.
+    text: Flash and bring it up over USB-C. No separate dongle.
+sources: {}
+faq:
+  - q: Is it like a VESC?
+    a: Yes, one driver per motor. Torc is being designed for RobStride RS00-class actuators on a 48 V bus.
+  - q: When can I buy one?
+    a: There's no date yet. The design isn't built, so there's no price either. It will be listed here when there is.
+progress:
+  updated: 2026-12-16
+  steps:
+    - { title: "First board design", state: done }
+    - { title: "On hold", state: now }
+    - { title: "Measured specs and a price", state: next }
+related: [nerv]

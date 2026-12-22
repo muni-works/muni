@@ -1,0 +1,42 @@
+// shop.muni.works on Cloudflare Workers: the static site (dist/) plus a small Worker on /api/*
+// (worker/index.ts). Not deployed and no Cloudflare resource created: that waits for Cam's go.
+// README "Going live" lists the commands (D1 database, Turnstile widget, secrets, deploy).
+// Locally:
+//   cp .dev.vars.example .dev.vars
+//   npx wrangler d1 migrations apply muni-shop --local
+//   npm run build && npx wrangler dev --local
+{
+  "name": "muni-shop",
+  "compatibility_date": "2026-05-01",
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "muni-shop",
+      // placeholder until `wrangler d1 create muni-shop` prints the real id
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "shop.muni.works", "custom_domain": true }],
+  "vars": {
+    "SITE_URL": "https://shop.muni.works",
+    // "1": Stripe Checkout (/api/checkout) is on. The pages follow PUBLIC_ORDERS_OPEN at build time
+    // (on unless "0"); set both together.
+    "ORDERS_OPEN": "1",
+    // "1" once registered to collect sales tax (Stripe Tax); only matters with ORDERS_OPEN
+    "STRIPE_TAX": "0",
+    // "1": invoice / PO requests (/api/quote) also draft a Stripe invoice to check and send from the
+    // Dashboard. "0": they're only stored. Needs STRIPE_SECRET_KEY.
+    "INVOICES": "0"
+  }
+  // secrets: STRIPE_SECRET_KEY (checkout and invoices), TURNSTILE_SECRET (email list and invoice forms)
+}

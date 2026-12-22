@@ -1,0 +1,121 @@
+---
+// The shell: tokens, the kit, masthead and footer. Every page uses it.
+import SignupForm from "../components/SignupForm.astro";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-serif/latin-400.css";
+import "../styles/tokens.css";
+import "../styles/kit.css";
+import "../styles/shop.css";
+// the site chrome is the main site's own (web/src), shared rather than copied; rendered static here
+import "../../../src/styles/chrome.css";
+import { FloatingHeader, type Crumb } from "../../../src/components/layout/FloatingHeader";
+import { Footer } from "../../../src/components/layout/Footer";
+import { CONTACT_EMAIL, DISCORD, CATEGORIES, listed } from "../lib/products";
+
+interface Props {
+  title: string;
+  description: string;
+  /** JSON-LD for the page (schema.org Product on product pages) */
+  ld?: object;
+  /** the page's machine-readable twin, linked as an alternate */
+  json?: string;
+  /** the category this page belongs to: its step in the header's path */
+  section?: string;
+  /** steps after the category, for pages under a product (its specs) */
+  trail?: { label: string; href: string }[];
+}
+const { title, description, ld, json, section, trail = [] } = Astro.props;
+// the header's path: muni / Shop / Tools. The deepest step opens a switcher between the categories.
+const here = Astro.url.pathname;
+const cats = CATEGORIES.map((c) => ({ label: c.name, href: `/products/${c.id}/`, count: listed.filter((p) => p.category === c.id).length, current: c.id === section }));
+const cat = CATEGORIES.find((c) => c.id === section);
+const crumbs: Crumb[] =
+  here === "/products/"
+    ? [{ label: "Shop", menu: cats }]
+    : cat
+      ? [{ label: "Shop", href: "/products/" }, { label: cat.name, href: here === `/products/${cat.id}/` ? undefined : `/products/${cat.id}/`, menu: cats }, ...trail]
+      : [{ label: "Shop", href: "/products/", menu: cats }];
+const full = title === "Shop" ? "Municipal Robotics shop" : `${title} | Municipal Robotics shop`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// The footer: a serif line and the email list, the shop in four columns, and a base line
+type FootItem = { label: string; href: string; n?: number; ext?: true };
+const FOOT: { title: string; items: FootItem[] }[] = [
+  { title: "Shop", items: CATEGORIES.map((c) => ({ label: c.name, href: `/products/${c.id}/`, n: listed.filter((p) => p.category === c.id).length })) },
+  {
+    title: "Buying",
+    items: [
+      { label: "Pay by invoice or PO", href: "/invoice/" },
+      { label: "Terms", href: "/terms/" },
+      { label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
+    ],
+  },
+  {
+    title: "Open source",
+    items: [
+      { label: "Rose and its arm, on GitHub", href: "https://github.com/muni-works/rose", ext: true },
+      { label: "Talk to builders on Discord", href: DISCORD, ext: true },
+      { label: "Specs and sources, on Kinepedia", href: "https://kinepedia.com/about/", ext: true },
+    ],
+  },
+  { title: "Data", items: [{ label: "products.json", href: "/products.json" }, { label: "llms.txt", href: "/llms.txt" }] },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {json && <link rel="alternate" type="application/json" href={json} />}
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+  </head>
+  <body id="top">
+    <FloatingHeader crumbs={crumbs} current="Shop" />
+    <main>
+      <slot />
+    </main>
+    <footer class="k-foot">
+      <div class="k-foot-head">
+        <div>
+          <p class="k-foot-line">Robots you can build on.</p>
+          <p class="k-foot-sub">Designed in the open by Municipal Robotics. Arms built in the USA.</p>
+        </div>
+        <div class="k-foot-list">
+          <p><b>The email list.</b> New products, builds, and when things go on sale.</p>
+          <SignupForm source="newsletter" id="nl" />
+        </div>
+      </div>
+      <nav class="k-foot-cols" aria-label="Site">
+        {FOOT.map((c) => (
+          <div>
+            <h2>{c.title}</h2>
+            <ul>{c.items.map((i) => <li><a href={i.href} rel={i.ext ? "noopener" : undefined}>{i.label}{i.n !== undefined && <span> {i.n}</span>}{i.ext && <span aria-hidden="true"> ↗</span>}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
+    </footer>
+    <div class="shop-site-foot"><Footer /></div>
+    <script is:inline>
+      // the shared header is rendered static: its glass-on-scroll, without shipping React
+      {
+        const nav = document.querySelector(".site-nav");
+        const on = () => nav?.classList.toggle("site-nav-scrolled", scrollY > 60);
+        addEventListener("scroll", on, { passive: true });
+        on();
+        // one switcher open at a time; a click elsewhere or Escape closes it
+        const close = (except) => document.querySelectorAll(".site-nav-switch[open]").forEach((d) => d !== except && d.removeAttribute("open"));
+        addEventListener("click", (e) => close(e.target.closest?.(".site-nav-switch")));
+        addEventListener("keydown", (e) => e.key === "Escape" && close(null));
+      }
+    </script>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  </body>
+</html>

@@ -1,0 +1,1605 @@
+/* The redesign kit (docs/design/v2, Kit-*-v2 boards), as global classes.
+   Every class starts with "k-" so it never meets the older global and scoped classes
+   (.chip, .panel, .card, .foot, .lede … are taken). Global, not scoped, so markup a page
+   passes into a kit component's slot is styled too. Tokens live in Base.astro (:root).
+   Documented in docs/design/KIT.md. */
+
+/* ---------- type ---------- */
+.k-tt {
+  margin: 0;
+  font: 400 64px/1.02 var(--serif);
+  letter-spacing: -0.025em;
+}
+.k-lede {
+  margin: 14px 0 0;
+  max-width: 640px;
+  font: 400 17px/26px var(--sans);
+  color: var(--label);
+}
+.k-h2 {
+  margin: 0;
+  font: 400 32px/1.1 var(--serif);
+  letter-spacing: -0.02em;
+}
+.k-lbl {
+  font: 500 11px/16px var(--mono);
+  color: var(--label);
+}
+/* long-form reading: guides and term pages */
+.k-read {
+  font: 400 18px/30px var(--serif);
+}
+.k-read h2 {
+  font: 400 28px/1.15 var(--serif);
+  letter-spacing: -0.015em;
+  margin: 44px 0 10px;
+}
+.k-read p,
+.k-read li {
+  margin: 0 0 14px;
+}
+/* a glossary term in running text: link it with termHref() */
+.k-term {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+/* an empty cell or value: a muted dot, never a dash or "n/a" */
+.k-z {
+  color: var(--hi);
+}
+
+/* ---------- links ---------- */
+.k-a,
+.k-mast a,
+.k-foot a,
+.k-card,
+.k-table a {
+  color: inherit;
+}
+.k-a:hover,
+.k-mast a:hover,
+.k-foot a:hover,
+.k-table a:hover,
+a.k-card:hover .k-card-bar {
+  color: var(--sel);
+}
+
+/* ---------- controls ---------- */
+.k-chip {
+  display: inline-block;
+  border: 1px solid var(--hi);
+  padding: 0 5px;
+  font: 500 11px/16px var(--mono);
+  color: var(--label);
+  text-decoration: none;
+  background: none;
+  white-space: nowrap;
+}
+.k-chip.live {
+  border-color: var(--text);
+  color: var(--text);
+}
+.k-chip.good {
+  border-color: var(--good);
+  color: var(--good);
+}
+/* an icon standing for a word in a table cell; the word stays for screen readers and as the tooltip */
+.k-ico {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 0;
+}
+.k-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.k-ico svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: square;
+}
+/* a chip or icon that filters its table */
+button[data-filter] {
+  cursor: pointer;
+  padding-block: 0;
+  background: none;
+}
+button.k-ico {
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+button[data-filter]:hover,
+button[data-filter]:focus-visible {
+  color: var(--sel);
+  border-color: var(--sel);
+}
+.k-chip.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.k-btn {
+  display: inline-block;
+  border: 1px solid var(--rule);
+  padding: 5px 12px;
+  font: 500 12px/20px var(--mono);
+  text-decoration: none;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.k-btn:hover {
+  color: var(--sel);
+  border-color: var(--sel);
+}
+/* under a paged table: how many of the matches are showing, and the button for more */
+.k-more {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  font: 500 12px/20px var(--mono);
+  color: var(--muted);
+}
+.k-more[hidden] {
+  display: none;
+}
+/* the one primary button per view */
+.k-btn.k-ink {
+  background: var(--text);
+  color: var(--bg);
+}
+.k-btn.k-ink:hover {
+  color: var(--bg);
+  outline: 2px solid var(--sel);
+  outline-offset: 2px;
+}
+.k-in {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  font: 500 12px/24px var(--mono);
+  color: var(--text);
+}
+.k-sel {
+  appearance: none;
+  border: 1px solid var(--rule);
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%231a140e'/%3E%3C/svg%3E") no-repeat right 9px center;
+  padding: 2px 26px 2px 8px;
+  font: 500 12px/20px var(--mono);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ---------- panel: a framed box with a dark title bar ---------- */
+.k-panel {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.k-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+  padding: 0 8px;
+  background: var(--bar);
+  color: var(--bar-ink);
+  font: 500 12px/24px var(--mono);
+}
+.k-bar a,
+.k-bar .k-bar-note {
+  color: var(--bar-ink);
+  opacity: 0.75;
+  text-decoration: none;
+}
+.k-bar a:hover {
+  opacity: 1;
+  color: var(--bg);
+}
+
+/* ---------- masthead (Base.astro) ----------
+   One quiet line: the name in serif, the three lists most visits start from (with their counts),
+   "All lists" opening a panel of every list grouped, then Learn and Build, the search and the language.
+   On a phone the line is the name, "Menu" and the language, with the search below. */
+.k-mast {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  padding: 16px 0;
+}
+.k-logo {
+  font: 400 22px/28px var(--serif);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  margin-right: 10px;
+}
+.k-nav,
+.k-tools {
+  display: flex;
+  align-items: center;
+  gap: 0 22px;
+  font: 400 14px/20px var(--sans);
+}
+.k-tools {
+  margin-left: auto;
+}
+.k-nav a,
+.k-tools a {
+  color: var(--label);
+  text-decoration: none;
+  padding: 4px 0;
+}
+.k-nav-top small {
+  margin-left: 6px;
+  font: 400 11px/1 var(--mono);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.k-nav a[aria-current],
+.k-tools a[aria-current] {
+  color: var(--text);
+  box-shadow: 0 2px 0 var(--text);
+}
+.k-nav a:hover small {
+  color: inherit;
+}
+/* "All lists": a details element, so it opens without script; the script closes it on Escape,
+   an outside click or a link followed */
+.k-lists > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  list-style: none;
+  cursor: pointer;
+  color: var(--label);
+  user-select: none;
+}
+.k-lists > summary::-webkit-details-marker {
+  display: none;
+}
+.k-lists > summary:hover,
+.k-lists[open] > summary {
+  color: var(--text);
+}
+.k-lists > summary:hover {
+  color: var(--sel);
+}
+.k-lists[data-on] > summary {
+  color: var(--text);
+  box-shadow: 0 2px 0 var(--text);
+}
+.k-lists > summary i {
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 160ms var(--ease);
+}
+.k-lists[open] > summary i {
+  transform: translateY(1px) rotate(-135deg);
+}
+.k-lists-narrow,
+.k-lists-tools {
+  display: none;
+}
+.k-lists-panel {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 1px);
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 40px;
+  padding: 28px 32px 32px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 0;
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
+  animation: k-lists-in 160ms var(--ease);
+}
+@keyframes k-lists-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.k-lists-panel h2 {
+  margin: 0 0 10px;
+  font: 500 11px/16px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.k-lists-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-lists-panel a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  color: var(--text);
+  text-decoration: none;
+  font: 400 15px/20px var(--sans);
+}
+.k-lists-panel a small {
+  font: 400 12px/20px var(--mono);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.k-lists-panel a:hover,
+.k-lists-panel a:hover small {
+  color: var(--sel);
+}
+.k-lists-panel a[aria-current] span {
+  font-weight: 600;
+  box-shadow: 0 2px 0 var(--text);
+}
+/* the path to a detail page, in the space above its title */
+main {
+  position: relative;
+}
+.k-trail {
+  position: absolute;
+  top: 12px;
+  left: var(--gutter);
+  right: var(--gutter);
+  font: 400 12px/20px var(--mono);
+  color: var(--label);
+}
+.k-trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-trail li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--line);
+}
+.k-trail a {
+  color: var(--label);
+  text-decoration: none;
+}
+.k-trail a:hover {
+  color: var(--sel);
+}
+.k-find {
+  position: relative;
+  flex: 0 1 280px;
+  min-width: 180px;
+}
+.k-find label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--hi);
+  background: var(--surface);
+  font: 400 12px/28px var(--mono);
+  color: var(--label);
+}
+.k-find label:focus-within {
+  border-color: var(--text);
+  outline: 2px solid var(--sel);
+  outline-offset: 2px;
+}
+.k-find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: 400 13px/28px var(--sans);
+  color: var(--text);
+  outline: none;
+}
+.k-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.k-find kbd {
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  font: 500 11px/16px var(--mono);
+}
+.k-find ul {
+  position: absolute;
+  z-index: 40;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: -1px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.k-find ul[hidden] {
+  display: none;
+}
+.k-find li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 5px 8px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+  font: 400 13px/20px var(--sans);
+}
+.k-find li:first-child a {
+  border-top: 0;
+}
+.k-find li a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.k-find li a small {
+  font: 400 11px/20px var(--mono);
+  color: var(--label);
+}
+.k-find li a[aria-selected="true"] {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--sel);
+}
+.k-find .k-find-none {
+  padding: 5px 8px;
+  font: 400 12px/20px var(--mono);
+  color: var(--label);
+}
+/* ---------- footer (Base.astro) ----------
+   A colophon in the masthead's voice: a serif line and four headline counts, the lists and pages in
+   four columns, and a base line (steward, licence, last build, language, back to top). */
+.k-foot {
+  margin-top: 128px;
+  font: 400 13px/20px var(--sans);
+}
+.k-foot a {
+  color: var(--label);
+  text-decoration: none;
+}
+.k-foot ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-foot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  padding: 48px 0 44px;
+}
+.k-foot-line {
+  margin: 0;
+  font: 400 34px/40px var(--serif);
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.k-foot-sub {
+  margin: 10px 0 0;
+  max-width: 460px;
+  font: 400 12px/18px var(--mono);
+  color: var(--label);
+}
+.k-foot-stats {
+  display: flex;
+  gap: 0;
+}
+.k-foot-stats li + li {
+  border-left: 1px solid var(--line);
+}
+.k-foot-stats a {
+  display: block;
+  padding: 0 26px;
+}
+.k-foot-stats li:last-child a {
+  padding-right: 0;
+}
+.k-foot-stats b {
+  display: block;
+  font: 400 30px/36px var(--serif);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.k-foot-stats span {
+  font: 400 11px/16px var(--mono);
+  color: var(--faint);
+}
+.k-foot-stats a:hover b,
+.k-foot-stats a:hover span {
+  color: var(--sel);
+}
+.k-foot-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 40px;
+  padding: 12px 0 44px;
+}
+.k-foot-cols h2 {
+  margin: 0 0 12px;
+  font: 500 11px/16px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.k-foot-cols li {
+  break-inside: avoid;
+}
+.k-foot-cols a {
+  display: inline-block;
+  padding: 4px 0;
+}
+.k-foot-cols a span {
+  color: var(--faint);
+}
+.k-foot-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  padding: 18px 0;
+  font: 400 11px/16px var(--mono);
+}
+.k-foot-base a {
+  color: var(--faint);
+}
+.k-foot-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.k-foot-mark img {
+  display: block;
+}
+.k-foot-end {
+  display: flex;
+  gap: 24px;
+  margin-left: auto;
+}
+.k-foot a:hover,
+.k-foot a:hover span {
+  color: var(--sel);
+}
+
+/* ---------- PageTitle ---------- */
+.k-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+  padding-top: 44px;
+}
+.k-title > div:first-child {
+  flex: 1 1 520px;
+  min-width: 0;
+}
+.k-title-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- Section ---------- */
+.k-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  margin: 44px 0 6px;
+}
+.k-section > .k-section-end {
+  margin-left: auto;
+}
+
+/* ---------- FilterBar ---------- */
+.k-fb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font: 400 12px/20px var(--mono);
+  color: var(--label);
+}
+.k-fb .k-in {
+  width: 200px;
+}
+.k-fb-facet {
+  position: relative;
+}
+.k-fc {
+  border: 1px solid var(--hi);
+  background: var(--bg);
+  padding: 2px 8px;
+  font: 500 12px/20px var(--mono);
+  color: var(--text);
+  cursor: pointer;
+}
+.k-fc:hover {
+  border-color: var(--text);
+}
+.k-fc.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.k-fb-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 200px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 6px 0;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font: 400 12px/20px var(--mono);
+  color: var(--text);
+}
+.k-fb-menu[hidden] {
+  display: none;
+}
+.k-fb-menu label {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 10px;
+  cursor: pointer;
+}
+.k-fb-menu label:hover {
+  background: var(--raised);
+}
+.k-fb-menu label small {
+  color: var(--label);
+}
+.k-fb-menu input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--text);
+}
+.k-fb-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.k-fb-range .k-in {
+  width: 80px;
+}
+.k-fb-clear {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 400 12px/20px var(--mono);
+  color: var(--label);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.k-fb-clear[hidden] {
+  display: none;
+}
+.k-fb-count {
+  margin-left: auto;
+  color: var(--text);
+}
+
+/* ---------- ChartBand ---------- */
+.k-band-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: start;
+}
+.k-band-side {
+  align-self: stretch;
+  padding: 12px 14px;
+  border-left: 1px solid var(--line);
+}
+.k-band-side p {
+  margin: 8px 0 0;
+  font: 400 13px/20px var(--sans);
+  color: var(--label);
+}
+.k-tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font: 400 12px/20px var(--mono);
+  color: var(--label);
+}
+@media (max-width: 760px) {
+  .k-band-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-band-side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* ---------- DataTable ---------- */
+.k-table-wrap {
+  /* relative, so a cell's screen-reader text (.k-sr, absolute) stays inside the scroll and doesn't widen the page */
+  position: relative;
+  overflow-x: auto;
+}
+.k-table-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 4px;
+  font: 400 11px/16px var(--mono);
+  color: var(--label);
+}
+.k-table-tools button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--label);
+  cursor: pointer;
+}
+.k-table-tools button[aria-pressed="true"] {
+  color: var(--text);
+  text-decoration: underline;
+}
+table.k-table {
+  border-collapse: collapse;
+  width: 100%;
+  font: 400 13px/20px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+table.k-table th {
+  padding: 8px 9px 6px;
+  text-align: right;
+  font: 600 11px/16px var(--mono);
+  color: var(--label);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+table.k-table th small {
+  display: block;
+  font-weight: 400;
+  color: var(--hi);
+}
+table.k-table th button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+table.k-table th button:hover {
+  color: var(--text);
+}
+table.k-table th[aria-sort] {
+  color: var(--text);
+}
+table.k-table th[aria-sort="descending"] .k-th-label::before {
+  content: "\2193  ";
+}
+table.k-table th[aria-sort="ascending"] .k-th-label::before {
+  content: "\2191  ";
+}
+table.k-table td {
+  padding: 3px 9px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+table.k-table.roomy td {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+table.k-table tr.pick td {
+  background: var(--raised);
+}
+table.k-table .l {
+  text-align: left;
+}
+/* the vendor column: plain text, label colour */
+table.k-table .v {
+  font: 400 14px/20px var(--sans);
+  color: var(--label);
+}
+/* the name column: the row's link */
+table.k-table .n {
+  font: 500 14px/20px var(--sans);
+}
+table.k-table .n a {
+  text-decoration: none;
+}
+/* ---------- Thumb: a record's picture, small and square ---------- */
+.k-tn {
+  --tn: 24px;
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tn);
+  height: var(--tn);
+  overflow: hidden;
+  background: var(--raised);
+  vertical-align: middle;
+}
+.k-tn.m {
+  --tn: 40px;
+}
+.k-tn.l {
+  --tn: 56px;
+}
+.k-tn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* a product on white: inset, and the white multiplied away into the tile */
+.k-tn.studio {
+  background: var(--stage, var(--raised));
+}
+.k-tn:not(.studio):not(.none) {
+  filter: var(--photo-dim, none);
+}
+.k-tn.studio img {
+  box-sizing: border-box;
+  padding: calc(var(--tn) / 12);
+  mix-blend-mode: multiply;
+}
+/* a hairline over the picture, so a light photo keeps its edge; it takes the link's hover colour */
+.k-tn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent);
+  pointer-events: none;
+}
+a:hover > .k-tn::after,
+a:focus-visible > .k-tn::after {
+  box-shadow: inset 0 0 0 1px var(--sel);
+}
+.k-tn.none {
+  background: transparent;
+}
+.k-tn.none::after {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* a table name with its picture: one row of frame and name; roomy rows take the larger frame */
+.k-tn-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+table.k-table.roomy .k-tn {
+  --tn: 40px;
+}
+table.k-table td:has(> .k-tn-row) {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+table.k-table.roomy td:has(> .k-tn-row) {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+table.k-table .k-chip + .k-chip {
+  margin-left: 3px;
+}
+table.k-table input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--text);
+}
+table.k-table tr[hidden] {
+  display: none;
+}
+/* an inline bar before a number, its width the value's share of the column's top */
+.k-db {
+  display: inline-block;
+  height: 8px;
+  margin-right: 8px;
+  background: var(--text);
+  vertical-align: middle;
+}
+
+/* ---------- KeySpecs ---------- */
+.k-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--rule);
+  background: var(--rule);
+}
+.k-specs > div,
+.k-specs > a {
+  background: var(--bg);
+  padding: 7px 10px 9px;
+  text-decoration: none;
+}
+.k-specs .k-specs-k {
+  font: 500 11px/14px var(--mono);
+  color: var(--label);
+}
+.k-specs .k-specs-x {
+  font: 500 20px/26px var(--mono);
+}
+.k-specs .k-specs-x small {
+  font-size: 12px;
+  color: var(--label);
+}
+.k-specs .k-specs-s {
+  font: 400 11px/15px var(--mono);
+  color: var(--label);
+}
+
+/* ---------- Datasheet ---------- */
+.k-sheet {
+  columns: 2 420px;
+  column-gap: 28px;
+}
+.k-sheet > .k-panel {
+  break-inside: avoid;
+  margin-bottom: 20px;
+}
+/* label left, value right. When the two do not fit on a line both give way, the value
+   first, so a long value (a sentence, a part list) wraps without crushing the label. */
+.k-dr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--line);
+  font: 400 14px/20px var(--sans);
+}
+.k-bar + .k-dr {
+  border-top: 0;
+}
+.k-dr > * {
+  flex: 0 1 auto;
+  min-width: min-content;
+}
+/* the label counts as 12em wide when deciding whether the value fits beside it, then takes the room */
+.k-dr > :not(.k-dv) {
+  flex: 1 1 12em;
+}
+/* label and value share a line when both fit; when they don't, the value drops under the
+   label, right-aligned, rather than being squeezed to a column one letter wide */
+.k-dr > .k-dv {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.k-dv {
+  font: 500 14px/20px var(--mono);
+  text-align: right;
+}
+.k-dv small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--label);
+}
+.k-dv sup {
+  margin-left: 4px;
+  font: 400 10px/1 var(--mono);
+  color: var(--label);
+}
+.k-dv sup a {
+  text-decoration: none;
+}
+
+/* ---------- Cards ---------- */
+.k-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.k-cards.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.k-card {
+  display: block;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  text-decoration: none;
+  min-width: 0;
+}
+.k-card-bar {
+  height: 22px;
+  padding: 0 8px;
+  background: var(--bar);
+  color: var(--bar-ink);
+  font: 500 11px/22px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-card-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+}
+.k-card-specs div {
+  background: var(--surface);
+  padding: 5px 8px 4px;
+  font: 500 13px/18px var(--mono);
+}
+.k-card-specs span {
+  display: block;
+  font: 500 10px/14px var(--sans);
+  color: var(--label);
+}
+.k-card-note {
+  padding: 5px 8px 6px;
+  border-top: 1px solid var(--line);
+  font: 400 11px/15px var(--mono);
+  color: var(--label);
+}
+.k-card-note:first-child,
+.k-card-bar + .k-card-note.alone {
+  border-top: 0;
+}
+.k-card-photo {
+  height: 150px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.k-card-photo:has(> img) {
+  background: var(--stage, var(--surface));
+}
+.k-card-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.k-card-photo.none {
+  display: grid;
+  place-items: center;
+  font: 400 12px/16px var(--mono);
+  color: var(--hi);
+}
+.k-card-body {
+  padding: 8px 10px 10px;
+}
+.k-card-name {
+  font: 600 15px/20px var(--sans);
+}
+.k-card-price {
+  font: 500 13px/20px var(--mono);
+}
+.k-card-meta {
+  font: 400 11px/16px var(--mono);
+  color: var(--label);
+}
+
+/* ---------- actuator preview: the hover card (HoverCard) and the same card placed (ActuatorPreview) ---------- */
+.k-pv {
+  display: block;
+  width: 300px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  color: var(--text);
+  text-decoration: none;
+}
+/* placed to fill its container (a shelf on the front page) */
+.k-pv.fill {
+  width: auto;
+}
+.k-pv-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 8px;
+  background: var(--bar);
+  color: var(--bar-ink);
+  font: 500 12px/24px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.k-pv-stage {
+  position: relative;
+  height: 190px;
+  border-bottom: 1px solid var(--line);
+}
+/* a stage holding a blended photo: light paper in the dark theme (--stage), the card's own in light */
+.k-pv-stage:has(> .k-pv-photo:not(.photo):not([hidden])) {
+  background: var(--stage, transparent);
+}
+.k-pv-stage:has(> .k-pv-photo.photo:not([hidden])) {
+  filter: var(--photo-dim, none);
+}
+/* studio photo; multiply drops its white into the card */
+.k-pv-photo {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.k-pv-photo[hidden] {
+  display: none;
+}
+/* a photo with its own background (most robots): edge to edge, whole, on its edge colours (set on
+   the stage), so the frame reads as all photo */
+.k-pv-photo.photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: normal;
+}
+/* a scene: fills the frame, cropped at the edges */
+.k-pv-photo.cover {
+  object-fit: cover;
+}
+.k-pv-stage[hidden] {
+  display: none;
+}
+.k-pv-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font: 400 12px/16px var(--mono);
+  color: var(--label);
+}
+.k-pv-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 0;
+  background: var(--line);
+}
+.k-pv-specs div {
+  background: var(--surface);
+  padding: 8px 12px 6px;
+}
+.k-pv-specs dt {
+  font: 500 11px/16px var(--sans);
+  color: var(--label);
+}
+.k-pv-specs dd {
+  margin: 0;
+  font: 500 17px/22px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* words, not a number: "Shenzhen, China" */
+.k-pv-specs dd.t {
+  font: 500 13px/22px var(--sans);
+  white-space: normal;
+}
+.k-pv-specs dd small {
+  font-size: 11px;
+  color: var(--label);
+  margin-left: 4px;
+}
+/* where the source puts it (placed cards only) */
+.k-pv-note {
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  font: 400 12px/16px var(--mono);
+  color: var(--label);
+}
+.k-pv-bar + .k-pv-note {
+  border-top: 0;
+}
+/* straight under a picture (no specs between), the picture's own rule is enough */
+.k-pv-stage + .k-pv-foot {
+  border-top: 0;
+}
+.k-pv-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  font: 400 12px/16px var(--mono);
+  color: var(--label);
+}
+.k-pv-go {
+  flex: none;
+  line-height: 18px;
+}
+a.k-pv:hover .k-pv-go,
+a.k-pv:focus-visible .k-pv-go,
+a.k-pv:hover .k-pv-bar,
+a.k-pv:focus-visible .k-pv-bar {
+  color: var(--sel);
+}
+/* the actuator page's tags, smaller */
+.k-pv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-pv-tags .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px;
+  font: 500 11px/16px var(--mono);
+  color: var(--label);
+  border-color: var(--line-hi);
+}
+.k-pv-tags .chip svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+/* ---------- quotes: a row's source number opens the source's own words under it (kit/Quotes.astro) ---------- */
+.k-ref {
+  display: inline-block;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 2px;
+  border: 1px solid transparent;
+  background: none;
+  font: 500 11px/14px var(--mono);
+  color: var(--label);
+  text-align: center;
+  vertical-align: super;
+  cursor: pointer;
+}
+[data-quote-row] {
+  cursor: pointer;
+}
+[data-quote-row]:hover .k-ref,
+.k-ref:focus-visible {
+  border-color: var(--line-hi);
+  color: var(--text);
+}
+[data-quote-row][data-open] .k-ref,
+[data-quotes-all] .k-ref {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.k-quote {
+  display: none;
+  margin: 6px 0 2px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid var(--sel);
+  font: 400 14px/21px var(--serif);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  cursor: auto;
+}
+.k-quote small {
+  display: block;
+  margin-top: 3px;
+  font: 400 11px/16px var(--mono);
+  color: var(--label);
+}
+[data-quote-row][data-open] .k-quote,
+[data-quotes-all] .k-quote {
+  display: block;
+}
+/* the heading's switch: print every quote at once */
+.k-qsw {
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px dotted var(--label);
+  background: none;
+  font: 500 12px/18px var(--mono);
+  color: var(--label);
+  cursor: pointer;
+}
+.k-qsw b {
+  font-weight: 500;
+  color: var(--text);
+}
+.k-qsw:hover,
+.k-qsw:focus-visible {
+  color: var(--sel);
+  border-color: var(--sel);
+}
+.k-section-end .k-qsw + .k-btn {
+  margin-left: 16px;
+}
+
+/* ---------- CompareTray ---------- */
+.k-tray {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 10px 14px;
+  background: var(--text);
+  color: var(--bg);
+  font: 400 13px/20px var(--mono);
+}
+.k-tray[hidden] {
+  display: none;
+}
+.k-tray-names {
+  opacity: 0.75;
+  min-width: 0;
+}
+.k-tray-clear {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--bg);
+  opacity: 0.75;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.k-tray-go {
+  margin-left: auto;
+  padding: 3px 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.k-tray-go:hover {
+  outline: 2px solid var(--sel);
+  outline-offset: 2px;
+}
+/* "Add to a build": second to Compare, so an outline, not a fill */
+.k-tray-build {
+  margin-left: auto;
+  padding: 2px 11px;
+  border: 1px solid var(--bg);
+  color: var(--bg);
+  text-decoration: none;
+}
+.k-tray-build[hidden] {
+  display: none;
+}
+.k-tray-build:hover {
+  color: var(--sel);
+  border-color: var(--sel);
+}
+.k-tray-build:not([hidden]) + .k-tray-go {
+  margin-left: 0;
+}
+
+@media (max-width: 760px) {
+  .k-tt {
+    font-size: 44px;
+  }
+  .k-trail {
+    position: static;
+    margin: -8px 0 12px;
+  }
+  .k-find {
+    margin-left: 0;
+    flex: 1 1 100%;
+    order: 9;
+  }
+  .k-mast {
+    gap: 12px 18px;
+  }
+  .k-nav-top,
+  .k-tools,
+  .k-lists-wide {
+    display: none;
+  }
+  .k-nav {
+    margin-left: auto;
+  }
+  .k-lists-narrow {
+    display: inline;
+  }
+  .k-lists-panel {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 28px;
+    padding: 22px 20px 26px;
+  }
+  .k-lists-tools {
+    display: block;
+  }
+  .k-find label {
+    width: 100%;
+  }
+  .k-foot-line {
+    font-size: 28px;
+    line-height: 34px;
+  }
+  .k-foot-stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .k-foot-stats a,
+  .k-foot-stats li:last-child a {
+    padding: 0 12px;
+  }
+  .k-foot-stats li:first-child a {
+    padding-left: 0;
+  }
+  .k-foot-stats b {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .k-foot-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+  .k-foot-cols div:first-child {
+    grid-column: 1 / -1;
+  }
+  .k-foot-end {
+    margin-left: 0;
+  }
+}
+
+/* a cell holding a list of links (the robots a part is in): wraps, unlike the other cells */
+table.k-table td:has(> .k-links) {
+  white-space: normal;
+  min-width: 260px;
+}
+
+/* ---------- PlaceMap ---------- */
+.k-map-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px 250px;
+  align-items: stretch;
+}
+.k-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.k-map-world {
+  padding: 16px 16px 10px;
+}
+.k-map-world p {
+  margin: 8px 0 0;
+}
+.k-map-inset {
+  padding: 16px;
+  border-left: 1px solid var(--line);
+}
+.k-map-inset .k-lbl {
+  margin-bottom: 8px;
+}
+.k-map-frame {
+  border: 1px solid var(--line);
+}
+.k-map-land {
+  fill: var(--raised);
+  stroke: var(--hi);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.k-map circle {
+  fill: var(--text);
+  fill-opacity: 0.8;
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.k-map a:hover circle,
+.k-map a:focus-visible circle {
+  fill: var(--sel);
+  fill-opacity: 1;
+}
+.k-map text {
+  font: 500 10px var(--mono);
+  fill: var(--text);
+  pointer-events: none;
+}
+.k-map-list {
+  padding: 12px 14px;
+  border-left: 1px solid var(--line);
+  max-height: 340px;
+  overflow-y: auto;
+}
+.k-map-list > .k-lbl {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+}
+.k-map-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.k-map-name {
+  font: 500 14px/20px var(--sans);
+  color: var(--text);
+  text-decoration: none;
+}
+.k-map-items {
+  display: block;
+  font: 400 12px/17px var(--sans);
+  color: var(--label);
+}
+.k-map-items a {
+  color: var(--label);
+  text-decoration: none;
+}
+.k-map-row a:hover {
+  color: var(--sel);
+}
+.k-map-n {
+  font: 500 13px/20px var(--mono);
+  color: var(--text);
+}
+@media (max-width: 1000px) {
+  .k-map-body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .k-map-list {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    max-height: none;
+  }
+}
+@media (max-width: 760px) {
+  .k-map-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-map-inset {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* masthead between phone and desktop: Learn and Build move into the "All lists" panel, so the
+   line still fits beside the search */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .k-tools {
+    display: none;
+  }
+  .k-lists-tools {
+    display: block;
+  }
+  .k-find {
+    margin-left: auto;
+  }
+}
