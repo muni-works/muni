@@ -63,7 +63,7 @@ The rover-era look was safety orange or municipal yellow, powder coat, visible f
 
 ## Migrate
 
-- **lymb, kywy and the gryp renders:** the accent is `#ff6a00`, amber `g_warm` or `1.0 0.416 0` (yellow-shifted). Replace them with `pl_flame` from `dist/render/materials.loon`.
+- **lymb, kywy and the gryp renders:** the accent is `#ff6a00`, amber `g_warm` or `1.0 0.416 0` (yellow-shifted). Replace them with `rhym_flame` from `dist/render/materials.loon`.
 - **body `vcad_export.py`:** its `satin_black` drifts from `#121213`.
 - **nerv:** status LED colours are "OPEN". Use the table above.
 - **badj:** the e-ink red pill is the fault colour, so badj's only status colour is red. It has no flame (no LED); the orange silk is its flame (P1).

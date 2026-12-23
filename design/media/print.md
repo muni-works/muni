@@ -5,7 +5,7 @@ Covers research papers, the vision, datasheets, manuals, one-pagers, decks, busi
 ## Setup
 
 ```typst
-#import "/design/dist/system.typ": *   // pl-dark, pl-light, pl-flame, pl-neon, pl-family, pl-size, pl-caps, pl-dot
+#import "/design/dist/rhym.typ": *   // rhym-dark, rhym-light, rhym-flame, rhym-neon, rhym-family, rhym-size, rhym-caps, rhym-dot
 ```
 
 Fonts: the 12 IBM Plex OTFs (OFL), passed with `--font-path`. Today each paper carries its own identical copy. The target is one shared `paper/fonts/plex/`.
@@ -51,13 +51,13 @@ Math is New Computer Modern Math with Plex letters. Units take a no-break space.
 
 ## Rules
 
-- **One flame per page.** Use `flame()` / `pl-dot()` at most once. Headings, rules and links are never orange.
+- **One flame per page.** Use `flame()` / `rhym-dot()` at most once. Headings, rules and links are never orange.
 - **Headings** are numbered `1.1`, with the number as a mono caps label. Parts get their own page.
 - **Figures** are captioned `FIG 3` / `TABLE 2` in mono 600 caps, then the caption in sans 7.5 `label`. Table captions go on top.
 - **No page may start with a figure or table.** Check with `typst query … --input figpos=1` (y < 110 pt).
 - **Equations inside figures** carry `alt: "in-frame"` so the HTML export keeps them.
 - **One source, two outputs:** `--input target=html` builds the web post. Guard print-only show rules with `if web`.
-- **Product names** are coloured by family with the `brand-names` show rule. The same mapping is `pl-product` / `pl-family`.
+- **Product names** are coloured by family with the `brand-names` show rule. The same mapping is `rhym-product` / `rhym-family`.
 - **Status chips** use the warm status set (ok/warn/fault/info), not the neon family set (S4). Failed is `#ff5a4a` on dark stock and `#c42020` on light, never vcad's `#ff2052`.
 - **Lists** use a small square marker. **Frames** have radius 0. **Asides** have an orange caps title (that's the page's flame, so the page gets no other).
 - **Revisions.** Every document carries `Rev <major>.<minor> · Month YYYY`.
@@ -74,9 +74,9 @@ Math is New Computer Modern Math with Plex letters. Units take a no-break space.
 ## State and migration
 
 - **The 8 research papers** (vision, irys, ribt, tang, vcad, recon, ipse, zero-context-memory) are on system, except for `#ff5f00` and neon status.
-  - Change `c-sel` from `#ff5f00` to `pl-flame`, and `fault` from `#ff2052` to the fault red.
+  - Change `c-sel` from `#ff5f00` to `rhym-flame`, and `fault` from `#ff2052` to the fault red.
   - Each pastes the same ~200-line preamble.
-  - **Migrate:** extract it to `paper/lib/pilot.typ` reading `design/dist/system.typ`, share one fonts folder, and replace the `colfig` gap hack with a parameter.
+  - **Migrate:** extract it to `paper/lib/pilot.typ` reading `design/dist/rhym.typ`, share one fonts folder, and replace the `colfig` gap hack with a parameter.
 - **Rover-era light template** (`paper/lib/template.typ`: whitepaper, BVR manuals, datasheet, one-pager, deck): v1, using Helvetica + Berkeley Mono. Rebuild it on the light stock, or freeze it with the BVR archive (S8).
 - **`paper/graphics-manual.typ`** (the old brand book) bans neon, which the current papers use. SYSTEM.md supersedes it.
 - **`dist/tokens.typ`** (v1) compiles again: `80ch` is now emitted as 48em.

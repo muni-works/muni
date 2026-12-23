@@ -1,5 +1,5 @@
 /**
- * Text / TUI — the ANSI 16 (muon [ansi], Pilot Light).
+ * Text / TUI — the ANSI 16 (from muon [ansi]).
  * Orange is deliberately NOT in the 16: no third-party program can paint it.
  * Selection is truecolor flame (see build/system.ts) with black ink, else SGR 7 reverse.
  */

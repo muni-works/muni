@@ -1,7 +1,7 @@
 ---
-// Pilot Light: the whole system on one page, rendered from the tokens.
-// Standalone (not the v1 Base layout): it is styled only by dist/system.css.
-import "../../../dist/system.css";
+// rhym: the whole system on one page, rendered from the tokens.
+// Standalone (not the v1 Base layout): it is styled only by dist/rhym.css.
+import "../../../dist/rhym.css";
 import "../../../dist/pilot-light.css";
 import { flame, themes, product, family, type, motion, glyphs } from "../../../tokens/foundation";
 import { ansi } from "../../../tokens/media/terminal";
@@ -30,7 +30,7 @@ const media = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pilot Light — Muni design system</title>
+    <title>rhym — Muni design system</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
@@ -39,7 +39,7 @@ const media = [
       <header class="hero">
         <div class="logo" set:html={logo} />
         <p class="caps">Muni design system · draft</p>
-        <h1>Pilot Light</h1>
+        <h1>rhym</h1>
         <p class="lede">
           One system for every medium Muni works in. A dark, warm, quiet room with exactly one flame in it.
         </p>
@@ -90,8 +90,8 @@ const media = [
       <section>
         <h2 class="caps">Type · IBM Plex</h2>
         <div class="type">
-          <p style="font:600 64px/1.05 var(--pl-sans);letter-spacing:-0.02em;margin:0">Machines that make machines</p>
-          <p style="font:400 14px/1.6 var(--pl-sans);max-width:62ch">Plex Sans for words. Body 14 px at 1.6, sentence case. Plex Mono for values: <span class="mono">2.1 kg · 0.4 mm · 12 V</span>, tabular, a thin space before the unit.</p>
+          <p style="font:600 64px/1.05 var(--rhym-sans);letter-spacing:-0.02em;margin:0">Machines that make machines</p>
+          <p style="font:400 14px/1.6 var(--rhym-sans);max-width:62ch">Plex Sans for words. Body 14 px at 1.6, sentence case. Plex Mono for values: <span class="mono">2.1 kg · 0.4 mm · 12 V</span>, tabular, a thin space before the unit.</p>
           <p class="caps">Tracked caps · mono 600 · +0.12em · structure only</p>
           <table>
             <tr><th>screen px</th>{Object.entries(type.screen.desktop).map(([k, v]) => <td><code>{k} {v}</code></td>)}</tr>
@@ -208,47 +208,47 @@ const media = [
 
 <style is:global>
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--pl-bg); color: var(--pl-text); font: 400 15px/1.6 var(--pl-sans); }
+  body { margin: 0; background: var(--rhym-bg); color: var(--rhym-text); font: 400 15px/1.6 var(--rhym-sans); }
   main { max-width: 1040px; margin: 0 auto; padding: 64px 28px 120px; }
   section { margin-top: 64px; }
-  h1 { font: 600 64px/1 var(--pl-sans); letter-spacing: -0.02em; margin: 8px 0 14px; }
+  h1 { font: 600 64px/1 var(--rhym-sans); letter-spacing: -0.02em; margin: 8px 0 14px; }
   h2 { margin: 0 0 16px; }
-  code, .mono { font-family: var(--pl-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-  .caps { font: 600 11px/1.4 var(--pl-mono); letter-spacing: var(--pl-caps-tracking); text-transform: uppercase; color: var(--pl-label); }
-  .dim { color: var(--pl-label); }
-  .lede { font-size: 18px; max-width: 56ch; color: var(--pl-label); }
+  code, .mono { font-family: var(--rhym-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .caps { font: 600 11px/1.4 var(--rhym-mono); letter-spacing: var(--rhym-caps-tracking); text-transform: uppercase; color: var(--rhym-label); }
+  .dim { color: var(--rhym-label); }
+  .lede { font-size: 18px; max-width: 56ch; color: var(--rhym-label); }
   .logo { width: 140px; margin-bottom: 28px; }
   .principles { padding-left: 20px; display: grid; gap: 6px; }
   .theme { border: 1px solid; padding: 18px; margin-bottom: -1px; }
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 12px; }
   .sw { display: grid; gap: 2px; }
   .chip { height: 36px; } .chip.big { height: 64px; }
-  .type, .gui, .row, .term, .pcbrow { border: 1px solid var(--pl-line); padding: 22px; }
+  .type, .gui, .row, .term, .pcbrow { border: 1px solid var(--rhym-line); padding: 22px; }
   table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 13px; }
-  td, th { border-top: 1px solid var(--pl-line); padding: 6px 8px; text-align: left; }
-  th { font: 600 11px var(--pl-mono); letter-spacing: var(--pl-caps-tracking); text-transform: uppercase; color: var(--pl-label); }
+  td, th { border-top: 1px solid var(--rhym-line); padding: 6px 8px; text-align: left; }
+  th { font: 600 11px var(--rhym-mono); letter-spacing: var(--rhym-caps-tracking); text-transform: uppercase; color: var(--rhym-label); }
   .gui { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; }
-  .win { border: 1px solid var(--pl-line-hi); background: var(--pl-surface); }
-  .wtitle { padding: 6px 12px; border-bottom: 1px solid var(--pl-line); }
+  .win { border: 1px solid var(--rhym-line-hi); background: var(--rhym-surface); }
+  .wtitle { padding: 6px 12px; border-bottom: 1px solid var(--rhym-line); }
   .rowx { display: grid; grid-template-columns: 1fr 90px 60px; padding: 0 12px; height: 28px; align-items: center; }
-  .rowx.sel { background: var(--pl-sel); color: var(--pl-sel-ink); }
-  .rowx.fault { box-shadow: inset 2px 0 0 var(--pl-fault); color: var(--pl-fault); }
-  .notes p { color: var(--pl-label); margin: 0 0 10px; }
+  .rowx.sel { background: var(--rhym-sel); color: var(--rhym-sel-ink); }
+  .rowx.fault { box-shadow: inset 2px 0 0 var(--rhym-fault); color: var(--rhym-fault); }
+  .notes p { color: var(--rhym-label); margin: 0 0 10px; }
   .row { display: flex; gap: 32px; flex-wrap: wrap; }
-  .cell { display: flex; align-items: center; gap: 10px; font: 13px var(--pl-mono); color: var(--pl-label); }
-  .term { background: #0b0907; color: #e8e1d2; font: 13px/1.55 var(--pl-mono); margin: 0; white-space: pre; overflow-x: auto; }
+  .cell { display: flex; align-items: center; gap: 10px; font: 13px var(--rhym-mono); color: var(--rhym-label); }
+  .term { background: #0b0907; color: #e8e1d2; font: 13px/1.55 var(--rhym-mono); margin: 0; white-space: pre; overflow-x: auto; }
   .ansi { display: grid; grid-template-columns: repeat(16, 1fr); margin-top: 8px; }
-  .ansi span { font: 10px var(--pl-mono); padding: 10px 0 2px 4px; color: #888; }
+  .ansi span { font: 10px var(--rhym-mono); padding: 10px 0 2px 4px; color: #888; }
   .pcbrow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .pcb { position: relative; height: 220px; padding: 22px; }
-  .silk { font: 500 12px/1.5 var(--pl-mono); letter-spacing: 0.06em; }
+  .silk { font: 500 12px/1.5 var(--rhym-mono); letter-spacing: 0.06em; }
   .snbox { margin-top: 10px; border: 1px solid currentColor; display: inline-block; padding: 2px 8px; font-size: 11px; }
   .goldlogo { position: absolute; right: 22px; bottom: 22px; width: 90px; }
-  .cap { position: absolute; bottom: 10px; left: 22px; right: 22px; color: var(--pl-label); font-size: 12px; margin: 0; }
-  .lamp { display: inline-block; width: 12px; height: 12px; border-radius: 50%; outline: 1px solid var(--pl-line-hi); }
+  .cap { position: absolute; bottom: 10px; left: 22px; right: 22px; color: var(--rhym-label); font-size: 12px; margin: 0; }
+  .lamp { display: inline-block; width: 12px; height: 12px; border-radius: 50%; outline: 1px solid var(--rhym-line-hi); }
   .lamp.breathe { box-shadow: var(--pilot-glow-high); animation: pilot-breathe 3.2s ease-in-out infinite; }
-  .media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--pl-line); border: 1px solid var(--pl-line); }
-  .medium { background: var(--pl-bg); padding: 14px; display: grid; gap: 2px; }
+  .media { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rhym-line); border: 1px solid var(--rhym-line); }
+  .medium { background: var(--rhym-bg); padding: 14px; display: grid; gap: 2px; }
   @media (max-width: 720px) { .gui, .pcbrow { grid-template-columns: 1fr; } .media { grid-template-columns: 1fr 1fr; } h1 { font-size: 44px; } }
   @media (prefers-reduced-motion: reduce) { .lamp.breathe { animation: none; } }
 </style>

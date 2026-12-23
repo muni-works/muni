@@ -1,11 +1,13 @@
-# Muni design system: Pilot Light
+# rhym: the Muni design system
 
-One system for everything Muni makes: web pages, papers, circuit boards, terminals, product UI, machines, renders, film, sound and words. It is muon's **Pilot Light** treatment, adopted on 2026-10-07 in muon commit `d5a2993`, extended to every medium Muni works in.
+One system for everything Muni makes: web pages, papers, circuit boards, terminals, product UI, machines, renders, film, sound and words. A page, a board and a machine don't match exactly; they rhyme.
+
+**Two names.** **rhym** (lowercase, said "rhyme") is the whole system. **The pilot light** is one part of it: the small orange dot that shows where you are or what is alive ([PILOT-LIGHT.md](PILOT-LIGHT.md)). rhym grew out of muon's Pilot Light treatment, adopted on 2026-10-07 in muon commit `d5a2993`, and muon still uses that name.
 
 > A pilot light is the small flame that stays lit so the big machine can start. […] a dark, warm, quiet room with exactly one flame in it.
 > muon `docs/design.md`
 
-**Status: draft.** The nine Pilot Light picks (December 2026) are applied here. What is still undecided is marked **OPEN** and listed under [Open](#open). The flame is one token, `FLAME` in `tokens/foundation.ts`; every other orange is computed from it. Other decisions can touch more than one place.
+**Status: draft.** The nine picks (December 2026) are applied here. What is still undecided is marked **OPEN** and listed under [Open](#open). The flame is one token, `FLAME` in `tokens/foundation.ts`; every other orange is computed from it. Other decisions can touch more than one place.
 
 ## Principles
 
@@ -40,9 +42,9 @@ Each medium has a spec, and where there's a machine format, a build output.
 | medium | spec | outputs (`npm run build`) |
 |---|---|---|
 | Identity: logo, wordmark, lockups, icons | [media/identity.md](media/identity.md) | `assets/logos/` |
-| Web: muni.works, the shop, posts, OG cards | [media/web.md](media/web.md) | `dist/system.css`, `dist/pilot-light.css` (`npm run sync:web` copies it to `web/src/styles/`) |
-| GUI: product UI, apps, consoles, data viz | [media/gui.md](media/gui.md) | `dist/system.css`, `dist/tokens.json`, `components/` |
-| Print: papers, datasheets, manuals, cards | [media/print.md](media/print.md) | `dist/system.typ` |
+| Web: muni.works, the shop, posts, OG cards | [media/web.md](media/web.md) | `dist/rhym.css`, `dist/pilot-light.css` (`npm run sync:web` copies it to `web/src/styles/`) |
+| GUI: product UI, apps, consoles, data viz | [media/gui.md](media/gui.md) | `dist/rhym.css`, `dist/tokens.json`, `components/` |
+| Print: papers, datasheets, manuals, cards | [media/print.md](media/print.md) | `dist/rhym.typ` |
 | Text: voice, copy, naming, plain text, CLI, TUI | [media/text.md](media/text.md) | `dist/terminal/*` (ghostty, alacritty, kitty, Xresources, ansi.json) |
 | PCB: silk, mask, labels, board art | [media/pcb.md](media/pcb.md) | `dist/pcb/*` |
 | Industrial: CMF, lights, labels, safety | [media/industrial.md](media/industrial.md) | `dist/cmf.json` |
@@ -53,7 +55,7 @@ The pilot light component (the dot, its states and breath) is specified in [PILO
 
 ## Legacy (v1, rover era)
 
-`tokens/{color,typography,spacing,motion}.ts`, `build/{css,tailwind,typst}.ts`, the design site, `paper/lib/template.typ`, `paper/graphics-manual.typ` and `docs/design-language.md` describe the BVR-era system: Berkeley Mono plus Space Grotesk, a stone/black palette, Tailwind easings and springs. They still build and nothing that consumes them breaks. New work uses the foundations above, and v1 consumers migrate one at a time (see each medium's "migrate" list). Where v1 and Pilot Light disagree, Pilot Light wins.
+`tokens/{color,typography,spacing,motion}.ts`, `build/{css,tailwind,typst}.ts`, the design site, `paper/lib/template.typ`, `paper/graphics-manual.typ` and `docs/design-language.md` describe the BVR-era system: Berkeley Mono plus Space Grotesk, a stone/black palette, Tailwind easings and springs. They still build and nothing that consumes them breaks. New work uses the foundations above, and v1 consumers migrate one at a time (see each medium's "migrate" list). Where v1 and rhym disagree, rhym wins.
 
 ## Settled
 

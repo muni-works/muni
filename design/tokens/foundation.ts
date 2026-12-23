@@ -1,5 +1,5 @@
 /**
- * Muni Design System — Foundations (Pilot Light)
+ * rhym, the Muni design system — Foundations
  *
  * The medium-agnostic core every output is built from: web CSS, Typst print,
  * KiCad/PCB, terminal, GUI, CMF, video, sound. Rules live in design/SYSTEM.md;

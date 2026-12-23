@@ -5,12 +5,12 @@ Covers muni.works (Next.js), the shop (Astro, `web/shop`), research posts, OG ca
 ## Setup
 
 ```css
-@import "./system.css";       /* roles: --pl-bg, --pl-text, --pl-sel, … ; type, motion, families */
+@import "./rhym.css";       /* roles: --rhym-bg, --rhym-text, --rhym-sel, … ; type, motion, families */
 @import "./pilot-light.css";  /* the dot, if the page has one */
-body { background: var(--pl-bg); color: var(--pl-text); font: var(--pl-text-body)/1.6 var(--pl-sans); }
+body { background: var(--rhym-bg); color: var(--rhym-text); font: var(--rhym-text-body)/1.6 var(--rhym-sans); }
 ```
 
-`npm run build` in `design/` writes both files to `design/dist/` and leaves `web/` alone. When a page adopts the dot, `npm run sync:web` copies `pilot-light.css` to `web/src/styles/`. Copy `system.css` by hand when the first page adopts it.
+`npm run build` in `design/` writes both files to `design/dist/` and leaves `web/` alone. When a page adopts the dot, `npm run sync:web` copies `pilot-light.css` to `web/src/styles/`. Copy `rhym.css` by hand when the first page adopts it.
 
 Themes: dark is the default. Light follows `prefers-color-scheme` unless the page sets `data-theme`, so a page that is always dark must set `data-theme="dark"`. On light the flame is `#d45500`. hc follows `prefers-contrast: more` or `data-theme="hc"`.
 
@@ -25,8 +25,8 @@ Themes: dark is the default. Light follows `prefers-color-scheme` unless the pag
 - **Type.** Body is Plex Sans 14–16px at 1.6 leading. Values, prices, specs and code are Plex Mono 500 with tabular figures. Section labels are tracked caps: mono 600, +0.12em, 11px, in `label`. Sentence case everywhere else.
 - **Surfaces.** `bg`, then `surface` for cards and menus, then `raised` for inputs and pressed rows. Hairlines are `line`. Outlines that must be seen are `line-hi`, though in dark mode use `#8c7d69` for any outline that must pass 3:1 (as the shop does; decision W1). No shadows, except the menu's single drop shadow in chrome.css (W2).
 - **Radius 0,** except the round pilot light. No pills and no rounded buttons. The shop enforces `* { border-radius: 0 !important }`. That leaves the nav dot round, because `*` does not match `::before`, but it would square a `.pilot-light` element: exempt that class if the shop uses it.
-- **Motion.** `transition: background var(--pl-dur-select) var(--pl-ease)` on the way in, nothing on the way out. Page loads don't animate. The only loop on a page is the pilot light's 3.2 s breath, or a hero canvas. Everything stops under reduced motion, loaders included (where a stopped loader rests is **OPEN**, O4). **OPEN** (O2): whether the vision post's art keeps its slow fade.
-- **Families.** Product names in prose are wrapped in `.name.n-<family>` and coloured with `--pl-family-*` or `--pl-product-*`. That's the same mechanism as `build-posts.mjs`.
+- **Motion.** `transition: background var(--rhym-dur-select) var(--rhym-ease)` on the way in, nothing on the way out. Page loads don't animate. The only loop on a page is the pilot light's 3.2 s breath, or a hero canvas. Everything stops under reduced motion, loaders included (where a stopped loader rests is **OPEN**, O4). **OPEN** (O2): whether the vision post's art keeps its slow fade.
+- **Families.** Product names in prose are wrapped in `.name.n-<family>` and coloured with `--rhym-family-*` or `--rhym-product-*`. That's the same mechanism as `build-posts.mjs`.
 - **Images and renders.** Alt text says "render" when it is one. Hero art may use neon and glow; UI may not.
 - **OG cards** (`web/src/styles/og.css`): 1200×630, bg `#0b0907`, kicker in Plex Mono 500 19px +0.1em `label`, title in Plex Sans 600, logo 40px high. This is already on system.
 - **Favicon.** Missing today. Spec: the i-dot alone, a flame circle (`#ff6600`) on `#0b0907`, at 32/180/512px plus SVG (see identity.md).
@@ -48,7 +48,7 @@ None of this is done. Every step changes the live site, so each is Cam's call.
 1. Run `npm run sync:web`, then apply `assets/pilot-light/chrome.css.diff` when chrome.css lands.
 2. Swap chrome.css oklch literals for `--pl-*` roles.
 3. Point `post.css` `--p-*` at `--pl-*`, use the fault red for errors, and square its pills and buttons.
-4. Make the shop `tokens.css` an alias layer over `system.css`, and stop its loader under reduced motion.
+4. Make the shop `tokens.css` an alias layer over `rhym.css`, and stop its loader under reduced motion.
 5. Move globals and landing to Plex and warm roles. The "Read the vision" bar loses its orange fill, unless O1 allows it. This is the visible change; screenshot it before and after.
 
 ## Decisions

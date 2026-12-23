@@ -42,7 +42,7 @@ export function buildMedia(): Record<string, string> {
     ...Object.entries(renderPalette).map(([k, hex]) => {
       const [r, g, b] = toLinear(hex);
       const [m, ro] = pbr[k] ?? [0, 0.5];
-      return `[material "pl_${k.replace(/-/g, "_")}" ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} ${m.toFixed(1)} ${ro.toFixed(2)}]  ; ${hex}`;
+      return `[material "rhym_${k.replace(/-/g, "_")}" ${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} ${m.toFixed(1)} ${ro.toFixed(2)}]  ; ${hex}`;
     }),
     "",
   ].join("\n");

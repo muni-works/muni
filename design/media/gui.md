@@ -59,14 +59,14 @@ Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to
 
 ## Components
 
-`components/` (React) holds Button, Card, StatusIndicator and PilotLight. These are v1 Tailwind components. New GUI work reads `dist/system.css` roles or `dist/tokens.json`. A QML or native app reads `tokens.json` (DTCG).
+`components/` (React) holds Button, Card, StatusIndicator and PilotLight. These are v1 Tailwind components. New GUI work reads `dist/rhym.css` roles or `dist/tokens.json`. A QML or native app reads `tokens.json` (DTCG).
 
 ## State and drift
 
 | product | state |
 |---|---|
 | muon shell, muon-tty | the source of these rules. `muon-tty/src/theme.rs` and the ghostty theme still use pre-Pilot-Light "command-center" values (bg `#070605`, accent `#ff8a1f`, which is not Muni's flame); they should read `[warm]` |
-| vcad app | own system: Inter + Berkeley Mono, radii 3–20px, accent `#F92672`, a pink-red. Its brand spec (zero radius, hairlines, orange `#F25C1F`) is close to Pilot Light (S7) |
+| vcad app | own system: Inter + Berkeley Mono, radii 3–20px, accent `#F92672`, a pink-red. Its brand spec (zero radius, hairlines, orange `#F25C1F`) is close to rhym (S7) |
 | frog (iOS, macOS) | Apple-native, green accent: intentionally off-system (G1) |
 | StatusIndicator | square; errors are steady. "In progress" still pulses, which is open (D-PL4) |
 

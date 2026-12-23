@@ -1,7 +1,7 @@
 /**
- * Muni Design System — Pilot Light Tokens
+ * rhym, the Muni design system — Pilot Light Tokens
  *
- * Pilot Light is muon's design treatment (muon docs/design.md, 2026-10-07):
+ * The idea is from muon's Pilot Light treatment (muon docs/design.md, 2026-10-07):
  * one orange flame in a dark, warm, quiet room. On muni.works the flame is a
  * small dot: cold when off, warming on hover, burning (and breathing) on the
  * page you are in. In Muni, orange means "here" or "alive" (SYSTEM.md S3).
