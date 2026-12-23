@@ -101,10 +101,11 @@ function onToggle(e: Event) {
   if (!(pop instanceof HTMLElement) || !pop.matches(".r-pop")) return;
   const open = (e as ToggleEvent).newState === "open";
   const by = opener?.getAttribute("popovertarget") === pop.id ? opener : document.querySelector<HTMLElement>(`[popovertarget="${pop.id}"]`);
-  if (pop.matches('[data-r~="palette"]')) return;
+  if (pop.matches('[data-r~="palette"]')) return; // placed by CSS
   by?.setAttribute("aria-expanded", String(open));
   if (!open) return;
   if (by) place(pop, by);
+  pop.style.opacity = "";
 }
 
 // "toggle" arrives a moment late, and keys pressed in that moment would be lost.
@@ -112,6 +113,8 @@ function onToggle(e: Event) {
 function onBeforeToggle(e: Event) {
   const pop = e.target;
   if (!(pop instanceof HTMLElement) || (e as ToggleEvent).newState !== "open") return;
+  // Unseen until onToggle has placed it. Not `visibility`, which would refuse focus.
+  if (pop.matches('.r-pop:not([data-r~="palette"])')) pop.style.opacity = "0";
   const input = pop.matches('[data-r~="palette"]') ? pop.querySelector("input") : null;
   const first = input ?? (pop.matches('[data-r~="menu"]') ? usable(all(pop, ".r-item"))[0] : undefined);
   if (!first) return;

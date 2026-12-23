@@ -22,7 +22,7 @@
   border: var(--rhym-hairline) solid var(--rhym-edge); border-radius: 0;
   cursor: pointer; text-decoration: none;
 }
-.r-btn:hover, .r-btn:focus-visible { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease); }
+.r-btn:hover, .r-btn:focus-visible { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease), color var(--rhym-dur-select) var(--rhym-ease); }
 .r-btn:active { background: var(--rhym-sel-press); border-color: var(--rhym-sel-press); }
 .r-btn:disabled { color: var(--rhym-faint); border-color: var(--rhym-line); background: transparent; cursor: not-allowed; }
 /* The main button: orange at rest, one per page. */

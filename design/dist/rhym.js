@@ -99,12 +99,13 @@ function onToggle(e) {
     const open = e.newState === "open";
     const by = opener?.getAttribute("popovertarget") === pop.id ? opener : document.querySelector(`[popovertarget="${pop.id}"]`);
     if (pop.matches('[data-r~="palette"]'))
-        return;
+        return; // placed by CSS
     by?.setAttribute("aria-expanded", String(open));
     if (!open)
         return;
     if (by)
         place(pop, by);
+    pop.style.opacity = "";
 }
 // "toggle" arrives a moment late, and keys pressed in that moment would be lost.
 // So before it opens, say what the browser should focus as it does.
@@ -112,6 +113,9 @@ function onBeforeToggle(e) {
     const pop = e.target;
     if (!(pop instanceof HTMLElement) || e.newState !== "open")
         return;
+    // Unseen until onToggle has placed it. Not `visibility`, which would refuse focus.
+    if (pop.matches('.r-pop:not([data-r~="palette"])'))
+        pop.style.opacity = "0";
     const input = pop.matches('[data-r~="palette"]') ? pop.querySelector("input") : null;
     const first = input ?? (pop.matches('[data-r~="menu"]') ? usable(all(pop, ".r-item"))[0] : undefined);
     if (!first)
