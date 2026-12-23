@@ -79,7 +79,7 @@ import { joints, home } from "../../lib/arm";
   };
   const halt = (why: string, s = "") => { to = [...at]; jog = 0; play = null; set("stopped"); draw(); log(why, s); };
   const tick = (t: number) => {
-    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    const dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t; // a frame can be stamped before the press that started it
     if (state !== "moving") { running = false; return; }
     if (jog) { const j = joints[cur]; to[cur] = Math.max(j.min, Math.min(j.max, at[cur] + jog * j.rate * 0.4 * pace * dt)); }
     const next = advance(at, to, dt, pace), z = side(next)[4][1];

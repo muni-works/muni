@@ -1,0 +1,23 @@
+---
+import Page from "../../layouts/Page.astro";
+const pair = [["console", "Now"], ["console-next", "Proposed"]];
+---
+<Page title="Two consoles" lede="The same arm, the same joints, the same commands. Both are live." src={["design/site/src/pages/screens/console-next.astro"]}>
+  <div class="r-chips w" id="w" data-r="one" role="group" aria-label="What to show"><button data-value="both" aria-pressed="true">side by side</button><button data-value="console" aria-pressed="false">now</button><button data-value="console-next" aria-pressed="false">proposed</button></div>
+  <div class="pair" id="pair" data-show="both">{pair.map(([k, t]) => <section data-k={k}><header><h2>{t}</h2><a href={`/screens/${k}`}>Open it on its own</a></header><div class="fr"><iframe src={`/screens/${k}/`} title={`${t}: the console`} /></div></section>)}</div>
+  <section class="try"><h2>Try this in the proposed one</h2><ul><li>Take hold of the upper arm and pull. Then take hold of the fingers and pull those.</li><li>Drag across a joint’s scale. Feel the catch at zero and the drag near a limit. Hold Shift for tenths.</li><li>Press a joint, type 45, press Enter.</li><li>Point at “reach for the cup” to see its path before you play it.</li><li>Drag the empty space to look around. Double-click to come back.</li></ul></section>
+</Page>
+<script>
+  const pair = document.getElementById("pair")!;
+  // Draw each at a desk's width and scale it to fit, so both show their real layout.
+  const fit = () => pair.querySelectorAll<HTMLElement>(".fr").forEach((f) => { const w = 1240, h = 800, s = Math.min(1, f.clientWidth / w); if (!f.clientWidth) return; const i = f.firstElementChild as HTMLElement; i.style.cssText = `width:${Math.max(w, f.clientWidth)}px;height:${h}px;transform:scale(${s})`; f.style.height = `${h * s}px`; });
+  document.getElementById("w")!.addEventListener("rhym:change", (e) => { pair.dataset.show = (e as CustomEvent).detail.value; fit(); });
+  new ResizeObserver(fit).observe(pair); fit();
+</script>
+<style>
+  .w { margin-bottom: 28px; } .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 32px 24px; margin-bottom: 56px; }
+  .pair:not([data-show="both"]) { grid-template-columns: minmax(0, 1fr); } .pair[data-show="console"] [data-k="console-next"], .pair[data-show="console-next"] [data-k="console"] { display: none; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; font-size: 14px; } h2 { font: 400 26px/1.15 var(--rhym-serif); }
+  .fr { overflow: hidden; } iframe { display: block; border: 0; transform-origin: 0 0; background: var(--rhym-bg); }
+  .try { max-width: 640px; } .try ul { padding-left: 20px; margin-top: 12px; } .try li + li { margin-top: 6px; }
+</style>

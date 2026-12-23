@@ -6,7 +6,7 @@ const screens = [
   ["console", "A thing to run", "Core and the console set. The arm is simulated, so you can't break it. Press a joint, then use the arrow keys."],
 ];
 ---
-<Page title="Three screens" lede="A part only gets into rhym if one of these needs it. They're real pages, so use them." src={["design/site/src/pages/screens/"]}>
+<Page title="Three screens" lede="A part only gets into rhym if one of these needs it. They’re real pages, so use them. A new console is <a href='/screens/compare'>up for a vote</a>." src={["design/site/src/pages/screens/"]}>
   <div class="r-chips w" id="w" data-r="one" role="group" aria-label="Width"><button data-value="390" aria-pressed="false">phone</button><button data-value="768" aria-pressed="false">tablet</button><button data-value="" aria-pressed="true">as wide as fits</button></div>
   {screens.map(([k, t, n]) => (
     <section class="one">
