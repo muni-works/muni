@@ -1,0 +1,34 @@
+---
+// A whole screen with no design-site around it. Also shown in frames on /screens.
+import "../styles/site.css";
+interface Props { title: string; note: string }
+const { title, note } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · rhym example</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try {
+        const set = (t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+        set(localStorage.getItem("theme"));
+        addEventListener("storage", (e) => { if (e.key === "theme") set(e.newValue); });
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <slot />
+    <p class="screen-note"><Fragment set:html={note} /> <a href="/screens" target="_top">Back to rhym</a></p>
+    <script>
+      import { rhym } from "../../../components/rhym";
+      rhym();
+    </script>
+  </body>
+</html>
+<style is:global>
+  .screen { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+  .screen-note { max-width: 1180px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px) 28px; font-size: 13px; color: var(--rhym-label); }
+</style>

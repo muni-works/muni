@@ -1,0 +1,15 @@
+---
+// The limb render from muni.works, with its proposed flange light drawn on top.
+import { Image } from "astro:assets";
+import limb from "../img/limb.png";
+---
+<div class="limb">
+  <Image src={limb} alt="Render of the limb, Muni's six-axis arm" widths={[480, 927]} sizes="(max-width: 700px) 90vw, 480px" />
+  <svg viewBox="0 0 927 702" aria-hidden="true"><path class="ring" d="M744 299 Q727 322 728.5 345 Q730 370 739 385" /></svg>
+</div>
+<style>
+  .limb { position: relative; }
+  .limb :global(img) { width: 100%; height: auto; mix-blend-mode: lighten; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ring { fill: none; stroke: var(--lamp, var(--rhym-sel)); stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 var(--lamp-blur, 10px) var(--lamp, var(--rhym-sel))); }
+</style>

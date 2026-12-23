@@ -1,0 +1,43 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+const joints = [["base", "0.0°", "■"], ["shoulder", "42.5°", "■"], ["elbow", "−71.2°", "■"], ["forearm", "−18.0°", "■"], ["wrist", "33.9°", "●"], ["flange", "0.0°", "◐"]];
+const bars = [12, 14, 13, 17, 21, 24, 22, 26, 31, 29, 34, 38, 36, 33, 35, 41, 44, 40, 37, 32, 30, 27, 25, 24];
+---
+<Page title="GUI" lede="The machine is the interface. Everything beside it stays quiet until you reach for it." src={["design/media/gui.md"]}>
+  <Section title="One screen, any size" note="Same rows, same words. Only the size changes. The row you’re on is lit, and it says what you can do with it.">
+    <div class="r-chips" id="dn" role="group" aria-label="Density"><button data-d="desk" aria-pressed="true">desktop</button><button data-d="touch">touch</button><button data-d="tty">terminal</button></div>
+    <Stage cap="Example values. ■ measured, ● worked out from something measured, ◐ from a model.">
+      <div class="app" id="app" data-d="desk">
+        <div><h3 class="r-label">Arms</h3><ul class="r-list">{["left bench", "right bench", "spare"].map((n, i) => <li><span class="r-pick">{n}</span><span class="m">{["■", "■", "□"][i]}</span></li>)}</ul></div>
+        <div class="w2"><h3 class="r-label">Left bench, joints</h3><ul class="r-list" data-r="rows">{joints.map(([n, v, m], i) => <li data-on={i === 1 ? "" : undefined}><button class="r-pick" aria-pressed={String(i === 1)} tabindex={i === 1 ? 0 : -1}>{n}</button><span class="r-value">{v}</span><span class="m">{m}</span></li>)}</ul></div>
+        <div><h3 class="r-label">Heat, last day</h3>
+          <div class="ch" role="img" aria-label="Bar chart, heat over 24 hours, peaking at 44 degrees in the late afternoon">{bars.map((b) => <i style={`height:${b * 2}%`} />)}</div>
+          <div class="ax"><span>00:00</span><span>peak 44 °C</span><span>24:00</span></div>
+        </div>
+      </div>
+    </Stage>
+  </Section>
+  <Section title="When it breaks" note="A fault takes the focus, stays put and tells you what to do next.">
+    <Stage><div class="r-fault fw"><h3>Joint 4 stopped answering</h3><p>Check the cable at the wrist, then try it again.</p><button class="r-btn">Try again</button></div></Stage>
+  </Section>
+  <Spec file="media/gui.md" />
+</Page>
+<script>
+  const app = document.getElementById("app")!;
+  const set = (sel: string, on: (b: HTMLButtonElement) => void, attr: string) => { const all = [...document.querySelectorAll<HTMLButtonElement>(sel)]; all.forEach((b) => b.addEventListener("click", () => { all.forEach((x) => (x === b ? x.setAttribute(attr, "true") : attr === "aria-current" ? x.removeAttribute(attr) : x.setAttribute(attr, "false"))); on(b); })); };
+  set("#dn button", (b) => (app.dataset.d = b.dataset.d), "aria-pressed");
+</script>
+<style>
+  .r-chips { justify-self: start; }
+  .app { --row: 30px; --fs: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px 48px; }
+  .app :is(li, .r-pick) { min-height: var(--row); font-size: var(--fs); } .app .r-label { margin-bottom: 4px; } .w2 { grid-row: span 2; } .m { width: 4ch; text-align: right; padding-right: 6px; }
+  .app[data-d="touch"] { --row: 48px; --fs: 17px; }
+  .app[data-d="tty"] { --row: 22px; --fs: 14px; gap: 16px 4ch; } .app[data-d="tty"] * { font-family: var(--rhym-mono); }
+  .ch { height: 110px; display: flex; align-items: end; gap: 2px; padding-top: 12px; } .ch i { flex: 1; background: var(--rhym-text); }
+  .ax { display: flex; justify-content: space-between; padding: 6px 0 0; font-size: 13px; color: var(--rhym-label); }
+  .fw { max-width: 520px; }
+  @media (max-width: 760px) { .app { grid-template-columns: minmax(0, 1fr); } }
+</style>

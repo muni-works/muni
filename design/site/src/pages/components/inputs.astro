@@ -1,0 +1,48 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+---
+<Page title="Inputs" lede="Ways to tell it something. The browser does most of the work here, so they behave the way people already expect." src={["design/components/core.css"]}>
+  <Section title="On or off" note="On is a filled square. Never orange, because orange means here, not on.">
+    <Stage><div class="inline" id="toggles"><button class="r-toggle" data-r="toggle" aria-pressed="true">Slow near people</button><button class="r-toggle" data-r="toggle" aria-pressed="false">Speak out loud</button><label class="r-check"><input type="checkbox" checked />Keep recordings</label></div></Stage>
+    <Code html={`<button class="r-toggle" data-r="toggle" aria-pressed="true">Slow near people</button>
+<label class="r-check"><input type="checkbox" checked />Keep recordings</label>`} qml={`R.Toggle { text: "Slow near people"; on: true; onToggled: on => save(on) }`} />
+  </Section>
+  <Section title="One of a few" note="The picked one is lit and underlined. Arrow keys move it.">
+    <Stage><fieldset class="plain"><legend>Grip</legend><div class="r-chips" id="chips"><label><input type="radio" name="grip" />soft</label><label><input type="radio" name="grip" checked />normal</label><label><input type="radio" name="grip" />firm</label></div></fieldset></Stage>
+    <Code html={`<div class="r-chips">
+  <label><input type="radio" name="grip" />soft</label>
+  <label><input type="radio" name="grip" checked />normal</label>
+</div>`} qml={`R.Chips { options: ["soft", "normal", "firm"]; current: "normal"; onPicked: v => grip(v) }`} />
+  </Section>
+  <Section title="Typing" note="A surface with one line to write on. The help line says what to do when something is wrong.">
+    <Stage>
+      <div class="cols">
+        <label class="r-field"><span>Name this arm</span><input class="r-input" value="left bench" /><small>Shown on its screen and its label.</small></label>
+        <label class="r-field"><span>Reach limit</span><span class="r-unit"><input class="r-input" id="reach" inputmode="numeric" value="900" aria-invalid="true" aria-describedby="rh" /><span>mm</span></span><small id="rh" role="status">The arm reaches 812 mm. Pick a smaller number.</small></label>
+        <label class="r-field"><span>Where it lives</span><span class="r-select"><select class="r-input"><option>Shop, by the window</option><option>Kitchen</option><option>In its box</option></select></span></label>
+        <label class="r-field"><span>Anything we should know</span><textarea class="r-input" placeholder="It squeaks when it's cold"></textarea></label>
+      </div>
+    </Stage>
+    <Code html={`<label class="r-field">
+  <span>Reach limit</span>
+  <span class="r-unit"><input class="r-input" aria-invalid="true" /><span>mm</span></span>
+  <small>The arm reaches 812 mm. Pick a smaller number.</small>
+</label>`} qml={`R.Field {
+    label: "Reach limit"; unit: "mm"
+    help: "Up to 812 mm."
+    wrong: Number(text) > 812 ? "The arm reaches 812 mm. Pick a smaller number." : ""
+}`} />
+  </Section>
+</Page>
+<script>
+  const reach = document.getElementById("reach") as HTMLInputElement;
+  reach.addEventListener("input", () => {
+    const n = Number(reach.value), ok = reach.value.trim() !== "" && n > 0 && n <= 812;
+    reach.setAttribute("aria-invalid", String(!ok));
+    document.getElementById("rh")!.textContent = ok ? "Within reach." : n > 812 ? "The arm reaches 812 mm. Pick a smaller number." : "Type a number from 1 to 812.";
+  });
+</script>
+<style>.plain { margin: 0; padding: 0; border: 0; min-width: 0; } .plain legend { padding: 0 0 10px; }</style>

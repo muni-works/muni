@@ -1,0 +1,62 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+import { home, joints } from "../../../../components/limb/arm";
+const sets = [
+  ["/components/actions", "Buttons", "Press, press twice, hold, Stop"],
+  ["/components/inputs", "Inputs", "Choose, type, pick one of a few"],
+  ["/components/scales", "Scales", "A value you can grab"],
+  ["/components/lists", "Lists and tables", "Rows, facts, columns, nothing yet"],
+  ["/components/overlays", "Things that open", "Menus, commands, dialogs, folds"],
+  ["/components/status", "Status", "How it’s going, and when it isn’t"],
+  ["/components/machine", "The arm", "The 3D view, its readings, its history"],
+  ["/components/pages", "For pages", "Heads, reading, plates, cards, buying"],
+  ["/components/native", "Native", "The same parts in Qt"],
+];
+---
+<Page title="Components" lede="Plain HTML that works in any page, and the same parts for native apps. Everything here is live, so grab it." src={["design/components/", "design/dist/qml/Rhym/"]}>
+  <Section title="How they feel" note="Four ideas, and every part follows them.">
+    <Stage>
+      <div class="try"><rhym-limb id="arm" /><div class="side2"><div id="js" data-r="scales">{[0, 1, 2].map((i) => <rhym-scale label={joints[i].name} min={joints[i].min} max={joints[i].max} from="-180" to="180" marks="90" unit="°" value={home[i]} />)}</div></div></div>
+    </Stage>
+    <ul class="ideas">
+      <li><b>Space, not boxes.</b> Only things you can press or type in have a surface.</li>
+      <li><b>Quiet until you’re there.</b> Ticks, limits and arrows show up on the one you’re touching.</li>
+      <li><b>It pushes back.</b> Home catches. A limit gets stiff before it stops you.</li>
+      <li><b>One orange thing.</b> The light, or the one main button. Pointing at something only brightens it.</li>
+    </ul>
+  </Section>
+  <Section title="All of them" note="Every page shows the part, then how to write it for the web and for a native app.">
+    <ul class="idx">{sets.map(([h, n, d]) => <li><a href={h}><b>{n}</b><span>{d}</span></a></li>)}</ul>
+  </Section>
+  <Section title="Use them" note="No framework needed. React only gets wrappers where it has to own the state.">
+    <Code html={`@import "design/dist/rhym.css";
+@import "design/dist/pilot-light.css";
+@import "design/components/rhym.css";
+
+import { rhym } from "design/components/rhym";
+rhym();                                  // once per page
+
+import "design/components/limb/element";  // only if you show the arm; needs three`} qml={`// add design/dist/qml to the import path, then
+import Rhym as R
+
+R.Theme.name = "light"    // dark, light, hc
+R.Theme.touch = true      // 48 px targets
+R.Theme.still = true      // less motion`} />
+  </Section>
+</Page>
+<script>
+  import "../../../../components/limb/element";
+  const arm = document.getElementById("arm") as HTMLElementTagNameMap["rhym-limb"], js = [...document.querySelectorAll("#js rhym-scale")] as HTMLElementTagNameMap["rhym-scale"][];
+  const go = (q: number[]) => { arm.pose(q, q); js.forEach((s, i) => (s.value = q[i])); };
+  arm.addEventListener("rhym:aim", (e) => go((e as CustomEvent).detail));
+  arm.addEventListener("rhym:wake", (e) => js.forEach((s, i) => s.wake(i === (e as CustomEvent).detail)));
+  js.forEach((s, i) => { s.addEventListener("input", () => go(arm.to.map((a, k) => (k === i ? s.value : a)))); s.addEventListener("rhym:wake", (e) => { if ((e as CustomEvent).detail) arm.active = i; else if (arm.active === i) arm.active = null; }); });
+</script>
+<style>
+  .try { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px 40px; align-items: center; } rhym-limb { height: 380px; }
+  .ideas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 40px; color: var(--rhym-label); } .ideas b { font-weight: 500; color: var(--rhym-text); }
+  .idx { list-style: none; padding: 0; margin: 0 -12px; } .idx a { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 10px 12px; text-decoration: none; } .idx a:hover { background: var(--rhym-raised); } .idx b { font-weight: 500; } .idx span { color: var(--rhym-label); }
+</style>

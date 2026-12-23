@@ -5,9 +5,19 @@
   "type": "module",
   "scripts": {
     "build": "tsx build/index.ts",
-    "dev": "tsx watch build/index.ts"
+    "sync:web": "tsx build/index.ts --web",
+    "dev": "tsx watch build/index.ts",
+    "check": "tsx build/check.ts"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.183.1",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.183.2",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }

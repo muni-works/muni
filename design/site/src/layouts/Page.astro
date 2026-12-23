@@ -1,0 +1,95 @@
+---
+import "../styles/site.css";
+import logo from "../../../assets/logos/muni-logo-dark.svg?raw";
+import { groups, flat } from "../lib/nav";
+
+interface Props { title: string; lede?: string; src?: string[]; bare?: boolean }
+const { title, lede, src = [], bare = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/(index\.html)?$/, "").replace(/\.html$/, "") || "/";
+const i = flat.findIndex((p) => p.href === path);
+const here = flat[i];
+const [prev, next] = [flat[i - 1], flat[i + 1]];
+// The page's own sections, for the sticky strip.
+const body = await Astro.slots.render("default");
+const secs = [...body.matchAll(/<section class="sec" id="([^"]+)"[^>]*>\s*<header[^>]*>\s*<h2[^>]*>(.*?)<\/h2>/gs)].map(([, id, t]) => ({ id, t }));
+const desc = lede?.replace(/<[^>]+>/g, "") ?? "rhym, the Muni design system.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={desc} />
+    <title>{path === "/" ? "rhym: the Muni design system" : `${title} · rhym`}</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script is:inline>
+      try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="side" id="side">
+        <div class="bar">
+          <a class="brand" href="/" aria-label="rhym, the Muni design system" set:html={logo} />
+          <button class="r-btn menu-btn" id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+        </div>
+        <div class="fold">
+          {groups.map((g) => (
+            <nav aria-label={g.title}>
+              {g.title !== "rhym" && <p class="r-label">{g.title}</p>}
+              <ul class="r-menu">
+                {g.items.map((it) => {
+                  const on = it.href === path;
+                  return <li><a href={it.href} aria-current={on ? "page" : undefined}><span class="pilot-light" data-state={on ? "on" : "idle"} aria-hidden="true" />{it.label}</a></li>;
+                })}
+              </ul>
+            </nav>
+          ))}
+          <div class="themes">
+            <p class="r-label" id="tl">Theme</p>
+            <div class="r-chips" id="themes" role="group" aria-labelledby="tl">
+              <button data-t="">auto</button><button data-t="dark">dark</button><button data-t="light">light</button><button data-t="hc" title="High contrast">hc</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <div class="inner">
+          {!bare && (
+            <header class="head r-head">
+              {here && <p class="dim">{here.group}</p>}
+              <h1>{title}</h1>
+              {lede && <p class="r-lede" set:html={lede} />}
+              {src.length > 0 && <p class="src">{src.map((s) => <span style="display:block">{s}</span>)}</p>}
+            </header>
+          )}
+          {!bare && secs.length > 1 && (
+            <nav class="r-strip" id="strip" data-r="strip" aria-label="On this page"><b>{title}</b><div>{secs.map((s) => <a href={`#${s.id}`} set:html={s.t} />)}</div></nav>
+          )}
+          <Fragment set:html={body} />
+          {here && (
+            <nav class="foot" aria-label="Previous and next">
+              {prev ? <a href={prev.href}><span class="dim">Before</span>{prev.label}</a> : <span />}
+              {next && <a href={next.href}><span class="dim">Next</span>{next.label}</a>}
+            </nav>
+          )}
+        </div>
+      </main>
+    </div>
+    <script>
+      import { rhym } from "../../../components/rhym";
+      rhym();
+      const root = document.documentElement;
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>("#themes button")];
+      const show = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String((root.dataset.theme ?? "") === b.dataset.t)));
+      buttons.forEach((b) => b.addEventListener("click", () => {
+        if (b.dataset.t) root.dataset.theme = b.dataset.t; else delete root.dataset.theme;
+        try { b.dataset.t ? localStorage.setItem("theme", b.dataset.t) : localStorage.removeItem("theme"); } catch {}
+        show();
+      }));
+      show();
+      const side = document.getElementById("side")!, menu = document.getElementById("menu")!;
+      menu.addEventListener("click", () => menu.setAttribute("aria-expanded", String(side.toggleAttribute("data-open"))));
+    </script>
+  </body>
+</html>

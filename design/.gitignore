@@ -1,1 +1,4 @@
 node_modules/
+
+# Generated outputs are committed: KiCad, Typst and renderers read them without npm.
+!dist/

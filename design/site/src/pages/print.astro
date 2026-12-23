@@ -1,0 +1,36 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+const ladder = [["6.5", "Labels and table heads"], ["7.5", "Captions and tables"], ["9", "Reading"], ["10.5", "Small headings"], ["13", "Headings"], ["16", "Parts"], ["44", "Cover"]];
+---
+<Page title="Print" lede="Paper can't glow or move, so it says things in words and leaves room around them." src={["design/media/print.md", "design/dist/rhym.typ"]}>
+  <Section title="Two stocks" note="Dark for papers people read on a screen. Light for anything that meets a printer. Both of these were typeset with <code>rhym.typ</code>.">
+    <div class="two">
+      <figure><a href="/specimens/paper-1.svg"><img src="/specimens/paper-1.svg" width="816" height="1056" alt="A dark research page with a heading, a table and one orange bar in its figure" /></a><figcaption class="spec-cap"><b>Research paper.</b> The orange bar is the page's one light.</figcaption></figure>
+      <figure><a href="/specimens/sheet-1.svg"><img src="/specimens/sheet-1.svg" width="816" height="1056" alt="A light datasheet for the limb, with a line drawing and a table of values" /></a><figcaption class="spec-cap"><b>Datasheet.</b> Example values, each marked by how we know it.</figcaption></figure>
+    </div>
+  </Section>
+  <Section title="A card" note="3.5 × 2 inches. Shown at about real size.">
+    <Stage><div class="cards"><img src="/specimens/card-1.svg" width="336" height="192" alt="Business card front: the muni mark in orange" /><img src="/specimens/card-2.svg" width="336" height="192" alt="Business card back: name, role and address" /></div></Stage>
+  </Section>
+  <Section title="Seven sizes" note="In points. If you need an eighth, cut some words.">
+    <Stage theme="light"><div class="lad">{ladder.map(([s, u]) => <p><code>{s}</code><span style={`font-size:${s}pt;font-weight:${+s > 10 ? 600 : 400}`}>{u}</span></p>)}</div></Stage>
+  </Section>
+  <Section title="Start a document">
+    <Stage><pre class="use">{`#import "/design/dist/rhym.typ": *
+#set page(fill: rhym-light.bg)
+#set text(font: rhym-sans, size: rhym-size.body, fill: rhym-light.text)
+
+#text(font: rhym-sans-strong, size: rhym-size.lg)[What it can do]`}</pre></Stage>
+  </Section>
+  <Spec file="media/print.md" />
+</Page>
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .two img { width: 100%; height: auto; border: 1px solid var(--rhym-line); }
+  .cards { display: flex; flex-wrap: wrap; gap: 24px; } .cards img { height: auto; }
+  .lad { display: grid; gap: 12px; } .lad p { display: grid; grid-template-columns: 6ch 1fr; align-items: baseline; line-height: 1.1; } .lad code { color: var(--rhym-label); }
+  .use { font: 400 13.5px/1.6 var(--rhym-mono); overflow-x: auto; }
+  @media (max-width: 620px) { .two { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,65 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+import { board, silkType } from "../../../tokens/media/pcb";
+import Silk from "../components/Silk.astro";
+import { silkPath, silkWidth } from "../lib/strokefont";
+import raw from "../../../assets/logos/muni-logo-dark.svg?raw";
+const mark = raw.replace(/[\s\S]*?<g /, "<g ").replace("</svg>", "").replace(/#ff6600/g, "var(--gold)");
+// 1 unit = 0.1 mm; the board is 80 × 50 mm.
+const pads = (x: number, y: number, n: number, pitch: number, w: number, h: number) => Array.from({ length: n }, (_, i) => ({ x: x + i * pitch, y, w, h }));
+const chip = [...pads(352, 158, 12, 10, 5, 14), ...pads(352, 298, 12, 10, 5, 14)];
+const side = Array.from({ length: 12 }, (_, i) => [{ x: 335, y: 180 + i * 10 }, { x: 471, y: 180 + i * 10 }]).flat();
+const holes = [[35, 35], [765, 35], [35, 465], [765, 465]];
+const small = [[250, 190], [250, 220], [250, 250], [540, 190], [540, 220], [540, 250], [540, 280]];
+const word: Record<string, string> = { title: "LIMB", label: "CAN", legend: "1 GND", fine: "TP 3V3" };
+const sizes = Object.entries(silkType.sizesMm);
+---
+<Page title="PCB" lede="Black board, white words, gold where the metal shows. A person with a multimeter should never need the manual." src={["design/media/pcb.md", "design/dist/pcb/"]}>
+  <Section title="A board" note="80 × 50 mm, drawn to explain. It isn't a real Muni board.">
+    <div class="r-chips" id="sk" role="group" aria-label="Silk color"><button data-c={board.silk.standard.hex} aria-pressed="true">white silk</button><button data-c={board.silk.flame.hex}>orange silk, by request</button></div>
+    <figure>
+      <svg class="bd" id="bd" viewBox="0 0 800 500" role="img" aria-label="Drawing of a matte black circuit board with white lettering, gold pads and a gold muni logo" style={`--mask:${board.mask.hex};--gold:${board.copperArt.hex};--silk:${board.silk.standard.hex}`}>
+        <rect width="800" height="500" rx="14" fill="var(--mask)" />
+        <g fill="none" stroke="#1c1e23" stroke-width="4"><path d="M352 172V110H180V84M372 172V96H230V84M392 172V104H280V84M471 200H520L600 120V84M471 220H560L650 130V84M412 312V400H300V430M432 312V390H360V430M335 240H290L160 370H120" /></g>
+        {holes.map(([x, y]) => <><circle cx={x} cy={y} r="21" fill="var(--gold)" /><circle cx={x} cy={y} r="14" fill="var(--rhym-bg)" /></>)}
+        <g fill="var(--gold)">
+          {chip.map((p) => <rect x={p.x} y={p.y} width={p.w} height={p.h} />)}{side.map((p) => <rect x={p.x} y={p.y} width="14" height="5" />)}
+          {small.map(([x, y]) => <><rect x={x} y={y} width="9" height="13" /><rect x={x + 19} y={y} width="9" height="13" /></>)}
+          {[130, 180, 230, 280].map((x) => <circle cx={x} cy="70" r="12" />)}{[600, 650].map((x) => <circle cx={x} cy="70" r="16" />)}
+          {[300, 330, 360, 390, 420].map((x) => <circle cx={x} cy="440" r="6" />)}
+          <rect x="690" y="236" width="10" height="18" /><rect x="722" y="236" width="10" height="18" />
+        </g>
+        <g fill="var(--mask)">{[130, 180, 230, 280].map((x) => <circle cx={x} cy="70" r="6" />)}{[600, 650].map((x) => <circle cx={x} cy="70" r="8" />)}</g>
+        <rect x="346" y="176" width="128" height="122" fill="#08090a" />
+        <rect x="702" y="236" width="18" height="18" fill="#e9e6df" />
+        <g fill="none" stroke="var(--silk)" stroke-width="1.6"><rect x="106" y="46" width="198" height="48" /><rect x="572" y="44" width="106" height="52" /><rect x="80" y="424" width="120" height="26" /><path d="M343 170h-8v8" /></g>
+        <path d="M106 100l8 12h-16z" fill="var(--silk)" transform="translate(24 0)" />
+        {([["CAN", 106, 38, 1], ["48V IN", 572, 36, 1], ["SWD", 300, 470, 1], ["STATE", 684, 284, 1], ["1 H", 121, 126, 0.7], ["2 L", 171, 126, 0.7], ["3 GND", 212, 126, 0.7], ["4 5V", 268, 126, 0.7], ["+", 596, 118, 0.8], ["-", 646, 118, 0.8], ["MUNI", 80, 330, 1.65], ["LIMB", 170, 330, 1.65], ["REV A1", 80, 354, 1], ["CODE FEEAC9F", 80, 375, 1], ["4L / 1.6MM / ENIG BLK", 80, 396, 1], ["SN", 88, 441, 0.7]] as const).map(([t, x, y, mm]) => <Silk t={t} x={x} y={y} mm={mm} />)}
+        <circle cx="158" cy="322" r="2" fill="var(--silk)" />
+        <svg x="548" y="350" width="180" height="82" viewBox="-60 -60 880 400" set:html={mark} />
+      </svg>
+      <figcaption class="spec-cap">The lettering is vcad's own stroke font at true proportions. That font has no middle dot yet, so the one in the title is added by hand and the last line uses slashes.</figcaption>
+    </figure>
+  </Section>
+  <Section title="What each part says" note="Four materials, and each one has a job.">
+    <div class="cols" style="--min:140px">
+      {[[board.mask.hex, "Mask", "Matte black. The quiet part."], [board.silk.standard.hex, "Silk", "Only what someone holding the board needs to read."], [board.copperArt.hex, "Bare gold", "Pads, and the logo."], [board.silk.flame.hex, "Orange silk", "One board at a time, if the factory can. Then nothing else on it is orange."]].map(([c, n, d]) => <div class="m"><i style={`background:${c}`} /><b>{n}</b> <code class="dim">{c}</code><p class="dim">{d}</p></div>)}
+    </div>
+  </Section>
+  <Section title="How small can it go" note={`Nothing under ${silkType.minCapHeightMm} mm tall. Below that, ink fills the holes in the letters.`}>
+    <Stage style={`background:${board.mask.hex};color:#fff`} cap="About eight times real size."><div class="sz">{sizes.map(([k, mm]) => <p><svg class="silk" height={mm * 32} viewBox={`-1 ${-mm * 10 - 1} ${silkWidth(word[k], mm * 10) + 2} ${mm * 10 + 2}`} role="img" aria-label={word[k]}><path d={silkPath(word[k], mm * 10)} fill="none" stroke="#fff" stroke-width={silkType.lineWidth(mm) * 10} stroke-linecap="round" stroke-linejoin="round" /></svg><code>{mm} mm, {k}</code></p>)}</div></Stage>
+  </Section>
+  <Spec file="media/pcb.md" />
+</Page>
+<script>
+  const all = [...document.querySelectorAll<HTMLButtonElement>("#sk button")];
+  all.forEach((b) => b.addEventListener("click", () => { all.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); document.getElementById("bd")!.style.setProperty("--silk", b.dataset.c!); }));
+</script>
+<style>
+  .r-chips { justify-self: start; } .bd { width: 100%; height: auto; }
+  .m i { display: block; height: 84px; margin-bottom: 10px; } .m p { font-size: 14.5px; margin-top: 4px; } .m b { font-weight: 500; }
+  .sz { display: flex; flex-wrap: wrap; gap: 20px 36px; align-items: end; } .sz p { display: grid; gap: 10px; } .silk { max-width: none; } .sz code { color: #a08d70; }
+</style>

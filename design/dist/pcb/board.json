@@ -1,0 +1,52 @@
+{
+  "board": {
+    "mask": {
+      "name": "matte black",
+      "kicad": "Black",
+      "hex": "#121316"
+    },
+    "finish": "ENIG",
+    "silk": {
+      "standard": {
+        "name": "white",
+        "kicad": "White",
+        "hex": "#FFFFFF"
+      },
+      "flame": {
+        "name": "muni orange",
+        "kicad": "#FF6600FF",
+        "hex": "#FF6600"
+      }
+    },
+    "copperArt": {
+      "name": "bare ENIG",
+      "hex": "#D9A84C"
+    }
+  },
+  "silkType": {
+    "font": "KiCad stroke (or vcad stroke font drawn as lines). No TrueType.",
+    "minCapHeightMm": 0.7,
+    "lineWidth": "max(0.15, 0.15 × height) mm",
+    "minLineMm": 0.15,
+    "clearanceToCopperMm": 0.35,
+    "sizesMm": {
+      "title": 1.65,
+      "label": 1,
+      "legend": 0.8,
+      "fine": 0.7
+    },
+    "case": "UPPER for the title block and connector labels; values in their own case (0x3C, 4L · 1.6mm)"
+  },
+  "titleBlock": [
+    "MUNI · <BOARD>",
+    "REV <letter><n>   e.g. REV A2",
+    "CODE <first 7 hex of the Loon master's SHA-256>",
+    "<layers>L · <thickness>MM · ENIG / BLK"
+  ],
+  "logoFootprints": [
+    "muni_logo_8mm",
+    "muni_logo_12mm",
+    "muni_logo_16mm",
+    "muni_logo_20mm"
+  ]
+}

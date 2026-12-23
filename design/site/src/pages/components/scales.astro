@@ -1,0 +1,59 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+---
+<Page title="Scales" lede="A value you can grab. It shows how far it can go, where home is, and where it is now, so you can read it without reading." src={["design/components/scale.ts", "design/components/feel.ts", "design/components/qml/Scale.qml"]}>
+  <Section title="One value" note="Drag anywhere on it. Or press it, type 65, and hit Enter.">
+    <Stage><div class="w"><rhym-scale id="one" label="speed" min="0" max="100" step="5" digits="0" unit="%" value="40" /></div></Stage>
+    <Code html={`<rhym-scale label="speed" min="0" max="100" step="5" digits="0" unit="%" value="40"></rhym-scale>
+scale.addEventListener("input", () => go(scale.value));`} qml={`R.Scale { label: "speed"; min: 0; max: 100; step: 5; digits: 0; unit: "%"; value: 40; onMoved: v => go(v) }`} />
+  </Section>
+  <Section title="How it feels" note="The same few lines of math run on the web and in native apps.">
+    <Stage><div class="w"><rhym-scale label="wrist" min="-100" max="110" from="-180" to="180" marks="90" unit="°" value="-24" /></div>
+      <dl class="r-facts keys"><div><dt>Drag past zero</dt><dd>it catches, then lets go</dd></div><div><dt>Drag near a limit</dt><dd>it gets stiff before it stops</dd></div><div><dt>Hold Shift</dt><dd>tenths</dd></div><div><dt>← →</dt><dd>one step</dd></div><div><dt>Page Up, Page Down</dt><dd>ten</dd></div><div><dt>Type a number, Enter</dt><dd>go there</dd></div><div><dt>Hold ‹ or ›</dt><dd>keep going until you let go</dd></div></dl>
+    </Stage>
+  </Section>
+  <Section title="A group" note="Give them all the same range to draw and their zeros line up. Then a pose is a shape you can recognize.">
+    <Stage cap="Up and down arrows walk the group."><div class="w" data-r="scales" id="grp">{[["base", -170, 170, -35], ["shoulder", -60, 110, 48], ["elbow", 0, 150, 80]].map(([n, a, b, v]) => <rhym-scale label={n} min={a} max={b} from="-180" to="180" marks="90" unit="°" value={v} />)}</div></Stage>
+    <Code html={`<div data-r="scales">
+  <rhym-scale label="base" min="-170" max="170" from="-180" to="180" marks="90" unit="°"></rhym-scale>
+  <rhym-scale label="shoulder" min="-60" max="110" from="-180" to="180" marks="90" unit="°"></rhym-scale>
+</div>`} qml={`Column {
+    R.Scale { label: "base"; min: -170; max: 170; from: -180; to: 180; marks: 90; unit: "°" }
+    R.Scale { label: "shoulder"; min: -60; max: 110; from: -180; to: 180; marks: 90; unit: "°" }
+}`} />
+  </Section>
+  <Section title="When a machine lags" note="The thin mark is where you want it. The bar and the number are where it is.">
+    <Stage cap="A pretend motor, 40° a second."><div class="w"><rhym-scale id="lag" label="shoulder" min="-60" max="110" from="-180" to="180" marks="90" unit="°" value="20" at="20" /></div></Stage>
+    <Code html={`scale.at = encoder.degrees;               // where it is
+scale.addEventListener("rhym:jog", (e) => {
+  e.preventDefault();                     // the arrows ask, the machine moves
+  e.detail ? motor.run(e.detail) : motor.hold();
+});`} qml={`R.Scale {
+    label: "shoulder"; at: encoder.degrees
+    machine: true                           // the arrows ask, the machine moves
+    onJog: way => way ? motor.run(way) : motor.hold()
+}`} />
+  </Section>
+  <Section title="Can’t be moved" note="Locked after a stop, or no signal. It says “lost” instead of showing an old number.">
+    <Stage><div class="w"><rhym-scale label="elbow" min="0" max="150" from="-180" to="180" marks="90" unit="°" value="80" disabled /><rhym-scale label="forearm" min="-180" max="180" marks="90" unit="°" value="30" lost /></div></Stage>
+    <Code html={`<rhym-scale label="elbow" … disabled></rhym-scale>
+<rhym-scale label="forearm" … lost></rhym-scale>`} qml={`R.Scale { label: "elbow"; enabled: false }
+R.Scale { label: "forearm"; lost: true }`} />
+  </Section>
+</Page>
+<script>
+  const lag = document.getElementById("lag") as HTMLElementTagNameMap["rhym-scale"];
+  let last = 0, on = false, way = 0;
+  const tick = (t: number) => {
+    const dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t; if (way) lag.value = lag.at + way * 4;
+    const d = lag.value - lag.at, s = 40 * dt; lag.at = Math.abs(d) <= s ? lag.value : lag.at + Math.sign(d) * s;
+    on = way !== 0 || lag.at !== lag.value; if (on) requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!on) { on = true; last = performance.now(); requestAnimationFrame(tick); } };
+  lag.addEventListener("input", wake);
+  lag.addEventListener("rhym:jog", (e) => { e.preventDefault(); way = (e as CustomEvent).detail; if (!way) lag.value = Math.round(lag.at); wake(); });
+</script>
+<style>.w { max-width: 620px; } .keys { max-width: 460px; margin-top: 20px; }</style>

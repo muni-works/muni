@@ -1,0 +1,9 @@
+---
+interface Props { title: string; note?: string; id?: string }
+const { title, note } = Astro.props;
+const id = Astro.props.id ?? "s-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+---
+<section class="sec" id={id}>
+  <header><h2>{title}</h2>{note && <p set:html={note} />}<slot name="side" /></header>
+  <div class="body"><slot /></div>
+</section>

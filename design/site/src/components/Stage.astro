@@ -1,0 +1,9 @@
+---
+// A specimen on its own ground. `theme` pins it; without one it follows the page.
+interface Props { theme?: "dark" | "light" | "hc"; cap?: string; flush?: boolean; class?: string; style?: string }
+const { theme, cap, flush, class: cls = "", style } = Astro.props;
+---
+<figure>
+  <div class={`stage ${flush ? "flush" : ""} ${cls}`} data-theme={theme} style={style}><slot /></div>
+  {cap && <figcaption class="spec-cap" set:html={cap} />}
+</figure>

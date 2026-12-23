@@ -1,0 +1,48 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import { cell } from "../../../tokens/foundation";
+const dens = [["desktop", "Desktop", cell.desktop, 1], ["desktop-large", "Large", cell["desktop-large"], 1], ["tablet", "Tablet, phone", cell.tablet, 2]] as const;
+const lines = [["LIMB · J1–J6", "", ""], ["J1 base", "0.0°", "■"], ["J2 shoulder", "42.5°", "■"], ["J3 elbow", "−18.0°", "◐"]];
+---
+<Page title="Grid and shape" lede="Screens are drawn on character cells, like a terminal. The same layout then works on a phone, a 4K monitor or over a serial cable." src={["design/tokens/foundation.ts"]}>
+  <Section title="Cells" note="Change the density. The words keep their places; only the cell grows.">
+    <div class="r-chips" style="justify-self:start" id="dens" role="group" aria-label="Density">{dens.map(([k, n], i) => <button data-d={k} aria-pressed={i === 0 ? "true" : "false"}>{n}</button>)}</div>
+    <div class="scroll"><div class="cells" id="cells" data-cells={JSON.stringify(Object.fromEntries(dens.map(([k, , c, r]) => [k, { ...c, r }])))}>
+      {lines.map((l, i) => <div class:list={["cl", { hd: i === 0, here: i === 2 }]}><span>{l[0]}</span><span>{l[1]}</span><span>{l[2]}</span></div>)}
+    </div></div>
+    <p class="spec-cap" id="dn" aria-live="polite">9 × 20 px cells, one row each.</p>
+  </Section>
+  <Section title="Depth" note="Three steps of the same warm black. Things come forward by getting lighter, not by casting a shadow.">
+    <div class="d1"><span class="r-caps">bg</span><div class="d2"><span class="r-caps">surface</span><div class="d3"><span class="r-caps">raised</span></div></div></div>
+  </Section>
+  <Section title="Hairlines" note="Space first. Draw a line only where space can’t do the job, and make it as thin as the medium allows.">
+    <ul class="hl"><li><i style="height:1px" /><span>1 px on screen</span></li><li><i style="height:.5pt" /><span>0.5 pt in print</span></li><li><i style="height:2px" /><span>2 px in high contrast</span></li><li><i style="height:2pt;width:22%" /><span>2 pt rule on a cover, 22 % wide</span></li></ul>
+  </Section>
+  <Section title="Corners" note="Square, everywhere. The pilot light is the only round thing, which is why you notice it.">
+    <div class="cols">
+      <Stage cap="Square corners, one round light."><div class="cr"><button class="r-btn">Open tools</button><span class="tag">rev A1</span><span class="pilot-light" data-state="on" data-size="lg" /></div></Stage>
+      <Stage cap="Wrong: everything is a bit round, so nothing is."><div class="cr no"><button class="r-btn">Open tools</button><span class="tag">rev A1</span><span class="pilot-light" data-state="on" data-size="lg" /></div></Stage>
+    </div>
+  </Section>
+</Page>
+<script>
+  const el = document.getElementById("cells")!, map = JSON.parse(el.dataset.cells!), note = document.getElementById("dn")!;
+  document.querySelectorAll<HTMLButtonElement>("#dens button").forEach((b) => b.addEventListener("click", () => {
+    const c = map[b.dataset.d!];
+    el.style.setProperty("--w", c.w + "px"); el.style.setProperty("--h", c.h + "px"); el.style.setProperty("--r", c.r);
+    note.textContent = `${c.w} × ${c.h} px cells, ${c.r === 1 ? "one row each" : "two rows each, so a fingertip fits"}.`;
+    document.querySelectorAll("#dens button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+</script>
+<style>
+  .cells { --w: 9px; --h: 20px; --r: 1; width: calc(var(--w) * 42 + 1px); padding: var(--h) calc(var(--w) * 2); background: repeating-linear-gradient(90deg, var(--rhym-line) 0 1px, transparent 1px var(--w)), repeating-linear-gradient(var(--rhym-line) 0 1px, transparent 1px var(--h)); border: 1px solid var(--rhym-line); font: 500 calc(var(--w) / 0.6) / 1 var(--rhym-mono); }
+  .cl { height: calc(var(--h) * var(--r)); display: grid; align-items: center; grid-template-columns: calc(var(--w) * 24) calc(var(--w) * 9) calc(var(--w) * 5); }
+  .cl > :nth-child(2), .cl > :nth-child(3) { text-align: right; } .cl.hd { color: var(--rhym-label); }
+  .cl.here { background: var(--rhym-sel); color: var(--rhym-sel-ink); }
+  .d1, .d2, .d3 { border: 1px solid var(--rhym-line-hi); padding: 16px 18px 26px; } .d1 { background: var(--rhym-bg); } .d2 { background: var(--rhym-surface); margin: 14px 0 0 12%; } .d3 { background: var(--rhym-raised); margin: 14px 0 0 20%; min-height: 80px; }
+  .hl { list-style: none; padding: 0; display: grid; gap: 22px; font-size: 14px; color: var(--rhym-label); } .hl i { display: block; background: var(--rhym-text); margin-bottom: 8px; }
+  .cr { display: flex; align-items: center; gap: 22px; min-height: 70px; flex-wrap: wrap; } .tag { border: 1px solid var(--rhym-line-hi); padding: 2px 8px; font: 500 13px var(--rhym-mono); }
+  .no .r-btn { border-radius: 8px; } .no .tag { border-radius: 99px; }
+</style>

@@ -1,0 +1,200 @@
+/* rhym core: what every surface shares.
+   Needs dist/rhym.css. Behaviors marked data-r need rhym.ts (or dist/rhym.js).
+   Rules: design/media/gui.md and design/media/web.md.
+
+   The look: space groups things. Only what you can press or type in has a surface.
+   Pointing brightens, focus draws an ink outline, and orange stays with the pilot
+   light, the main button and the caret. */
+
+/* These classes set display, which would otherwise beat the hidden attribute. */
+[class^="r-"][hidden], [class*=" r-"][hidden] { display: none !important; }
+
+/* The name of a group. */
+.r-label { margin: 0; font: 500 var(--rhym-text-body) / 1.45 var(--rhym-sans); color: var(--rhym-text); }
+/* A number. Plex Sans digits share one width, so columns line up. */
+.r-value { font-family: var(--rhym-sans); font-variant-numeric: tabular-nums; }
+/* Tracked caps are for print, silk and terminals. Apps and pages use r-label. */
+.r-caps { font: 600 var(--rhym-text-label) / 1.4 var(--rhym-mono); letter-spacing: var(--rhym-caps-tracking); text-transform: uppercase; color: var(--rhym-label); }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+.r-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 1ch;
+  min-height: 32px; padding: 0 12px;
+  font: 500 var(--rhym-text-body) / 1.2 var(--rhym-sans);
+  color: var(--rhym-text); background: var(--rhym-raised);
+  border: 0; border-radius: 0; cursor: pointer; text-decoration: none;
+}
+.r-btn:hover { background: var(--rhym-hover); transition: background var(--rhym-dur-select) var(--rhym-ease); }
+.r-btn:is(:active, [data-held]) { background: var(--rhym-press); }
+/* The second choice: no surface until you point at it. */
+.r-btn[data-quiet] { background: none; color: var(--rhym-label); font-weight: 400; }
+.r-btn[data-quiet]:hover { background: var(--rhym-raised); color: var(--rhym-text); }
+/* The main button: orange at rest, one per page. */
+.r-btn[data-main] { background: var(--rhym-sel); color: var(--rhym-sel-ink); }
+.r-btn[data-main]:is(:hover, :active) { background: var(--rhym-sel-press); }
+.r-btn[data-wide] { width: 100%; }
+.r-btn[data-armed], .r-btn[data-armed]:hover { background: var(--rhym-raised); color: var(--rhym-fault); }
+.r-btn:disabled { color: var(--rhym-faint); background: none; cursor: not-allowed; }
+.r-btn[data-r~="hold"] { touch-action: none; user-select: none; -webkit-user-select: none; }
+/* The key that does the same thing. */
+.r-key { font: inherit; font-weight: 400; color: var(--rhym-label); white-space: nowrap; }
+.r-btn[data-main] .r-key { color: inherit; }
+
+/* One focus mark for everything you can press. */
+:is(.r-btn, .r-toggle, .r-tabs [role="tab"], .r-more > summary, .r-table th > button, .r-list button, .r-cite, .r-stop, .r-link):focus-visible { outline: 2px solid var(--rhym-text); outline-offset: 2px; }
+/* High contrast wants its edges back. */
+[data-theme="hc"] :is(.r-btn:not([data-quiet]), .r-input, .r-chips) { outline: 2px solid var(--rhym-edge); outline-offset: -2px; }
+[data-theme="hc"] :is(.r-btn, .r-input):focus-visible { outline-offset: 2px; outline-color: var(--rhym-text); }
+
+/* ── Choosing ────────────────────────────────────────────────────────────── */
+/* On is a filled square. Never a sliding switch, never orange. */
+.r-toggle, .r-check { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; padding: 0; background: none; border: 0; color: var(--rhym-text); font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); text-align: left; cursor: pointer; }
+.r-check > input { appearance: none; display: grid; margin: 0; cursor: inherit; }
+.r-toggle::before, .r-check > input::before { content: ""; flex: none; width: 12px; height: 12px; box-shadow: inset 0 0 0 1.5px var(--rhym-edge); }
+:is(.r-toggle, .r-check):hover::before, .r-check:hover > input::before { box-shadow: inset 0 0 0 1.5px var(--rhym-text); }
+.r-toggle:is([aria-pressed="true"], [aria-checked="true"])::before, .r-check > input:checked::before { box-shadow: none; background: var(--rhym-text); }
+.r-check > input:focus-visible { outline: none; }
+.r-check:has(:focus-visible) { outline: 2px solid var(--rhym-text); outline-offset: 2px; }
+.r-check:has(:disabled), .r-toggle:disabled { color: var(--rhym-faint); cursor: not-allowed; }
+.r-check::before { content: none; }
+
+/* One of a few: the picked one is lit and underlined. */
+.r-chips { display: inline-flex; flex-wrap: wrap; background: var(--rhym-raised); }
+.r-chips :is(button, label) { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 14px; background: none; border: 0; color: var(--rhym-label); font: 400 var(--rhym-text-body) var(--rhym-sans); cursor: pointer; }
+.r-chips :is(button, label):hover { color: var(--rhym-text); }
+.r-chips :is(button[aria-pressed="true"], label:has(:checked)) { background: var(--rhym-hover); color: var(--rhym-text); box-shadow: inset 0 -2px 0 var(--rhym-text); }
+[data-theme="hc"] .r-chips :is(button[aria-pressed="true"], label:has(:checked)) { background: var(--rhym-text); color: var(--rhym-bg); }
+.r-chips :is(button:focus-visible, label:has(:focus-visible)) { outline: 2px solid var(--rhym-text); outline-offset: -2px; }
+.r-chips input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* ── Typing ──────────────────────────────────────────────────────────────── */
+/* A label, the box, and one line of help or what went wrong. */
+.r-field { display: grid; align-content: start; gap: 6px; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-field > small { font-size: 13px; line-height: 1.45; min-height: 1.45em; color: var(--rhym-label); }
+.r-field:has([aria-invalid="true"]) > small { color: var(--rhym-fault); }
+/* A quiet surface with one line to write on. */
+.r-input { width: 100%; min-width: 0; height: 36px; padding: 0 12px; background: var(--rhym-raised); color: var(--rhym-text); caret-color: var(--rhym-caret); border: 0; border-radius: 0; box-shadow: inset 0 -1px 0 var(--rhym-edge); font: 400 var(--rhym-text-value) var(--rhym-sans); font-variant-numeric: tabular-nums; }
+.r-input:hover { background: var(--rhym-hover); }
+.r-input:focus { outline: none; background: var(--rhym-raised); box-shadow: inset 0 -2px 0 var(--rhym-text); }
+.r-input[aria-invalid="true"] { box-shadow: inset 0 -2px 0 var(--rhym-fault); }
+.r-input::placeholder { color: var(--rhym-label); opacity: 1; }
+.r-input:disabled { color: var(--rhym-faint); box-shadow: none; }
+textarea.r-input { height: auto; min-height: 84px; padding: 8px 12px; line-height: 1.5; resize: vertical; }
+/* A number and its unit share one box. */
+.r-unit { position: relative; display: block; }
+.r-unit > .r-input { padding-right: 6ch; }
+.r-unit > span { position: absolute; right: 12px; top: 0; line-height: 36px; color: var(--rhym-label); pointer-events: none; }
+.r-select { position: relative; display: block; }
+.r-select > select { appearance: none; padding-right: 32px; cursor: pointer; }
+.r-select::after { content: "↓"; position: absolute; right: 12px; top: 0; line-height: 36px; color: var(--rhym-label); pointer-events: none; }
+.r-select option { background: var(--rhym-surface); color: var(--rhym-text); }
+
+/* ── Tabs and folds ──────────────────────────────────────────────────────── */
+.r-tabs { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; }
+.r-tabs [role="tab"] { flex: none; min-height: 34px; padding: 0; background: none; border: 0; color: var(--rhym-label); font: 400 var(--rhym-text-body) var(--rhym-sans); cursor: pointer; }
+.r-tabs [role="tab"]:hover { color: var(--rhym-text); }
+.r-tabs [role="tab"][aria-selected="true"] { color: var(--rhym-text); box-shadow: inset 0 -2px 0 var(--rhym-text); }
+.r-tabs [role="tab"]:focus-visible { outline-offset: -2px; }
+.r-more > summary { display: flex; justify-content: space-between; gap: 2ch; padding: 10px 0; list-style: none; cursor: pointer; font: 500 15px/1.5 var(--rhym-sans); }
+.r-more > summary::-webkit-details-marker { display: none; }
+.r-more > summary::after { content: "+"; color: var(--rhym-label); font-weight: 400; }
+.r-more[open] > summary::after { content: "−"; }
+.r-more > summary:hover::after { color: var(--rhym-text); }
+.r-more > :not(summary) { margin: 0; padding: 0 4ch 16px 0; max-width: 60ch; color: var(--rhym-label); }
+
+/* ── Things that open ────────────────────────────────────────────────────── */
+/* Native popovers, lifted by a surface and a thin outline, not a shadow. */
+.r-pop { position: fixed; inset: auto; margin: 0; min-width: 200px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; padding: 4px 0; background: var(--rhym-surface); color: var(--rhym-text); border: var(--rhym-hairline) solid var(--rhym-line-hi); font: 400 var(--rhym-text-body) / 1.5 var(--rhym-sans); }
+.r-pop[data-text] { padding: 14px 16px; max-width: min(360px, calc(100vw - 16px)); }
+.r-item { display: flex; justify-content: space-between; align-items: center; gap: 3ch; width: 100%; min-height: 34px; padding: 0 14px; background: none; border: 0; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.r-item:is(:hover, :focus-visible, [data-active]) { background: var(--rhym-hover); outline: none; }
+.r-item:is(:focus-visible, [data-active]) { box-shadow: inset 3px 0 0 var(--rhym-text); }
+.r-item[data-armed], .r-item[data-armed]:hover { background: var(--rhym-raised); color: var(--rhym-fault); box-shadow: inset 3px 0 0 var(--rhym-fault); }
+.r-item:disabled { color: var(--rhym-faint); background: none; cursor: not-allowed; }
+/* Type what you want to do. A popover, so nothing behind it is blocked. */
+.r-palette { top: 72px; left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100vw - 24px)); padding: 0; }
+.r-palette > .r-input { height: 48px; padding: 0 14px; background: none; box-shadow: none; font-size: 16px; }
+.r-palette > [role="listbox"] { max-height: 320px; overflow-y: auto; padding: 0 0 4px; }
+.r-palette > p { margin: 0; padding: 6px 14px 14px; color: var(--rhym-label); }
+/* Dialog: for a page. A console never opens one, because it would cover Stop. */
+.r-dialog { width: min(480px, calc(100vw - 32px)); padding: 28px 28px 24px; background: var(--rhym-surface); color: var(--rhym-text); border: 0; font: 400 15px/1.55 var(--rhym-sans); }
+[data-theme="hc"] .r-dialog { border: 2px solid var(--rhym-edge); }
+.r-dialog::backdrop { background: var(--rhym-scrim); }
+.r-dialog h2 { margin: 0 0 8px; font: 400 26px/1.15 var(--rhym-serif); letter-spacing: -0.015em; }
+.r-dialog p { margin: 0 0 18px; color: var(--rhym-label); }
+.r-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+/* Tip: a few words on hover or focus. Never the only place something is said. */
+.r-tipped { position: relative; display: inline-flex; }
+.r-tip { position: absolute; z-index: 7; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: 240px; padding: 5px 10px; background: var(--rhym-text); color: var(--rhym-bg); font: 400 13px/1.4 var(--rhym-sans); visibility: hidden; }
+.r-tipped:is(:hover, :focus-within):not([data-hush]) > .r-tip { visibility: visible; }
+
+/* ── Lists and facts ─────────────────────────────────────────────────────── */
+/* Rows of things. The picked row shows what you can do with it; --done draws
+   a line along the bottom while it plays, copies or prints. */
+.r-list { list-style: none; margin: 0 -12px; padding: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-list > li { position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; padding-right: 6px; }
+.r-list > li:hover, .r-list > li[data-on] { background: var(--rhym-raised); }
+.r-list > li[data-on]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--rhym-text); transform: scaleX(var(--done, 0)); transform-origin: left; }
+.r-list > li[data-on] > .r-btn:not([data-quiet], [data-armed]) { background: var(--rhym-hover); } .r-list > li[data-on] > .r-btn:not([data-quiet]):hover { background: var(--rhym-press); }
+.r-pick { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.r-pick small { margin-left: 12px; font-size: inherit; color: var(--rhym-label); }
+.r-list .r-pick:focus-visible { outline-offset: -2px; }
+/* Facts: a name and its value, over and over. */
+.r-facts { margin: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); font-variant-numeric: tabular-nums; }
+.r-facts > div { display: flex; justify-content: space-between; gap: 2ch; padding: 5px 0; }
+.r-facts dt { color: var(--rhym-label); } .r-facts dd { margin: 0; text-align: right; }
+.r-facts dd small, .r-stats dd small { margin-left: 0.4ch; font-size: inherit; font-weight: 400; color: var(--rhym-label); }
+.r-tag { display: inline-block; padding: 0 7px; background: var(--rhym-raised); font: 400 13px/20px var(--rhym-sans); white-space: nowrap; }
+[data-theme="hc"] .r-tag { outline: 1px solid var(--rhym-edge); }
+/* Tables: words left, numbers right. No lines; space keeps the rows apart. */
+.r-table { width: 100%; border-collapse: collapse; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); font-variant-numeric: tabular-nums; }
+.r-table th { padding: 6px 20px 8px 0; text-align: left; font: inherit; color: var(--rhym-label); }
+.r-table td { padding: 7px 20px 7px 0; vertical-align: top; }
+.r-table [data-num] { text-align: right; }
+.r-table :is(th, td)[data-num]:last-child { padding-right: 0; }
+/* Sorting: the heading is the button, the arrow says which way. */
+.r-table th > button { padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+.r-table th > button:hover, .r-table th[aria-sort] > button { color: var(--rhym-text); }
+.r-table th > button::after { content: " ↑"; visibility: hidden; }
+.r-table th[aria-sort] > button::after { visibility: visible; }
+.r-table th[aria-sort="descending"] > button::after { content: " ↓"; }
+/* On a number column the arrow goes in front, so the heading still lines up. */
+.r-table th[data-num] > button::after { content: none; }
+.r-table th[data-num] > button::before { content: "↑ "; visibility: hidden; }
+.r-table th[data-num][aria-sort] > button::before { visibility: visible; }
+.r-table th[data-num][aria-sort="descending"] > button::before { content: "↓ "; }
+/* Nothing here yet: say so, and say what to do. Never fake rows. */
+.r-empty { display: grid; justify-items: start; gap: 14px; font: 400 var(--rhym-text-body) / 1.5 var(--rhym-sans); color: var(--rhym-label); }
+.r-empty p { margin: 0; max-width: 44ch; }
+
+/* ── Saying how it is going ──────────────────────────────────────────────── */
+/* A word, always. Color only when it is not fine. */
+.r-status { font: 400 var(--rhym-text-body) var(--rhym-sans); }
+.r-status[data-s="warn"] { color: var(--rhym-warn); }
+.r-status[data-s="fault"] { color: var(--rhym-fault); }
+.r-status[data-s="info"] { color: var(--rhym-info); }
+/* Progress you can count. */
+.r-progress { appearance: none; display: block; width: 100%; height: 3px; border: 0; background: var(--rhym-line); }
+.r-progress::-webkit-progress-bar { background: var(--rhym-line); }
+.r-progress::-webkit-progress-value { background: var(--rhym-text); }
+.r-progress::-moz-progress-bar { background: var(--rhym-text); }
+/* Loader: a light gliding along a line. With motion off it rests in the middle. */
+.r-loader { position: relative; height: 2px; background: var(--rhym-line); overflow: hidden; }
+.r-loader::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 25%; background: var(--rhym-sel); animation: r-glide var(--pilot-breath) ease-in-out infinite alternate; }
+@keyframes r-glide { from { transform: translateX(0); } to { transform: translateX(300%); } }
+/* Toasts stack in the bottom corner. The script makes the tray. */
+.r-toast { padding: 12px 16px; background: var(--rhym-text); color: var(--rhym-bg); font: 400 var(--rhym-text-body) var(--rhym-sans); }
+.r-tray { position: fixed; right: 16px; bottom: 16px; z-index: 8; display: grid; justify-items: end; gap: 8px; max-width: calc(100vw - 32px); pointer-events: none; }
+.r-tray > .r-toast { pointer-events: auto; animation: r-in var(--rhym-dur-toast) var(--rhym-ease); }
+@keyframes r-in { from { opacity: 0; transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .r-loader::after { animation: none; transform: translateX(150%); } .r-tray > .r-toast { animation: none; } }
+
+/* Fingers need 48 px. */
+@media (pointer: coarse) {
+  .r-btn, .r-chips :is(button, label), .r-toggle, .r-check, .r-tabs [role="tab"], .r-item { min-height: 48px; }
+  .r-input { height: 48px; font-size: 16px; } .r-unit > span, .r-select::after { line-height: 48px; }
+  .r-btn .r-key { display: none; }
+}
+
+/* For screen readers only. */
+.r-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

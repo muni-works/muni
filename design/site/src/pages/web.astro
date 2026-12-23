@@ -1,0 +1,55 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+import Logo from "../components/Logo.astro";
+import { flame } from "../../../tokens/foundation";
+---
+<Page title="Web" lede="A page is a quiet room with one light on. You always know where you are, and nothing jumps." src={["design/media/web.md", "design/dist/rhym.css"]}>
+  <Section title="A page" note="An example, not muni.works. Press the menu: the light moves with you.">
+    <div class="r-chips" id="pt" role="group" aria-label="Theme of the example"><button data-t="dark" aria-pressed="true">dark</button><button data-t="light">light</button><button data-t="hc">high contrast</button></div>
+    <Stage theme="dark" flush>
+      <div class="pg" id="pg">
+        <div class="top">
+          <div class="lg"><Logo ink="var(--rhym-text)" /></div>
+          <ul class="r-menu" id="mn">{["Limb", "Research", "About"].map((x, i) => <li><a href="#page" aria-current={i ? undefined : "page"}><span class="pilot-light" data-state={i ? "idle" : "on"} aria-hidden="true" />{x}</a></li>)}</ul>
+        </div>
+        <div class="main" id="page">
+          <h3 id="pt1">An arm for one table</h3>
+          <p class="big" id="pt2">It bolts on, plugs in and does one job over and over without complaint.</p>
+          <div class="inline"><button class="r-btn">See what it can do</button><a href="#page">Read the paper</a></div>
+        </div>
+        <dl class="r-stats"><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Lifts</dt><dd>5.0<small>kg</small></dd></div><div><dt>Joints</dt><dd>6</dd></div></dl>
+      </div>
+    </Stage>
+    <p class="spec-cap">Example values.</p>
+  </Section>
+  <Section title="Links" note="Same color as the words around them, underlined. The underline warms up when you point at it.">
+    <Stage><p class="ln">The arm is slow <a href="#page">on purpose</a>, and we wrote down <a href="#page">how we picked the speed</a>.</p></Stage>
+  </Section>
+  <Section title="Shared links" note="The card people see before they click. 1200 × 630.">
+    <Stage flush theme="dark"><div class="og"><div class="ol"><Logo ink={flame.dark} /></div><div><p class="r-caps">Research</p><p class="ot">How a machine says it is awake</p></div></div></Stage>
+  </Section>
+  <Spec file="media/web.md" />
+</Page>
+<script>
+  const pages = [["An arm for one table", "It bolts on, plugs in and does one job over and over without complaint."], ["What we have learned", "Papers, drawings and the numbers behind them, including the ones that went badly."], ["A small robotics company", "We build machines that help make the next machine."]];
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("#mn a")];
+  links.forEach((a, i) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    links.forEach((x, j) => { if (j === i) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); x.querySelector<HTMLElement>(".pilot-light")!.dataset.state = j === i ? "on" : "idle"; });
+    document.getElementById("pt1")!.textContent = pages[i][0]; document.getElementById("pt2")!.textContent = pages[i][1];
+  }));
+  document.querySelectorAll('a[href="#page"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  const stage = document.getElementById("pg")!.closest<HTMLElement>(".stage")!, chips = [...document.querySelectorAll<HTMLButtonElement>("#pt button")];
+  chips.forEach((b) => b.addEventListener("click", () => { stage.dataset.theme = b.dataset.t; chips.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+</script>
+<style>
+  .r-chips { justify-self: start; }
+  .pg { padding: clamp(20px, 4vw, 44px); display: grid; gap: clamp(40px, 7vw, 84px); container-type: inline-size; }
+  .top { display: flex; justify-content: space-between; align-items: start; gap: 24px; } .lg { width: 84px; }
+  .main { display: grid; gap: 18px; justify-items: start; } .main h3 { font: 400 clamp(34px, 7cqw, 64px)/1.04 var(--rhym-serif); letter-spacing: -0.02em; } .big { font-size: 19px; color: var(--rhym-label); max-width: 40ch; }
+  .ln { font-size: 20px; max-width: 44ch; }
+  .og { background: var(--rhym-bg); outline: 1px solid var(--rhym-line); aspect-ratio: 1200 / 630; padding: 6%; display: flex; flex-direction: column; justify-content: space-between; } .ol { width: 16%; min-width: 70px; } .ot { font-size: clamp(24px, 4.4vw, 54px); font-weight: 600; line-height: 1.06; letter-spacing: -0.02em; max-width: 14ch; margin-top: 10px; }
+</style>

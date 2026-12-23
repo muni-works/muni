@@ -1,0 +1,54 @@
+---
+import Screen from "../../layouts/Screen.astro";
+import Logo from "../../components/Logo.astro";
+// Words and numbers from web/src/content/posts/seeing-is-measuring.html, shortened.
+const refs: Record<string, string> = {
+  "1": "Kulkarni, T. D., Kohli, P., Tenenbaum, J. B. & Mansinghka, V. Picture: A Probabilistic Programming Language for Scene Perception. CVPR (2015).",
+  "4": "White, H. Maximum Likelihood Estimation of Misspecified Models. Econometrica 50, 1–25 (1982).",
+  "5": "Rissanen, J. Modeling by Shortest Data Description. Automatica 14, 465–471 (1978).",
+};
+const checks = [["Four residual checks", 4, 37], ["One more photograph, recovered again", 30, 40]] as const;
+---
+<Screen title="Seeing Is Measuring" note="An example layout. The words are from the published post, shortened.">
+  <div class="screen">
+    <header class="r-top">
+      <a class="r-mark" href="#top" aria-label="Muni"><Logo ink="var(--rhym-text)" /></a>
+      <nav aria-label="Site"><ul class="r-menu">{["Shop", "Research", "About"].map((x, i) => <li><a href="#top" aria-current={i === 1 ? "page" : undefined}><span class="pilot-light" data-state={i === 1 ? "on" : "idle"} aria-hidden="true" />{x}</a></li>)}</ul></nav>
+      <button class="r-btn" id="cp">Copy citation</button>
+    </header>
+    <main id="top">
+      <header class="r-head"><p class="dim">Research</p><h1>Seeing Is Measuring</h1><p class="r-lede">Editable CAD programs from photographs</p><p class="r-by">Cam Pedersen · November 12, 2026</p></header>
+      <nav class="r-strip" data-r="strip" aria-label="On this page"><b>Seeing Is Measuring</b><div><a href="#a">Introduction</a><a href="#b">What misleads</a><a href="#c">What helps</a><a href="#d">What this leaves out</a></div></nav>
+      <article class="r-read">
+        <h2 id="a">Introduction</h2>
+        <p>A drawing of a part is a short program: “a 69 by 56 by 7 mm plate, chamfered, with a 2.6 mm hole and a boss” is a dozen numbers. Recovering that program from photographs takes two steps. <strong>Identification</strong> decides which features the part has. <strong>Measurement</strong> decides their dimensions. Analysis by synthesis does both by rendering candidate programs and keeping the one whose render best explains the photographs.<button class="r-cite" popovertarget="r1" aria-label="Source 1">1</button></p>
+        <p>A user who gets back a program with every dimension at ±0.1 mm will trust it. This paper is about why they should not. The Fisher error bar is the curvature of the score at the answer the search found. It says how well that answer is pinned if the model is right, and nothing about whether the right features were found.<button class="r-cite" popovertarget="r4" aria-label="Source 4">4</button></p>
+        <h2 id="b">What misleads</h2>
+        <p>Among 76 parts, 17 of the 37 whose every error bar is under 1 mm are wrong. The largest error bar separates wrong answers from right ones with an area under the ROC curve of 0.58.</p>
+        <figure class="r-fig"><figcaption><b>Fig 1</b>Of 37 parts with tight error bars, 17 came back wrong.</figcaption><div class="dots" role="img" aria-label="37 squares, 17 of them empty">{Array.from({ length: 37 }, (_, i) => <i class:list={{ off: i >= 20 }} />)}</div><p class="key"><span>■ right</span><span>□ wrong</span></p></figure>
+        <p>Most wrong answers explain the photographs they were fitted to. A plate 2 mm too short with its hole missed can sit in a basin as narrow as the true one.</p>
+        <h2 id="c">What helps</h2>
+        <p>A photograph the fit has not seen does better, used the right way. Recover again with one more photograph, and flag the part when its features change.</p>
+        <figure class="r-fig"><figcaption><b>Table 1</b>Wrong answers each check caught, on fresh parts.</figcaption><div class="scroll"><table class="r-table"><thead><tr><th>Check</th><th data-num>Caught</th><th data-num>Of</th></tr></thead><tbody>{checks.map(([n, a, b]) => <tr><td>{n}</td><td data-num>{a}</td><td data-num>{b}</td></tr>)}</tbody></table></div></figure>
+        <p>That raised 2 false alarms among 23 right answers. The search itself scores programs by description length.<button class="r-cite" popovertarget="r5" aria-label="Source 5">5</button></p>
+        <h2 id="d">What this leaves out</h2>
+        <p>Every photograph here is rendered, so every result excludes what a real camera, print and room would add. We have not yet ruled out that some of those changes come from the search’s own run-to-run variation.</p>
+      </article>
+    </main>
+    {Object.entries(refs).map(([k, t]) => <div class="r-pop" id={`r${k}`} popover data-text>{t}</div>)}
+  </div>
+</Screen>
+<script>
+  import { toast } from "../../../../components/rhym";
+  document.getElementById("cp")!.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("Pedersen, C. Seeing Is Measuring: Editable CAD programs from photographs. Municipal Robotics (2026)."); toast("Citation copied"); }
+    catch { toast("The browser wouldn't let us copy"); }
+  });
+  document.querySelectorAll(".r-top .r-menu a, .r-mark").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+</script>
+<style>
+  main { padding: 0; } .r-head { padding: 64px 0 44px; } .r-strip { margin-bottom: 36px; }
+  .r-read { margin: 0 0 72px; } .r-fig { margin: 36px 0; }
+  .dots { display: grid; grid-template-columns: repeat(auto-fill, 24px); gap: 8px; } .dots i { height: 24px; background: var(--rhym-text); } .dots .off { background: none; border: 2px solid var(--rhym-edge); }
+  .key { display: flex; gap: 3ch; font-size: 14px; color: var(--rhym-label); }
+</style>
