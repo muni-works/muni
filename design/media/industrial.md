@@ -29,13 +29,13 @@ Covers the machines: Rose, the limbs (lymb), tools (gryp, chuk), Kywy, the corte
 - an anodize panel
 - a TPU swatch
 
-Approve against a printed Pantone 1505 C reference under D50 light. Record the approved sample's supplier code in `cmf.json` (I1).
+Approve against a printed Pantone 1505 C reference under D50 light. Record the approved sample's supplier code in `cmf.json`. No sample has been approved yet.
 
 **Family colorways** (cortex heads, product variants): the neon goes on the accent part only. Make `#39ff14`, world `#00f0ff`, body `#ff2052`, power `#ffd400`, mind the flame, silicon `#4d4d4f`.
 
 ## Light language
 
-Every machine speaks the same light, and every screen mirrors it (gui.md).
+Every home and desk machine speaks the same light (shop-floor machines are the exception, below), and every screen mirrors it (gui.md).
 
 | state | color | pattern |
 |---|---|---|
@@ -48,6 +48,8 @@ Every machine speaks the same light, and every screen mirrors it (gui.md).
 | camera or mic live | white | steady, wired in hardware, cannot be overridden by software |
 
 - **One light channel per product** where possible (Kywy's bill is "the robot's single status channel").
+- **Shop-floor machines** (Shop stage and beyond) use IEC 60204-1 indicator colors instead, where green is normal and orange is not used. Flame for operating is for home and desk products.
+- **Arms** carry the light as a flame ring at the flange, not an RGB LED.
 - Light pipes are frosted, never a bare LED.
 - Brightness follows ambient light.
 
@@ -66,11 +68,6 @@ The rover-era look was safety orange or municipal yellow, powder coat, visible f
 - **lymb, kywy and the gryp renders:** the accent is `#ff6a00`, amber `g_warm` or `1.0 0.416 0` (yellow-shifted). Replace them with `rhym_flame` from `dist/render/materials.loon`.
 - **body `vcad_export.py`:** its `satin_black` drifts from `#121213`.
 - **nerv:** status LED colors are "OPEN". Use the table above.
-- **badj:** the e-ink red pill is the fault color, so badj's only status color is red. It has no flame (no LED); the orange silk is its flame (P1).
-
-## Decisions
-
-- **I1:** physical flame references. Commission and approve masterbatch, anodize and TPU samples against `#ff6600`.
-- **I2:** IEC 60204-1 indicator colors use green for normal and have no orange. Muni's flame-for-operating departs from it. Accept that for consumer and desk products, but use IEC colors on shop-floor machines (Shop stage and beyond)?
-- **I3:** gryp's J7 accent. Cam floated an RGB LED; the flame ring is proposed. A light at the flange would then become the pilot light.
-- **I4:** a node's status light pipe glows frog green ("There's no orange hardware"). Flame instead?
+- **badj:** the e-ink red pill is the fault color, so badj's only status color is red. It has no flame (no LED); the orange silk is its flame.
+- **nodes:** the status light pipe glows frog green. Make it the flame.
+- **gryp:** put the flame ring at J7.

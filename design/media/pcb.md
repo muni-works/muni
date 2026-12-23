@@ -16,7 +16,7 @@ Outputs:
 | silk, flame option | orange `#FF6600`, one board at a time, after the CM confirms capability. White is the fallback | badj, set_finish.py, torc |
 | copper art | bare ENIG through mask openings: the logo, phase letters | limb-controller, torc A24 |
 
-**One flame on a board.** With white silk, the flame is the gold logo or nothing. On an orange-silk board the whole silk layer is the flame, so the board carries no other accent (P1).
+**One flame on a board.** With white silk, the flame is the gold logo or nothing. On an orange-silk board the whole silk layer is the flame, so the board carries no other accent.
 
 ## Silk typography
 
@@ -38,7 +38,7 @@ CODE FEEAC9F          first 7 hex of the Loon master's SHA-256
 [ SN ________ ]       write-on box
 ```
 
-Revision format: `REV <letter><n>`, so `REV A1`, `REV A2`, `REV B1`. This replaces `REV 0.1`, `rev C`, `v0 · rev A` and `REV A2.7` (P2).
+Revision format: `REV <letter><n>`, so `REV A1`, `REV A2`, `REV B1`. This replaces `REV 0.1`, `rev C`, `v0 · rev A` and `REV A2.7`.
 
 ## Labels and marks
 
@@ -67,8 +67,3 @@ Board renders use the stackup colors: matte black mask, the chosen silk, ENIG `#
 - Set the A27 torc stackup colors.
 - Normalize revision strings.
 - Unify the mask black: badj `#121316`, KiCad `"Black"` and lymb `#121213`.
-
-## Decisions
-
-- **P1: silk color.** White as standard with a gold logo (as proposed), or orange `#FF6600` silk for every board (badj, torc)? Orange is a cosmetic request that not every fab offers.
-- **P2: revision format.** `REV A1`?

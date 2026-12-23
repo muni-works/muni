@@ -17,7 +17,7 @@ Fonts: the 12 IBM Plex OTFs (OFL), passed with `--font-path`. Typst reads each P
 | **dark** (screen-first PDF) | research papers, vision, decks | `#0b0907` / `#e8e1d2` / `#a08d70` | `#ff6600` (the papers still use `#ff5f00`) |
 | **light** (paper you print) | datasheets, manuals, cards, labels, anything that goes through a printer | `#f3eee4` (or white stock) / `#1a140e` / `#655644` | `#d45500` on screen; spot orange CMYK `0 70 100 0`, nearest Pantone 1505 C (proof it) |
 
-Rule: if it will be printed on an office printer, use the light stock. A full-bleed `#0b0907` page wastes toner and goes muddy.
+Rule: if it will be printed on an office printer, use the light stock. A full-bleed `#0b0907` page wastes toner and goes muddy. Papers ship dark; one that will be handed out on paper gets a light build too.
 
 ## Page
 
@@ -58,7 +58,7 @@ Math is New Computer Modern Math with Plex letters. Units take a no-break space.
 - **Equations inside figures** carry `alt: "in-frame"` so the HTML export keeps them.
 - **One source, two outputs:** `--input target=html` builds the web post. Guard print-only show rules with `if web`.
 - **Product names** are colored by family with the `brand-names` show rule. The same mapping is `rhym-product` / `rhym-family`.
-- **Status chips** use the warm status set (ok/warn/fault/info), not the neon family set (S4). Failed is `#ff5a4a` on dark stock and `#c42020` on light, never vcad's `#ff2052`.
+- **Status chips** use the warm status set (ok/warn/fault/info), not the neon family set. Failed is `#ff5a4a` on dark stock and `#c42020` on light, never vcad's `#ff2052`.
 - **Tables** get one hairline under the heads. Space separates the rows.
 - **Lists** use a small square marker. **Frames** have radius 0. **Asides** have an orange caps title (that's the page's flame, so the page gets no other).
 - **Revisions.** Every document carries `Rev <major>.<minor> · Month YYYY`.
@@ -78,10 +78,6 @@ Math is New Computer Modern Math with Plex letters. Units take a no-break space.
   - Change `c-sel` from `#ff5f00` to `rhym-flame`, and `fault` from `#ff2052` to the fault red.
   - Each pastes the same ~200-line preamble.
   - **Migrate:** extract it to `paper/lib/pilot.typ` reading `design/dist/rhym.typ`, share one fonts folder, and replace the `colfig` gap hack with a parameter.
-- **Rover-era light template** (`paper/lib/template.typ`: whitepaper, BVR manuals, datasheet, one-pager, deck): v1, using Helvetica + Berkeley Mono. Rebuild it on the light stock, or freeze it with the BVR archive (S8).
+- **Rover-era light template** (`paper/lib/template.typ`: whitepaper, BVR manuals, datasheet, one-pager, deck): v1, using Helvetica + Berkeley Mono. It is frozen with the BVR archive. New datasheets and manuals start on the light stock.
 - **`paper/graphics-manual.typ`** (the old brand book) bans neon, which the current papers use. SYSTEM.md supersedes it.
 - **`dist/tokens.typ`** (v1) compiles again: `80ch` is now emitted as 48em.
-
-## Decisions
-
-- **PR1:** dark-stock papers as the default PDF, or a light-stock variant for printing?

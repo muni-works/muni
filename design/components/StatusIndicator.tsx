@@ -20,7 +20,7 @@ const statusStyles: Record<Status, string> = {
  * StatusIndicator is the square, task-status dot (complete/active/…).
  * PilotLight is the round "this is on" dot. Where a status means "live",
  * it maps onto a pilot light state; `complete` has no pilot equivalent
- * (done is not alive). See design/PILOT-LIGHT.md, decision D-PL4.
+ * (done is not alive). See design/PILOT-LIGHT.md.
  */
 export const statusToPilot: Record<Status, PilotState | null> = {
   complete: null,

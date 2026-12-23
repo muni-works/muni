@@ -5,7 +5,7 @@ import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 const files = import.meta.glob(["../../../media/*.md", "../../../*.md"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const processor = await createMarkdownProcessor({ syntaxHighlight: false });
 
-const routes: Record<string, string> = { "SYSTEM.md": "/decisions", "PILOT-LIGHT.md": "/pilot-light", "motion.md": "/sound" };
+const routes: Record<string, string> = { "SYSTEM.md": "/", "PILOT-LIGHT.md": "/pilot-light", "motion.md": "/sound" };
 
 /** Render a spec, or only the "## " sections named in `only`. */
 export async function spec(name: string, only?: string[]): Promise<string> {

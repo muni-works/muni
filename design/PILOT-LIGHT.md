@@ -34,11 +34,11 @@ Muni's surfaces cite it directly:
 ## Principles
 
 1. **One flame.** On any screen, page or object, orange marks one thing. If two things are orange, one of them is wrong. The other product hues (tang yellow, vcad red, phyz cyan, frog green, ribt purple) are family names, not flames.
-2. **Lit means "here" or "alive".** The flame marks either where you are (focus, the current page) or the thing that is on and ready (the standby tip, a running service). It never decorates. A solid orange fill is only for the focused or selected thing, and for one main button per page (SYSTEM.md O1).
+2. **Lit means "here" or "alive".** The flame marks either where you are (focus, the current page) or the thing that is on and ready (the standby tip, a running service). It never decorates. A solid orange fill is only for the focused or selected thing, and for one main button per page.
 3. **Quiet until it matters.** Healthy is plain. Color appears for exceptions. A fault is steady and loud. It never breathes.
-4. **It breathes slowly or not at all.** Only the live flame moves, at the pace of a resting breath. Everything else is still. The vision post's art keeps its slow fade, as artwork (O2).
+4. **It breathes slowly or not at all.** Only the live flame moves, at the pace of a resting breath. Everything else is still. The vision post's art keeps its slow fade, as artwork.
 
-> muon's rule 1 is stricter than principle 2: orange "marks the focus path and nothing else. never decoration, brand, on-state, the current workspace". Muni's rule is wider on purpose: muni.works uses the flame for the *current page*, and Kywy uses it for *on* (D-PL2).
+> muon's rule 1 is stricter than principle 2: orange "marks the focus path and nothing else. never decoration, brand, on-state, the current workspace". Muni's rule is wider on purpose: muni.works uses the flame for the *current page*, and Kywy uses it for *on*.
 
 ## Anatomy
 
@@ -59,11 +59,11 @@ Muni's surfaces cite it directly:
 
 | state | meaning | fill | glow | motion | used today |
 |---|---|---|---|---|---|
-| **off** | not available | transparent, 1px inset hairline in the idle color | none | none | proposed |
+| **off** | not available | transparent, 1px inset hairline in the idle color | none | none | nowhere yet |
 | **idle** | available, not here | `--pilot-idle` | none | none | nav menu rows |
 | **warm** (hover) | you are about to go here | `--pilot-warm` (flame at 67 %) | `--pilot-glow-warm` | 0.2s ease in | nav menu hover |
 | **on** (active) | you are here / it is alive | `--pilot-flame` | `--pilot-glow-high` ↔ `--pilot-glow-low` | breath 3.2s | nav current page |
-| **alert** | needs a person | `--pilot-alert` (the one alert red) | `--pilot-glow-alert` | **none**: steady | proposed |
+| **alert** | needs a person | `--pilot-alert` (the one alert red) | `--pilot-glow-alert` | **none**: steady | nowhere yet |
 
 `warm` applies automatically to an idle light inside a hovered `a` or `button`. Use `still` / `data-static` to burn without breathing, for example when many lights share a screen.
 
@@ -73,7 +73,7 @@ Muni's surfaces cite it directly:
 |---|---|---|---|
 | `--pilot-flame` | `#ff6600` | `#d45500` | `FLAME` in `tokens/foundation.ts` |
 | `--pilot-warm` | `#ff6600aa` | `#d45500aa` | flame at 67 % |
-| `--pilot-idle` | `#6b5a44` | `#8a7a64` | `faint` role (O3) |
+| `--pilot-idle` | `#6b5a44` | `#8a7a64` | `faint` role |
 | `--pilot-alert` | `#ff5a4a` | `#c42020` | `fault` role |
 | `--pilot-off-border` | as idle | as idle | |
 | `--pilot-glow-high` | `0 0 0 2px #ff660026, 0 0 10px 1px #ff6600aa` | same, from `#d45500` | chrome.css |
@@ -99,7 +99,7 @@ Typst: `dist/tokens.typ` exports `muni-pilot` and `muni-pilot-dot(size: 4.5pt)`.
 
 - **Contrast.** On dark, `#ff6600` is 7.15:1 on black and 6.73:1 on the site's dark background (`oklch(0.147 0.004 49.25)`). On light it would be 2.94:1 on white and 2.54:1 on paper, under the WCAG 1.4.11 minimum of 3:1 for non-text, so light backgrounds use `#d45500`: 4.12:1 on white and 3.56:1 on paper.
 - **Not color alone.** The light always sits next to a label (the nav row name, `aria-current="page"`). The `PilotLight` component is `aria-hidden` unless you give it a `label`, in which case it becomes `role="img"` with that name.
-- **Reduced motion.** `prefers-reduced-motion: reduce` stops the breath. The light holds at `glow-high`, which is still clearly "on". The export also drops the state transition. chrome.css stops its own animation in the same media query. Loaders stop too, with their light resting in the middle (O4).
+- **Reduced motion.** `prefers-reduced-motion: reduce` stops the breath. The light holds at `glow-high`, which is still clearly "on". The export also drops the state transition. chrome.css stops its own animation in the same media query. Loaders stop too, with their light resting in the middle.
 - **Idle is faint on purpose.** It is decoration, not information. The row's text carries the meaning.
 
 ## Do / don't
@@ -141,9 +141,9 @@ Or keep your own selectors and use only the variables, as the nav does:
 
 `web/src/styles/chrome.css` (the nav and footer shared by the Next site and the shop) is still uncommitted work on the shop-fold branch. The token refactor ships as a patch: `assets/pilot-light/chrome.css.diff`. It imports `pilot-light.css`, swaps every literal for a `var(--pilot-*)`, and replaces `@keyframes site-nav-pilot` with `pilot-breathe`. Run `npm run sync:web` first so the site has the file.
 
-Adopting it changes two things you can see: the idle dots take the idle gray (O3), and on light the flame becomes `#d45500`. Nothing else changes: with the old idle gray put back, a headless Chromium harness rendered the dark nav byte for byte the same before and after, with the breath frozen at 0, 800 and 1600 ms and with a row hovered. Samples are in `assets/pilot-light/chrome-*-{before,after}-*.png`.
+Adopting it changes two things you can see: the idle dots take the idle gray, and on light the flame becomes `#d45500`. Nothing else changes: with the old idle gray put back, a headless Chromium harness rendered the dark nav byte for byte the same before and after, with the breath frozen at 0, 800 and 1600 ms and with a row hovered. Samples are in `assets/pilot-light/chrome-*-{before,after}-*.png`.
 
-**StatusIndicator** is the square task-status dot (complete / active / pending / error / offline). `error` is steady and uses the one alert red. `statusToPilot` maps it onto pilot states: active → on, pending → idle, error → alert, offline → off. `complete` has no pilot equivalent. `active` ("In progress") holds steady (D-PL4).
+**StatusIndicator** is the square task-status dot (complete / active / pending / error / offline). `error` is steady and uses the one alert red. `statusToPilot` maps it onto pilot states: active → on, pending → idle, error → alert, offline → off. `complete` has no pilot equivalent. `active` ("In progress") holds steady.
 
 ## Where it lives
 
@@ -162,24 +162,10 @@ Adopting it changes two things you can see: the idle dots take the idle gray (O3
 | product UI / OS | muon `docs/design.md`, `tokens.toml` | `sel #ff6a00`, caret `#ff8a1f` | the source; focus path only |
 | home server | forgejo `theme-pilot-light.css`, portal, homepage, paseo plugin | `#ff6a00` | glow stripped |
 
-## Decisions
+## Migrate
 
-Settled by the nine picks (SYSTEM.md, "Settled"):
-
-- **D-PL1: One orange.** `#ff6600`. Still to move over: the shop (`#ff6a00`), the papers, `post.css`, covers and Earthrise (`#ff5f00`), the vcad brand spec (`#F25C1F`), and `landing.css` and chrome.css (`oklch(0.705 0.191 47.604)`, Tailwind's `#f97316`). The v1 token `orange.500` now is the flame. muon and the home server keep `#ff6a00`.
-- **D-PL2: What the flame means.** "Here" or "alive".
-- **D-PL3: One glow, one breath.** The nav's values: 3.2 s, 2px ring, 10px glow. These move to the tokens: the post probe, `p-glow` (4 s), the shop loader (1.6 s) and the vcad mark (2.4 s). The vision post's `p-breathe` art keeps its own slow fade (O2). Earthrise is a hero canvas (media/motion.md).
-- **D-PL5: Round or square.** Only the pilot light is round. The shop's `* { border-radius: 0 !important }` does not square the nav dot, because `*` does not match `::before`. It would square a `.pilot-light` element, so exempt that class if the shop uses it.
-- **D-PL6: Light mode.** `#d45500`.
-- **D-PL7: Reduced motion.** Everything stops, including the shop loader, which only slows today. The loader rests in the middle (O4).
-- **D-PL9: ribt purple.** `#b388ff`. It replaces `#b26bff` (muon neon violet), `#a77bff` (muon "unit") and `oklch(0.68 0.22 300)` (design chart 4, now changed).
-- **D-PL10: Alert.** `#ff5a4a`, steady; `#c42020` on light. It replaces `#ff2052` as a fault color in the posts and papers, where it is also vcad's name color, and `#C41E3A` in the design package (now changed).
-
-Settled by Cam on 2026-12-23:
-
-- **D-PL4: "In progress".** Steady, no pulse.
-- **D-PL8: Idle gray** (O3). `#6b5a44` on dark, `#8a7a64` on light. It replaces the nav's stone at 35 % and the design package's stone-500.
-
-Later:
-
-- **D-PL11: A stray-orange check.** muon's studio flagged "orange discipline erodes… needs a lint". A check would refuse the flame outside the pilot light, the focused or selected thing, and the logo. Not built, and not part of this work.
+- **Flame:** the shop (`#ff6a00`), the papers, `post.css`, covers and Earthrise (`#ff5f00`), the vcad brand spec (`#F25C1F`), `landing.css` and chrome.css (`oklch(0.705 0.191 47.604)`, Tailwind's `#f97316`) move to `#ff6600`. muon and the home server keep `#ff6a00`.
+- **Breath:** the post probe, `p-glow` (4 s), the shop loader (1.6 s) and the vcad mark (2.4 s) move to 3.2 s. The shop loader must stop under reduced motion; today it only slows.
+- **Idle:** the nav's stone at 35 % becomes the idle gray.
+- **Alert:** `#ff2052` stops being a fault color in the posts and papers. It is vcad's name color.
+- **ribt:** `#b26bff` (muon neon violet) and `#a77bff` (muon "unit") become `#b388ff`.

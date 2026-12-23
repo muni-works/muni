@@ -32,7 +32,7 @@ Tooling is Remotion in `video/`.
 | end card | logo (flame on dark) + `muni.works`, held for 2 s |
 | captions | burned-in for social, Plex Sans 500, `text` on a `scrim` bar |
 
-- **Logo animation** (identity.md): the stroke draws on over 2.4 s, then the i-dot lands last. Use the one curve rather than ease-in-out and a spring (V1).
+- **Logo animation** (identity.md): the stroke draws on over 2.4 s, then the i-dot lands last. It uses the one curve, with no spring.
 - **Product films** may use their product's palette. Yurei used vcad ghost cyan and red. The Muni end card and type stay.
 - **Migrate:** `video/src/lib/brand.ts` sets both font stacks to Helvetica Neue and the ground to `#0a0a0a`. Point it at Plex and `#0b0907`. `TitleCard` uses an orange subtitle, which should be `label`.
 
@@ -42,7 +42,7 @@ Output: `dist/sound.json`, synthesized with mote's synth (44.1 kHz mono, 6 param
 
 - **Character:** warm and mechanical, never startling. Only the e-stop is harsh.
 - **Bands:** 100–300 Hz presence, 300–800 Hz communication, 800–2000 Hz alerts.
-- **Machines speak; screens are quiet.** Screen UI sound is off by default and opt-in (G2). Robots have adaptive volume; consoles have fixed volume.
+- **Machines speak; screens are quiet.** Screen UI sound is off by default and opt-in. Robots have adaptive volume; consoles have fixed volume.
 - **Escalation:** info → warning → danger → e-stop. Each step is higher and brighter.
 - **Faults sound once and the light stays.** Sound never loops on a fault except the e-stop.
 
@@ -57,7 +57,3 @@ Output: `dist/sound.json`, synthesized with mote's synth (44.1 kHz mono, 6 param
 | warning | 680 Hz × 3, 80 ms, 180 ms apart | needs attention |
 | e-stop | 800 Hz, −0.5 oct, 900 ms | e-stop |
 | sting | E4 · C4 · G3 (329.63 / 261.63 / 196 Hz) | the logo; the i-dot chord |
-
-## Decisions
-
-- **V1:** retime the logo animation to the one curve, or keep its spring as the brand's single bit of play?

@@ -4,7 +4,7 @@
  * The idea is from muon's Pilot Light treatment (muon docs/design.md, 2026-10-07):
  * one orange flame in a dark, warm, quiet room. On muni.works the flame is a
  * small dot: cold when off, warming on hover, burning (and breathing) on the
- * page you are in. In Muni, orange means "here" or "alive" (SYSTEM.md S3).
+ * page you are in. In Muni, orange means "here" or "alive" (SYSTEM.md).
  *
  * Geometry and timing come from the muni.works nav (web/src/styles/chrome.css).
  * Colors come from foundation.ts, per theme: nothing here is a literal, so a

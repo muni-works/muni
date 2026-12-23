@@ -112,7 +112,7 @@ export type Role = keyof (typeof themes)["dark"];
 // Product families have a neon each. Neon is identity (names, covers, hero art),
 // never status: a family color on a readout would read as ok/warn/fault.
 export const neon = {
-  orange: FLAME, // there is one orange, neon or not (S1)
+  orange: FLAME, // there is one orange, neon or not
   yellow: "#ffd400",
   red: "#ff2052",
   cyan: "#00f0ff",

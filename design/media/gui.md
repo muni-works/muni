@@ -29,7 +29,7 @@ A coarse pointer selects tablet density automatically. Padding is 1 cell, and gr
 | rest | text on bg |
 | hover / focus | `sel` fill, black ink; 80ms in, instant out |
 | pressed | `sel-press` |
-| on | ■ marker or an inverted text block. Never orange (only the pilot light dot may mean "alive", and only outside the focus path; S3) |
+| on | ■ marker or an inverted text block. Never orange (only the pilot light dot may mean "alive", and only outside the focus path) |
 | off | □ |
 | disabled | `faint` glyphs plus a reason, in words |
 | destructive | press once to arm (the label changes to say what will happen), press again to commit; disarms after 4s |
@@ -75,11 +75,6 @@ Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to
 | product | state |
 |---|---|
 | muon shell, muon-tty | the source of these rules. `muon-tty/src/theme.rs` and the ghostty theme still use pre-Pilot-Light "command-center" values (bg `#070605`, accent `#ff8a1f`, which is not Muni's flame); they should read `[warm]` |
-| vcad app | own system: Inter + Berkeley Mono, radii 3–20px, accent `#F92672`, a pink-red. Its brand spec (zero radius, hairlines, orange `#F25C1F`) is close to rhym (S7) |
-| frog (iOS, macOS) | Apple-native, green accent: intentionally off-system (G1) |
+| vcad app | own system: Inter + Berkeley Mono, radii 3–20px, accent `#F92672`, a pink-red. Its brand spec (zero radius, hairlines, orange `#F25C1F`) is close to rhym. Its orange becomes the family neon, `#ff2052` |
+| frog (iOS, macOS) | native Apple look, green accent. Native Apple apps keep the platform's controls, type and palette; names, words and honest numbers still follow rhym |
 | StatusIndicator | square; errors are steady. "In progress" holds steady |
-
-## Decisions
-
-- **G1:** Are native Apple apps (frog) exempt, or do they take the warm palette, Plex and the flame?
-- **G2:** Sound in the GUI. muon has none; the v1 sound library has UI ticks. Opt-in only (see motion.md)?

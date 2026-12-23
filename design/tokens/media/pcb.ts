@@ -11,7 +11,7 @@ export const board = {
   mask: { name: "matte black", kicad: "Black", hex: "#121316" },
   finish: "ENIG",
   // Silk: white is the family standard and every fab can make it. Orange
-  // (the flame) is a per-board request, confirmed with the CM (decision P1).
+  // (the flame) is a per-board request, confirmed with the CM.
   silk: {
     standard: { name: "white", kicad: "White", hex: "#FFFFFF" },
     flame: { name: "muni orange", kicad: `${silkFlame}FF`, hex: silkFlame },

@@ -143,7 +143,7 @@ export const chart = {
   1: palette.orange[500],      // the flame
   2: "oklch(0.75 0.20 195)",   // electric cyan
   3: "oklch(0.82 0.19 85)",    // hot amber
-  4: product.ribt,             // the one purple (S7)
+  4: product.ribt,             // the one purple
   5: "oklch(0.72 0.21 25)",    // bright coral
 } as const;
 

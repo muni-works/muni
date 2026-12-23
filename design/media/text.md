@@ -18,7 +18,7 @@ Muni sounds like a competent engineer explaining something real to a smart frien
 
 - **Sentence case** for everything people read as language: headings, buttons, menus, titles.
 - **Tracked caps** (mono 600, +0.12em) for structural labels only: section labels, window titles, table heads, silk title blocks.
-- **Product names** (S6, proposed):
+- **Product names:**
   - software, families and research products are lowercase: tang, vcad, phyz, frog, ribt, muon.
   - physical products and Rose are Title Case: Rose, Kywy, Torc Mini, Lymb Pro.
   - SKUs are lowercase-hyphenated: `torc-mini`.

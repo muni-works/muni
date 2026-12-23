@@ -43,9 +43,9 @@ muon's rule "no orange wordmark" applies inside the muon OS, where orange means 
 
 ## Wordmark and lockups
 
-- **Wordmark:** lowercase `muni` in Plex Sans 600 at −0.02em (S2; v1 used Berkeley Mono 700). Use it only where the drawn mark can't render, such as plain text or a terminal.
+- **Wordmark:** lowercase `muni` in Plex Sans 600 at −0.02em (v1 used Berkeley Mono 700). Use it only where the drawn mark can't render, such as plain text or a terminal.
 - **Lockup:** mark + `Municipal Robotics` in Plex Mono 600 tracked caps, `label`, baseline-aligned to the mark's base, separated by one i-dot diameter.
-- **Product lockups:** mark + product name in sentence case (or Title Case for hardware, S6). Never the mark colored as the product.
+- **Product lockups:** mark + product name in sentence case (or Title Case for hardware). Never the mark colored as the product.
 
 ## Icon and favicon
 

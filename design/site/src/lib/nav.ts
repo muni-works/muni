@@ -1,7 +1,6 @@
 export const groups = [
   { title: "rhym", items: [
     { href: "/", label: "Overview" },
-    { href: "/decisions", label: "Decisions" },
   ] },
   { title: "Foundations", items: [
     { href: "/color", label: "Color" },
