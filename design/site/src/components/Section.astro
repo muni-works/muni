@@ -1,0 +1,8 @@
+---
+interface Props { title: string; note?: string; id?: string }
+const { title, note, id } = Astro.props;
+---
+<section class="sec" id={id}>
+  <header><h2>{title}</h2>{note && <p set:html={note} />}<slot name="side" /></header>
+  <div class="body"><slot /></div>
+</section>

@@ -1,0 +1,65 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+import { board, silkType } from "../../../tokens/media/pcb";
+import raw from "../../../assets/logos/muni-logo-dark.svg?raw";
+const mark = raw.replace(/[\s\S]*?<g /, "<g ").replace("</svg>", "").replace(/#ff6600/g, "var(--gold)");
+// 1 unit = 0.1 mm; the board is 80 × 50 mm.
+const pads = (x: number, y: number, n: number, pitch: number, w: number, h: number) => Array.from({ length: n }, (_, i) => ({ x: x + i * pitch, y, w, h }));
+const chip = [...pads(352, 158, 12, 10, 5, 14), ...pads(352, 298, 12, 10, 5, 14)];
+const side = Array.from({ length: 12 }, (_, i) => [{ x: 335, y: 180 + i * 10 }, { x: 471, y: 180 + i * 10 }]).flat();
+const holes = [[35, 35], [765, 35], [35, 465], [765, 465]];
+const small = [[250, 190], [250, 220], [250, 250], [540, 190], [540, 220], [540, 250], [540, 280]];
+const sizes = Object.entries(silkType.sizesMm);
+---
+<Page title="PCB" lede="Black board, white words, gold where the metal shows. A person with a multimeter should never need the manual." src={["design/media/pcb.md", "design/dist/pcb/"]}>
+  <Section title="A board" note="80 × 50 mm, drawn to explain. It isn't a real Muni board.">
+    <div class="r-chips" id="sk" role="group" aria-label="Silk color"><button data-c={board.silk.standard.hex} aria-pressed="true">white silk</button><button data-c={board.silk.flame.hex}>orange silk, by request</button></div>
+    <figure>
+      <svg class="bd" id="bd" viewBox="0 0 800 500" role="img" aria-label="Drawing of a matte black circuit board with white lettering, gold pads and a gold muni logo" style={`--mask:${board.mask.hex};--gold:${board.copperArt.hex};--silk:${board.silk.standard.hex}`}>
+        <rect width="800" height="500" rx="14" fill="var(--mask)" />
+        <g fill="none" stroke="#1c1e23" stroke-width="4"><path d="M352 172V110H180V84M372 172V96H230V84M392 172V104H280V84M471 200H520L600 120V84M471 220H560L650 130V84M412 312V400H300V430M432 312V390H360V430M335 240H290L160 370H120" /></g>
+        {holes.map(([x, y]) => <><circle cx={x} cy={y} r="21" fill="var(--gold)" /><circle cx={x} cy={y} r="14" fill="var(--rhym-bg)" /></>)}
+        <g fill="var(--gold)">
+          {chip.map((p) => <rect x={p.x} y={p.y} width={p.w} height={p.h} />)}{side.map((p) => <rect x={p.x} y={p.y} width="14" height="5" />)}
+          {small.map(([x, y]) => <><rect x={x} y={y} width="9" height="13" /><rect x={x + 19} y={y} width="9" height="13" /></>)}
+          {[130, 180, 230, 280].map((x) => <circle cx={x} cy="70" r="12" />)}{[600, 650].map((x) => <circle cx={x} cy="70" r="16" />)}
+          {[300, 330, 360, 390, 420].map((x) => <circle cx={x} cy="440" r="6" />)}
+          <rect x="690" y="236" width="10" height="18" /><rect x="722" y="236" width="10" height="18" />
+        </g>
+        <g fill="var(--mask)">{[130, 180, 230, 280].map((x) => <circle cx={x} cy="70" r="6" />)}{[600, 650].map((x) => <circle cx={x} cy="70" r="8" />)}</g>
+        <rect x="346" y="176" width="128" height="122" fill="#08090a" />
+        <rect x="702" y="236" width="18" height="18" fill="#e9e6df" />
+        <g fill="none" stroke="var(--silk)" stroke-width="1.6"><rect x="106" y="46" width="198" height="48" /><rect x="572" y="44" width="106" height="52" /><rect x="80" y="424" width="120" height="26" /><path d="M343 170h-8v8" /></g>
+        <path d="M106 100l8 12h-16z" fill="var(--silk)" transform="translate(24 0)" />
+        <g fill="var(--silk)" font-family="IBM Plex Mono" font-weight="500">
+          <g font-size="14"><text x="106" y="38">CAN</text><text x="572" y="36">48 V IN</text><text x="300" y="470">SWD</text><text x="694" y="282">STATE</text></g>
+          <g font-size="11"><text x="123" y="126">1 H</text><text x="173" y="126">2 L</text><text x="221" y="126">3 GND</text><text x="272" y="126">4 5V</text><text x="596" y="118">+</text><text x="646" y="118">−</text></g>
+          <text x="80" y="330" font-size="23">MUNI · LIMB</text><text x="80" y="354" font-size="14">REV A1</text><text x="80" y="374" font-size="14">CODE FEEAC9F</text><text x="80" y="394" font-size="14">4L · 1.6MM · ENIG / BLK</text><text x="86" y="442" font-size="11">SN</text>
+        </g>
+        <svg x="548" y="350" width="180" height="82" viewBox="-60 -60 880 400" set:html={mark} />
+      </svg>
+      <figcaption class="spec-cap">Real silk uses KiCad's stroke font. Plex Mono stands in for it here.</figcaption>
+    </figure>
+  </Section>
+  <Section title="What each part says" note="Four materials, and each one has a job.">
+    <div class="cols" style="--min:140px">
+      {[[board.mask.hex, "Mask", "Matte black. The quiet part."], [board.silk.standard.hex, "Silk", "Only what someone holding the board needs to read."], [board.copperArt.hex, "Bare gold", "Pads, and the logo."], [board.silk.flame.hex, "Orange silk", "One board at a time, if the factory can. Then nothing else on it is orange."]].map(([c, n, d]) => <div class="m"><i style={`background:${c}`} /><b>{n}</b> <code class="dim">{c}</code><p class="dim">{d}</p></div>)}
+    </div>
+  </Section>
+  <Section title="How small can it go" note={`Nothing under ${silkType.minCapHeightMm} mm tall. Below that, ink fills the holes in the letters.`}>
+    <Stage style={`background:${board.mask.hex};color:#fff`} cap="Drawn at ten times real size."><div class="sz">{sizes.map(([k, mm]) => <p><span style={`font-size:${mm * 10 * 3.78 / 0.698}px`}>{k === "title" ? "LIMB" : k === "label" ? "CAN" : k === "legend" ? "1 GND" : "TP 3V3"}</span><code>{mm} mm, {k}</code></p>)}</div></Stage>
+  </Section>
+  <Spec file="media/pcb.md" />
+</Page>
+<script>
+  const all = [...document.querySelectorAll<HTMLButtonElement>("#sk button")];
+  all.forEach((b) => b.addEventListener("click", () => { all.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); document.getElementById("bd")!.style.setProperty("--silk", b.dataset.c!); }));
+</script>
+<style>
+  .r-chips { justify-self: start; } .bd { width: 100%; height: auto; }
+  .m i { display: block; height: 84px; margin-bottom: 10px; } .m p { font-size: 14.5px; margin-top: 4px; } .m b { font-weight: 500; }
+  .sz { display: flex; flex-wrap: wrap; gap: 20px 36px; align-items: end; } .sz p { display: grid; gap: 10px; } .sz span { font: 500 1em/1 var(--rhym-mono); } .sz code { color: #a08d70; }
+</style>

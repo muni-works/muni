@@ -1,0 +1,10 @@
+---
+import { spec } from "../lib/spec";
+import Section from "./Section.astro";
+interface Props { file: string; only?: string[] }
+const { file, only } = Astro.props;
+const html = await spec(file, only);
+---
+<Section title="The spec" note={`Rendered from <code>design/${file}</code>, so it is always the current one.`} id="spec">
+  <div class="prose" set:html={html} />
+</Section>

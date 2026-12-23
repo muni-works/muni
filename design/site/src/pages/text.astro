@@ -1,0 +1,65 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+import { ansi } from "../../../tokens/media/terminal";
+const names = ["ground", "failed", "fine", "needs a look", "other people's blue", "code keywords", "info", "text", "lines", "", "", "", "", "", "", "labels"];
+const pairs = [
+  ["Lightweight and incredibly precise.", "11.6 kg. Comes back to within 0.04 mm."],
+  ["Oops! Something went wrong.", "Joint 4 lost its encoder. Check the cable at the wrist, then try again."],
+  ["Are you sure you want to proceed?", "Delete 3 recordings"],
+  ["Revolutionary AI-powered automation.", "It folds towels. It's slow, and it doesn't get bored."],
+];
+---
+<Page title="Text" lede="Write like you're explaining it to a friend who is good at something else." src={["design/media/text.md", "design/dist/terminal/"]}>
+  <Section title="Say it plainly" note="Numbers instead of adjectives. What happened, then what to do. Example values.">
+    <div class="pairs">
+      <div class="hd"><span class="r-caps">Not this</span><span class="r-caps">This</span></div>
+      {pairs.map(([a, b]) => <div><p class="dim">{a}</p><p class="ok">{b}</p></div>)}
+    </div>
+  </Section>
+  <Section title="In a terminal" note="When everything is fine there is no color at all. That's how you know.">
+    <div class="r-chips" id="tc" role="group" aria-label="Example state"><button data-k="ok" aria-pressed="true">all fine</button><button data-k="warn">needs a look</button><button data-k="fault">failed</button></div>
+    <Stage theme="dark" cap="Example output. Muni has no command-line tool that prints this yet."><pre class="term" id="term"></pre></Stage>
+  </Section>
+  <Section title="Sixteen colors" note="The terminal theme. Orange isn't one of them, so no other program can ever use it.">
+    <div class="ansi">{ansi.map((c, i) => <div><i style={`background:${c}`} /><code>{i} {c}</code><span class="dim">{names[i] || "brighter"}</span></div>)}</div>
+  </Section>
+  <Section title="Small things" note="Nobody notices these. They notice when they're wrong.">
+    <Stage><table class="r-table"><thead><tr><th>Not this</th><th>This</th><th>Because</th></tr></thead><tbody>
+      <tr><td class="mono dim">-18.0</td><td class="mono">−18.0</td><td>a real minus lines up with the digits</td></tr>
+      <tr><td class="mono dim">812mm</td><td class="mono">812 mm</td><td>a space, and the two never split across lines</td></tr>
+      <tr><td class="mono dim">3 x 4</td><td class="mono">3 × 4</td><td>times is not a letter</td></tr>
+      <tr><td class="mono dim">12/11/26</td><td class="mono">2026-12-11</td><td>nobody has to guess which is the month</td></tr>
+      <tr><td class="dim">Get Started Now!</td><td>Start</td><td>one word was doing all the work</td></tr>
+    </tbody></table></Stage>
+  </Section>
+  <Spec file="media/text.md" />
+</Page>
+<script>
+  const L = (s: string) => `<span class="l">${s}</span>`, D = (s: string) => `<span class="d">${s}</span>`;
+  const out = (j4: string, last: string) => `${D("$")} muni status
+${L("┌─")} ${D("LEFT BENCH · REV A1")}
+${L("│")}  j1 base        0.0°  ■
+${L("│")}  j2 shoulder   42.5°  ■
+${L("│")}  j3 elbow     −71.2°  ■
+${L("│")}  j4 wrist     ${j4}
+${L("└─")} ${last}
+${D("$")} <span class="cur"> </span>`;
+  const text: Record<string, string> = {
+    ok: out("−18.0°  ■", "ready"),
+    warn: out('<span class="w">  warm  ■</span>', '<span class="w">needs a look</span>: j4 is at 61 °C. let it rest for a while.'),
+    fault: out('<span class="f"> FAULT  ▞▞</span>', '<span class="f">failed</span>: j4 encoder stopped answering.\n   check the cable, then run: muni restart j4'),
+  };
+  const term = document.getElementById("term")!, all = [...document.querySelectorAll<HTMLButtonElement>("#tc button")];
+  const show = (b: HTMLButtonElement) => { all.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); term.innerHTML = text[b.dataset.k!]; };
+  all.forEach((b) => b.addEventListener("click", () => show(b))); show(all[0]);
+</script>
+<style>
+  .r-chips { justify-self: start; }
+  .pairs > div { display: grid; grid-template-columns: 1fr 1.25fr; gap: 28px; padding: 12px 0; } .pairs > .hd { padding: 0 0 8px; } .ok { font-size: 20px; line-height: 1.4; }
+  .term { font: 400 15px/1.55 var(--rhym-mono); overflow-x: auto; min-height: 15em; } .term :global(.l) { color: var(--rhym-line-hi); } .term :global(.d) { color: var(--rhym-label); } .term :global(.w) { color: var(--rhym-warn); } .term :global(.f) { color: var(--rhym-fault); } .term :global(.cur) { background: var(--rhym-sel); }
+  .ansi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; font-size: 13.5px; } .ansi > div { display: grid; line-height: 1.45; } .ansi i { height: 52px; margin-bottom: 6px; border: 1px solid var(--rhym-line); }
+  @media (max-width: 620px) { .ansi { grid-template-columns: 1fr 1fr; } .pairs > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } .pairs > .hd { display: none; } }
+</style>

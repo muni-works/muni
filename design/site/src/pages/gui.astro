@@ -1,0 +1,48 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+const joints = [["J1 base", "0.0°", "■"], ["J2 shoulder", "42.5°", "■"], ["J3 elbow", "−71.2°", "■"], ["J4 wrist", "−18.0°", "■"], ["J5 wrist", "33.9°", "●"], ["J6 flange", "0.0°", "◐"]];
+const bars = [12, 14, 13, 17, 21, 24, 22, 26, 31, 29, 34, 38, 36, 33, 35, 41, 44, 40, 37, 32, 30, 27, 25, 24];
+---
+<Page title="GUI" lede="Apps are laid out on a grid of characters, so one screen works on a phone, on a shop monitor and over a bare terminal." src={["design/media/gui.md"]}>
+  <Section title="One screen, any size" note="Same rows, same words. Only the cell changes. Orange marks the window you are in and the row you are on, and nothing else.">
+    <div class="r-chips" id="dn" role="group" aria-label="Density"><button data-d="desk" aria-pressed="true">desktop</button><button data-d="touch">touch</button><button data-d="tty">terminal</button></div>
+    <Stage cap="Example values. ■ measured, ● worked out from something measured, ◐ from a model.">
+      <div class="app" id="app" data-d="desk">
+        <div class="r-window w1"><p class="r-caps">Arms</p>
+          {["left bench", "right bench", "spare"].map((n, i) => <div class="r-row" data-off={i === 2 ? "" : undefined}><span>{n}</span><span /><span>{["■", "■", "□"][i]}</span></div>)}
+        </div>
+        <div class="r-window w2" data-focus><p class="r-caps">Left bench · joints</p>
+          {joints.map(([n, v, m], i) => <button class="r-row" aria-current={i === 1 ? "true" : undefined}><span>{n}</span><span class="r-value">{v}</span><span>{m}</span></button>)}
+        </div>
+        <div class="r-window w3"><p class="r-caps">Heat, last day</p>
+          <div class="ch" role="img" aria-label="Bar chart, heat over 24 hours, peaking at 44 degrees in the late afternoon">{bars.map((b) => <i style={`height:${b * 2}%`} />)}</div>
+          <div class="ax"><span>00:00</span><span>peak 44 °C</span><span>24:00</span></div>
+        </div>
+      </div>
+    </Stage>
+  </Section>
+  <Section title="When it breaks" note="A fault takes the focus, stays put and tells you what to do next.">
+    <Stage><div class="r-window fw"><p class="r-caps">Left bench · joints</p><div class="r-row"><span>J3 elbow</span><span class="r-value">−71.2°</span><span>■</span></div><div class="r-row" data-fault><span>J4 wrist</span><span class="r-value">FAULT</span><span>▞▞</span></div><p class="fx">The encoder stopped answering. Check the cable at the wrist, then <button class="r-btn">Try again</button></p></div></Stage>
+  </Section>
+  <Spec file="media/gui.md" />
+</Page>
+<script>
+  const app = document.getElementById("app")!;
+  const set = (sel: string, on: (b: HTMLButtonElement) => void, attr: string) => { const all = [...document.querySelectorAll<HTMLButtonElement>(sel)]; all.forEach((b) => b.addEventListener("click", () => { all.forEach((x) => (x === b ? x.setAttribute(attr, "true") : attr === "aria-current" ? x.removeAttribute(attr) : x.setAttribute(attr, "false"))); on(b); })); };
+  set("#dn button", (b) => (app.dataset.d = b.dataset.d), "aria-pressed");
+  set("#app button.r-row", () => {}, "aria-current");
+</script>
+<style>
+  .r-chips { justify-self: start; }
+  .app { --row: 30px; --fs: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 14px; }
+  .app .r-row { min-height: var(--row); font-size: var(--fs); } .w2 { grid-row: span 2; } .w2[data-focus] { border-color: var(--rhym-sel); } .w2 > .r-caps { color: var(--rhym-text); }
+  .app[data-d="touch"] { --row: 48px; --fs: 17px; }
+  .app[data-d="tty"] { --row: 22px; --fs: 14px; gap: 0 1ch; } .app[data-d="tty"] * { font-family: var(--rhym-mono); } .app[data-d="tty"] .r-window { background: var(--rhym-bg); }
+  .ch { height: 110px; display: flex; align-items: end; gap: 2px; padding: 12px 12px 0; } .ch i { flex: 1; background: var(--rhym-text); }
+  .ax { display: flex; justify-content: space-between; margin: 0 12px; padding: 6px 0 10px; border-top: 1px solid var(--rhym-line-hi); font: 400 12px var(--rhym-mono); color: var(--rhym-label); }
+  .fw { max-width: 520px; } .fx { padding: 14px 12px; }
+  @media (max-width: 760px) { .app { grid-template-columns: minmax(0, 1fr); } }
+</style>

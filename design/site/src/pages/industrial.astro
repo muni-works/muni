@@ -1,0 +1,53 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+import Limb from "../components/Limb.astro";
+import { body, cmf, accent } from "../../../tokens/media/industrial";
+const states = [
+  ["off", "Off", "dark", "No power, or a dead lamp. Check before you reach in."],
+  ["ready", "Ready", "breathes, 3.2 s", "Awake and waiting for you."],
+  ["moving", "Moving", "steady", "Keep your hands clear."],
+  ["attention", "Needs a look", "steady yellow", "Still working, but come and see."],
+  ["fault", "Failed", "steady red", "Stopped. A screen nearby says why."],
+];
+const fams = Object.entries(accent.families);
+---
+<Page title="Industrial" lede="Machines you'd leave out when people come over. Two body colors, one lit part, and no screws showing." src={["design/media/industrial.md", "design/dist/cmf.json"]}>
+  <Section title="What the light means" note="One light, at the end that moves, because that is where your hands go. Pick a state.">
+    <Stage theme="dark" flush><div class="mach" id="mach" data-s="ready">
+      <div class="im"><Limb /></div>
+      <div class="ls" role="group" aria-label="Light states">{states.map(([k, n, p, d]) => <button data-k={k} aria-pressed={k === "ready" ? "true" : "false"}><b>{n}</b><span class="mono">{p}</span><span class="dim">{d}</span></button>)}</div>
+    </div></Stage>
+    <p class="spec-cap">A render. The light at the flange is proposed, not built.</p>
+  </Section>
+  <Section title="Two bodies" note="Satin, both of them. Metal stays black on either.">
+    <div class="cols">{Object.entries(body).map(([k, b]) => <div class="bod" style={`background:${b.hex};color:${k === "black" ? "#e8e1d2" : "#1a140e"}`}><div class="part"><i /></div><p><b>{k === "black" ? "Black" : "White"}</b> <code>{b.hex}</code></p></div>)}</div>
+  </Section>
+  <Section title="One lit part" note="Always at the working end. A product family can swap the color of that part, and only that part.">
+    <div class="fam">{fams.map(([k, c]) => <div><i style={`border-color:${c}`} /><span>{k}</span><code class="dim">{c}</code></div>)}</div>
+  </Section>
+  <Section title="What it's made of" note="One finish per material, so nothing has to be explained.">
+    <div class="scroll"><table class="r-table"><thead><tr><th>Part</th><th>Material</th><th>How</th><th>Finish</th></tr></thead><tbody>{cmf.map((r) => <tr><td>{r.part}</td><td>{r.material}</td><td class="dim">{r.process}</td><td>{r.color.includes(r.finish) ? r.color : `${r.color}, ${r.finish}`}</td></tr>)}</tbody></table></div>
+  </Section>
+  <Spec file="media/industrial.md" />
+</Page>
+<script>
+  const m = document.getElementById("mach")!, all = [...m.querySelectorAll<HTMLButtonElement>("[data-k]")];
+  all.forEach((b) => b.addEventListener("click", () => { m.dataset.s = b.dataset.k; all.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }));
+</script>
+<style>
+  .mach { display: grid; grid-template-columns: 1.35fr 1fr; align-items: stretch; --lamp: var(--rhym-sel); }
+  .mach[data-s="off"] { --lamp: transparent; --lamp-blur: 0; } .mach[data-s="attention"] { --lamp: var(--rhym-warn); } .mach[data-s="fault"] { --lamp: var(--rhym-fault); }
+  .mach[data-s="ready"] :global(.ring) { animation: ring var(--pilot-breath) var(--pilot-breath-ease) infinite; } @keyframes ring { 50% { filter: drop-shadow(0 0 3px var(--lamp)); } }
+  .im { padding: 28px; align-self: center; }
+  .ls { display: grid; } .ls button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-content: center; padding: 12px 18px; text-align: left; background: none; border: 0; color: inherit; font: 400 14px/1.45 var(--rhym-sans); cursor: pointer; }
+  .ls b { font-weight: 500; font-size: 16px; } .ls .dim { grid-column: 1 / -1; } .ls .mono { color: var(--rhym-label); }
+  .ls button[aria-pressed="true"] { background: var(--rhym-text); color: var(--rhym-bg); } .ls button[aria-pressed="true"] span { color: inherit; } .ls button:focus-visible { outline: 2px solid var(--rhym-sel); outline-offset: -2px; }
+  .bod { padding: 20px; min-height: 230px; display: grid; align-content: space-between; } .bod b { font-weight: 500; }
+  .part { width: 110px; height: 110px; border-radius: 50%; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); display: grid; place-items: center; justify-self: end; } .part i { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #ff6600; }
+  .fam { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; } .fam > div { display: grid; gap: 2px; font-size: 15px; } .fam i { width: 64px; height: 64px; border-radius: 50%; border: 6px solid; background: #121213; margin-bottom: 8px; }
+  @media (max-width: 760px) { .mach { grid-template-columns: minmax(0, 1fr); } .fam { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .mach :global(.ring) { animation: none !important; } }
+</style>

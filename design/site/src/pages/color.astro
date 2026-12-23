@@ -1,297 +1,127 @@
 ---
-import Base from "../layouts/Base.astro";
-import ColorSwatch from "../components/ColorSwatch.astro";
-import { FLAME, product, themes } from "../../../tokens/foundation";
-
-const orangeScale = [
-  { name: "orange-50", value: "oklch(0.97 0.02 47.604)" },
-  { name: "orange-100", value: "oklch(0.93 0.05 47.604)" },
-  { name: "orange-200", value: "oklch(0.87 0.09 47.604)" },
-  { name: "orange-300", value: "oklch(0.80 0.13 47.604)" },
-  { name: "orange-400", value: "oklch(0.75 0.17 47.604)" },
-  { name: "orange-500", value: FLAME },
-  { name: "orange-600", value: "oklch(0.62 0.19 47.604)" },
-  { name: "orange-700", value: "oklch(0.54 0.16 47.604)" },
-  { name: "orange-800", value: "oklch(0.45 0.13 47.604)" },
-  { name: "orange-900", value: "oklch(0.37 0.10 47.604)" },
-  { name: "orange-950", value: "oklch(0.27 0.07 47.604)" },
-];
-
-const stoneScale = [
-  { name: "stone-50", value: "oklch(0.985 0.001 106.424)" },
-  { name: "stone-100", value: "oklch(0.97 0.001 106.424)" },
-  { name: "stone-200", value: "oklch(0.923 0.003 106.424)" },
-  { name: "stone-300", value: "oklch(0.869 0.005 106.424)" },
-  { name: "stone-400", value: "oklch(0.709 0.010 106.424)" },
-  { name: "stone-500", value: "oklch(0.553 0.013 106.424)" },
-  { name: "stone-600", value: "oklch(0.444 0.011 106.424)" },
-  { name: "stone-700", value: "oklch(0.374 0.010 106.424)" },
-  { name: "stone-800", value: "oklch(0.268 0.007 106.424)" },
-  { name: "stone-900", value: "oklch(0.216 0.006 106.424)" },
-  { name: "stone-950", value: "oklch(0.147 0.004 49.25)" },
-];
-
-const semanticColors = [
-  { name: "danger", value: themes.dark.fault, hex: themes.dark.fault },
-  { name: "warning", value: FLAME, hex: FLAME },
-  { name: "info", value: "oklch(0.546 0.215 264)", hex: "#2563EB" },
-  { name: "success", value: "oklch(0.723 0.191 149)", hex: "#22c55e" },
-];
-
-const chartColors = [
-  { name: "chart-1", value: FLAME },
-  { name: "chart-2", value: "oklch(0.75 0.20 195)" },
-  { name: "chart-3", value: "oklch(0.82 0.19 85)" },
-  { name: "chart-4", value: product.ribt },
-  { name: "chart-5", value: "oklch(0.72 0.21 25)" },
-];
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import { FLAME, themes, family, product, neon } from "../../../tokens/foundation";
+import { contrast } from "../lib/contrast";
+const names = ["dark", "light", "hc"] as const;
+const use = {
+  bg: "the ground", surface: "menus, cards", raised: "inputs, pressed rows", line: "hairlines", "line-hi": "outlines",
+  text: "text", label: "quiet text", faint: "disabled marks",
+} as const;
+const status = [["ok", "Done, or healthy when someone asks"], ["warn", "Needs a look"], ["fault", "Failed"], ["info", "Data on the move"]] as const;
+const r = (a: string, b: string) => contrast(a, b).toFixed(1);
 ---
-
-<Base title="Color">
-  <div class="page-header">
-    <p class="overline">Tokens</p>
-    <h1>Color</h1>
-    <p class="desc">
-      All colors defined in OKLCH for perceptual uniformity. One accent color:
-      safety orange. Everything else is stone-tinted gray on pure black/white.
-    </p>
-  </div>
-
-  <section>
-    <h2 class="section-title">Brand</h2>
-    <div class="brand-strip">
-      <div class="brand-block brand-black">
-        <span class="brand-label">Black</span>
-        <span class="brand-value">oklch(0 0 0)</span>
-      </div>
-      <div class="brand-block brand-orange">
-        <span class="brand-label">Safety Orange</span>
-        <span class="brand-value">{FLAME}</span>
-      </div>
-      <div class="brand-block brand-white">
-        <span class="brand-label">White</span>
-        <span class="brand-value">oklch(1 0 0)</span>
-      </div>
+<Page title="Color" lede="A warm dark room, quiet text, and one orange. Everything else is an exception that has to earn it." src={["design/tokens/foundation.ts"]}>
+  <Section title="One orange" note="Every orange in every medium is worked out from this one value. Try another and watch what follows.">
+    <div class="tune">
+      <label class="r-field"><span class="r-caps">FLAME</span><span class="pick"><input type="color" id="col" value={FLAME} aria-label="Pick a color" /><input class="r-input" id="hex" value={FLAME} maxlength="7" spellcheck="false" aria-label="Hex value" /><button class="r-btn" id="reset">Reset</button></span></label>
     </div>
-  </section>
-
-  <section>
-    <h2 class="section-title">Orange</h2>
-    <div class="scale-grid">
-      {orangeScale.map((c) => <ColorSwatch name={c.name} value={c.value} />)}
-    </div>
-  </section>
-
-  <section>
-    <h2 class="section-title">Stone</h2>
-    <div class="scale-grid">
-      {stoneScale.map((c) => <ColorSwatch name={c.name} value={c.value} />)}
-    </div>
-  </section>
-
-  <section>
-    <h2 class="section-title">Semantic</h2>
-    <div class="semantic-grid">
-      {
-        semanticColors.map((c) => (
-          <div class="semantic-card">
-            <div class="semantic-preview" style={`background: ${c.value};`} />
-            <div class="semantic-meta">
-              <span class="semantic-name">{c.name}</span>
-              <code class="semantic-value">{c.hex}</code>
-            </div>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <section>
-    <h2 class="section-title">Chart Palette</h2>
-    <div class="chart-strip">
-      {
-        chartColors.map((c) => (
-          <div class="chart-bar" style={`background: ${c.value};`}>
-            <span class="chart-label">{c.name}</span>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <section>
-    <h2 class="section-title">Theme</h2>
-    <div class="theme-demo">
-      <div class="theme-card theme-light">
-        <div class="theme-label">Light</div>
-        <div class="theme-surface">
-          <p>Background: white</p>
-          <p>Foreground: stone-950</p>
-          <p class="theme-muted">Muted text</p>
-          <div class="theme-cta">Primary action</div>
+    <div class="joined" style="--min:220px" id="shades">
+      {names.map((t) => (
+        <div class="stage shade" data-theme={t} data-t={t}>
+          <p class="r-caps">{{ dark: "On dark", light: "On light", hc: "High contrast" }[t]}</p>
+          <div class="big"><span class="inkd">Here</span></div>
+          <dl>
+            <div><dt>rest</dt><dd data-k="rest" /></div>
+            <div><dt>pressed</dt><dd data-k="press" /></div>
+            <div><dt>caret</dt><dd data-k="caret" /></div>
+            <div><dt>against the ground</dt><dd data-k="shape" /></div>
+            <div><dt>black ink on it</dt><dd data-k="ink" /></div>
+          </dl>
         </div>
-      </div>
-      <div class="theme-card theme-dark">
-        <div class="theme-label">Dark</div>
-        <div class="theme-surface">
-          <p>Background: black</p>
-          <p>Foreground: near-white</p>
-          <p class="theme-muted">Muted text</p>
-          <div class="theme-cta">Primary action</div>
-        </div>
-      </div>
+      ))}
     </div>
-  </section>
-</Base>
+    <p class="spec-cap">The light shade exists because {FLAME} on paper is only {contrast(FLAME, themes.light.bg).toFixed(2)}:1, and a mark you have to see needs 3:1.</p>
+  </Section>
+
+  <Section title="Three themes" note="Pages use role names, never hex. The number is contrast against that theme’s ground.">
+    <div class="joined" style="--min:230px">
+      {names.map((t) => (
+        <div class="stage" data-theme={t}>
+          <p class="r-caps">{t === "hc" ? "high contrast" : t}</p>
+          <ul class="roles">
+            {Object.entries(use).map(([k, u]) => {
+              const v = themes[t][k as keyof typeof use];
+              return <li><span class="chip" style={`background:${v}`} /><span><b>{k}</b><span class="dim">{u}</span></span><code>{v}<br /><span class="dim">{r(v, themes[t].bg)}</span></code></li>;
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section title="Status" note="Each color means one thing, and always comes with a word.">
+    <div class="joined" style="--min:230px">
+      {names.map((t) => (
+        <div class="stage" data-theme={t}>
+          <ul class="stat">{status.map(([k, u]) => <li style={`color:${themes[t][k]}`}><b>{k}</b><span>{u}</span><code>{themes[t][k]}</code></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section title="Families" note="Neon is a name badge. It never means good or bad, and it stays out of the interface.">
+    <div class="fam" data-theme="dark">
+      {Object.entries(product).map(([k, v]) => <div style={`background:${v}`}><b>{k}</b><code>{v}</code></div>)}
+    </div>
+    <div class="scroll"><table class="r-table">
+      <thead><tr><th>Family</th><th>Color</th><th></th></tr></thead>
+      <tbody>{Object.entries(family).map(([k, v]) => <tr><td>{k}</td><td><span class="chip" style={`background:${v.neon}`} /></td><td><code>{v.neon}</code> <span class="dim">{v.neon === neon.orange ? "the flame itself" : ""}</span></td></tr>)}</tbody>
+    </table></div>
+  </Section>
+</Page>
+
+<script>
+  import { FLAME, shades, themes } from "../../../tokens/foundation";
+  import { contrast } from "../lib/contrast";
+  const col = document.querySelector<HTMLInputElement>("#col")!, hex = document.querySelector<HTMLInputElement>("#hex")!;
+  const apply = (v: string) => {
+    const s = shades(v);
+    document.querySelectorAll<HTMLElement>(".shade").forEach((el) => {
+      const t = el.dataset.t as "dark" | "light" | "hc";
+      const set = (k: string, text: string, ok = true) => { const d = el.querySelector<HTMLElement>(`[data-k=${k}]`)!; d.textContent = text; d.classList.toggle("bad", !ok); };
+      el.style.setProperty("--rhym-sel", s[t]);
+      set("rest", s[t]); set("press", s.press[t]); set("caret", s.caret[t]);
+      const a = contrast(s[t], themes[t].bg), b = contrast("#000000", s[t]);
+      set("shape", `${a.toFixed(2)}:1${a < 3 ? ", too low" : ""}`, a >= 3);
+      set("ink", `${b.toFixed(2)}:1${b < 4.5 ? ", too low" : ""}`, b >= 4.5);
+    });
+  };
+  const go = (v: string, from?: HTMLInputElement) => {
+    const ok = /^#[0-9a-f]{6}$/i.test(v);
+    hex.setAttribute("aria-invalid", String(!ok));
+    if (!ok) return;
+    if (from !== col) col.value = v.toLowerCase();
+    if (from !== hex) hex.value = v;
+    apply(v.toLowerCase());
+  };
+  col.addEventListener("input", () => go(col.value, col));
+  hex.addEventListener("input", () => go(hex.value, hex));
+  document.querySelector("#reset")!.addEventListener("click", () => go(FLAME));
+  go(FLAME);
+</script>
 
 <style>
-  /* Brand strip */
-  .brand-strip {
-    display: grid;
-    grid-template-columns: 1fr 2fr 1fr;
-    height: 160px;
-    border: 1px solid var(--border);
-  }
-  .brand-block {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 16px;
-    gap: 4px;
-  }
-  .brand-black {
-    background: oklch(0 0 0);
-    color: oklch(1 0 0);
-  }
-  .brand-orange {
-    background: var(--orange);
-    color: oklch(0 0 0);
-  }
-  .brand-white {
-    background: oklch(1 0 0);
-    color: oklch(0 0 0);
-  }
-  .brand-label {
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .brand-value {
-    font-size: 10px;
-    opacity: 0.7;
-  }
-
-  /* Scale grid */
-  .scale-grid {
-    display: grid;
-    grid-template-columns: repeat(11, 1fr);
-    gap: 8px;
-  }
-
-  /* Semantic */
-  .semantic-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-  }
-  .semantic-card {
-    border: 1px solid var(--border);
-  }
-  .semantic-preview {
-    height: 80px;
-  }
-  .semantic-meta {
-    padding: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-  .semantic-name {
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .semantic-value {
-    font-size: 10px;
-    color: var(--fg-muted);
-  }
-
-  /* Chart strip */
-  .chart-strip {
-    display: flex;
-    height: 80px;
-    border: 1px solid var(--border);
-  }
-  .chart-bar {
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
-    padding: 8px 12px;
-  }
-  .chart-label {
-    font-size: 10px;
-    font-weight: 700;
-    color: oklch(0 0 0);
-  }
-
-  /* Theme demo */
-  .theme-demo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-  }
-  .theme-card {
-    padding: 32px;
-  }
-  .theme-light {
-    background: oklch(1 0 0);
-    color: oklch(0.147 0.004 49.25);
-  }
-  .theme-dark {
-    background: oklch(0 0 0);
-    color: oklch(0.985 0.002 247.839);
-  }
-  .theme-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.5;
-    margin-bottom: 16px;
-  }
-  .theme-surface {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    font-size: 13px;
-  }
-  .theme-muted {
-    opacity: 0.5;
-  }
-  .theme-cta {
-    display: inline-block;
-    background: var(--orange);
-    color: oklch(0 0 0);
-    padding: 8px 16px;
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 8px;
-    align-self: flex-start;
-  }
-
-  @media (max-width: 768px) {
-    .scale-grid {
-      grid-template-columns: repeat(6, 1fr);
-    }
-    .semantic-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-    .brand-strip {
-      grid-template-columns: 1fr;
-      height: auto;
-    }
-    .brand-block {
-      padding: 24px 16px;
-    }
-  }
+  .pick { display: flex; gap: 10px; align-items: center; }
+  #col { width: 48px; height: 32px; padding: 0; border: 1px solid var(--rhym-line-hi); background: none; border-radius: 0; cursor: pointer; }
+  #col::-webkit-color-swatch-wrapper { padding: 0; } #col::-webkit-color-swatch { border: 0; border-radius: 0; } #col::-moz-color-swatch { border: 0; border-radius: 0; }
+  #hex { width: 12ch; }
+  .big { margin: 14px 0 18px; height: 120px; background: var(--rhym-sel); display: grid; align-items: end; padding: 12px 14px; }
+  .inkd { color: #000; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  dl { display: grid; gap: 4px; font-size: 14px; }
+  dl div { display: flex; justify-content: space-between; gap: 12px; }
+  dt { color: var(--rhym-label); } dd { font: 500 13px var(--rhym-mono); } dd.bad { color: var(--rhym-fault); }
+  .roles, .stat { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 12px; }
+  .roles li { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; font-size: 14px; line-height: 1.35; }
+  .roles .chip { width: 34px; height: 34px; }
+  .roles b { display: block; font-weight: 500; } .roles code { font-size: 12px; text-align: right; line-height: 1.35; }
+  .stat { margin-top: 0; }
+  .joined .stage { padding: 22px 18px; }
+  .stat li { display: grid; grid-template-columns: 6ch 1fr auto; gap: 10px; align-items: baseline; font-size: 14px; line-height: 1.4; }
+  .stat b { font: 500 14px var(--rhym-mono); } .stat code { font-size: 12px; }
+  .fam { display: grid; grid-template-columns: repeat(5, 1fr); color: #000; }
+  .fam > div { height: 150px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+  .fam b { font-size: 26px; letter-spacing: -0.01em; } .fam code { font-size: 12px; }
+  @media (max-width: 700px) { .fam { grid-template-columns: repeat(2, 1fr); } .fam > div { height: 110px; } }
 </style>

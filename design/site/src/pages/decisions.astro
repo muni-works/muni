@@ -1,0 +1,14 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import { spec } from "../lib/spec";
+const settled = await spec("SYSTEM.md", ["Settled"]);
+const open = await spec("SYSTEM.md", ["Open"]);
+const legacy = await spec("SYSTEM.md", ["Legacy (v1, rover era)"]);
+const body = (h: string) => h.replace(/<h2[^>]*>.*?<\/h2>/, "");
+---
+<Page title="Decisions" lede="What is settled, and what still needs a person." src={["design/SYSTEM.md"]}>
+  <Section title="Open" note="Nobody has decided these. Where the build needs a value, it uses a stand-in."><div class="prose" set:html={body(open)} /></Section>
+  <Section title="Settled" note="Agreed in December 2026."><div class="prose" set:html={body(settled)} /></Section>
+  <Section title="What came before" note="The rover era."><div class="prose" set:html={body(legacy)} /></Section>
+</Page>
