@@ -1,0 +1,10 @@
+---
+// Small line drawings of example parts.
+interface Props { kind: "gripper" | "clamp" | "cable" }
+const d = {
+  gripper: "M60 8v22M36 30h48v14H36zM40 44v18l-12 16v26h10V82l12-16V44M80 44v18l12 16v26H82V82L70 66V44",
+  clamp: "M34 14h52v16H50v44h36v14H34zM68 74V54M60 54h16M68 88v20M58 108h20",
+  cable: "M20 26h22v16H20zM42 34h14c26 0 26 26 4 26s-22 28 4 28h14M78 80h22v16H78z",
+}[Astro.props.kind];
+---
+<svg viewBox="0 0 120 116" width="112" height="108" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter" aria-hidden="true"><path d={d} /></svg>

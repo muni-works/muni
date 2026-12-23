@@ -143,7 +143,7 @@ Or keep your own selectors and use only the variables, as the nav does:
 
 Adopting it changes two things you can see: the idle dots take the idle gray, and on light the flame becomes `#d45500`. Nothing else changes: with the old idle gray put back, a headless Chromium harness rendered the dark nav byte for byte the same before and after, with the breath frozen at 0, 800 and 1600 ms and with a row hovered. Samples are in `assets/pilot-light/chrome-*-{before,after}-*.png`.
 
-**StatusIndicator** is the square task-status dot (complete / active / pending / error / offline). `error` is steady and uses the one alert red. `statusToPilot` maps it onto pilot states: active → on, pending → idle, error → alert, offline → off. `complete` has no pilot equivalent. `active` ("In progress") holds steady.
+**Task status is a word** (`.r-status`), not a dot. Where a task status does mean "alive", map it: active → on, pending → idle, error → alert, offline → off. Done has no light, because done is not alive. "In progress" holds steady.
 
 ## Where it lives
 

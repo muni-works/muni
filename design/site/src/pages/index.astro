@@ -8,7 +8,7 @@ const principles = [
   ["Quiet until it matters.", "Healthy is plain. Color is for exceptions, and faults hold steady."],
   ["Cells, not pixels.", "An app is a terminal at a higher resolution. If words can’t say it, the picture shouldn’t."],
   ["Warm, dark, plain.", "Hairlines and square corners. No gradients, no shadows."],
-  ["Honest numbers.", "Every figure is ■ measured, ● derived or ◐ modeled, and says which."],
+  ["Honest numbers.", "Every figure is <span class='mono'>■</span> measured, <span class='mono'>●</span> derived or <span class='mono'>◐</span> modeled, and says which."],
   ["Words are for people.", "Sentence case, short, no hype."],
 ];
 const media = [
@@ -32,7 +32,7 @@ const media = [
 
   <div class="gap" />
   <Section title="Six principles" note="The short version. Everything else on this site follows from these.">
-    <ol class="pr">{principles.map(([b, t]) => <li><b>{b}</b> {t}</li>)}</ol>
+    <ol class="pr">{principles.map(([b, t]) => <li><b>{b}</b> <Fragment set:html={t} /></li>)}</ol>
   </Section>
 
   <Section title="Nine media" note="Each has a page of specimens, a written spec and a file you can build with.">

@@ -9,7 +9,9 @@
     "rootDir": ".",
     "declaration": true,
     "resolveJsonModule": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
   "include": ["tokens/**/*.ts", "build/**/*.ts", "components/**/*.ts", "components/**/*.tsx"],
   "exclude": ["node_modules", "dist", "site"]

@@ -39,9 +39,7 @@ code, .mono { font-family: var(--rhym-mono); font-size: 0.875em; font-variant-nu
 main { min-width: 0; padding: 0 clamp(20px, 4.5vw, 72px) 120px; }
 .inner { max-width: 1120px; }
 
-.head { padding: 84px 0 40px; max-width: 760px; }
-.head h1 { font: 400 clamp(44px, 6vw, 76px)/1.02 var(--rhym-serif); letter-spacing: -0.025em; margin: 10px 0 18px; }
-.head .lede { font-size: 20px; line-height: 1.5; color: var(--rhym-label); max-width: 56ch; text-wrap: pretty; }
+.head { padding: 84px 0 40px; }
 .head .src { margin-top: 20px; font: 400 13px/1.7 var(--rhym-mono); color: var(--rhym-label); }
 
 .sec { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px 40px; padding: 0 0 88px; }
@@ -51,16 +49,7 @@ main { min-width: 0; padding: 0 clamp(20px, 4.5vw, 72px) 120px; }
 .sec > .body { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; }
 .sec > .body > p { max-width: 64ch; }
 
-/* On this page: sticks to the top, marks the section you are in. The dot in the
-   side menu is the view's one flame, so this mark is ink. */
-.strip { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 22px; height: 52px; margin: 0 0 36px; background: var(--rhym-bg); font: 400 14px/1 var(--rhym-sans); }
-.strip b { flex: none; font: 400 19px/1 var(--rhym-serif); }
-.strip .track { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; min-width: 0; align-self: stretch; align-items: center; }
-.strip .track::-webkit-scrollbar { display: none; }
-.strip a { flex: none; padding: 6px 0; color: var(--rhym-label); text-decoration: none; box-shadow: none; }
-.strip a:hover { color: var(--rhym-text); }
-.strip a[aria-current] { color: var(--rhym-text); box-shadow: inset 0 -2px 0 var(--rhym-text); }
-.strip a:focus-visible { outline-offset: -1px; }
+.r-strip { margin: 0 0 36px; }
 
 /* A specimen: a piece of some medium, on its own ground. */
 .stage { background: var(--rhym-surface); color: var(--rhym-text); padding: 28px; min-width: 0; }
@@ -105,8 +94,8 @@ main { min-width: 0; padding: 0 clamp(20px, 4.5vw, 72px) 120px; }
   .side:not([data-open]) .fold { display: none; }
   .side[data-open] { padding-bottom: 24px; }
   .head { padding: 40px 0 28px; }
-  .strip { top: 56px; height: 44px; margin-bottom: 24px; }
-  .strip b { display: none; }
+  .r-strip { --r-strip-top: 56px; height: 44px; margin-bottom: 24px; }
+  .r-strip > b { display: none; }
   .sec > header { position: static; }
   .sec { grid-template-columns: minmax(0, 1fr); padding-bottom: 64px; }
   .stage { padding: 18px; }

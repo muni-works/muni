@@ -1,0 +1,91 @@
+/* rhym page set: for things people read or buy. Roomy, serif titles.
+   Needs core.css and dist/pilot-light.css. Rules: design/media/web.md. */
+
+/* The nav menu from muni.works: the pilot light marks the page you are on. */
+.r-menu { display: grid; margin: 0; padding: 0; list-style: none; }
+.r-menu a { display: flex; align-items: center; gap: 12px; padding: 5px 0; color: var(--rhym-label); text-decoration: none; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-menu a:hover, .r-menu a[aria-current] { color: var(--rhym-text); }
+.r-menu a:focus-visible { outline: 1px solid var(--rhym-sel); outline-offset: 2px; }
+
+/* The top of a site: mark, places, actions. The dot marks where you are. */
+.r-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 32px; min-height: 64px; }
+.r-top > .r-mark { display: block; width: 72px; }
+.r-top > .r-mark svg { display: block; width: 100%; height: auto; }
+.r-top .r-menu { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.r-top > :last-child { margin-left: auto; }
+
+/* On this page: sticks to the top and marks the section you are in, in ink. */
+.r-strip { position: sticky; top: var(--r-strip-top, 0px); z-index: 5; display: flex; align-items: center; gap: 22px; height: 52px; background: var(--rhym-bg); font: 400 14px/1 var(--rhym-sans); }
+.r-strip > b { flex: none; font: 400 19px/1 var(--rhym-serif); }
+.r-strip > div { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; min-width: 0; align-self: stretch; align-items: center; }
+.r-strip > div::-webkit-scrollbar { display: none; }
+.r-strip a { flex: none; padding: 6px 0; color: var(--rhym-label); text-decoration: none; }
+.r-strip a:hover { color: var(--rhym-text); }
+.r-strip a[aria-current] { color: var(--rhym-text); box-shadow: inset 0 -2px 0 var(--rhym-text); }
+.r-strip a:focus-visible { outline: 1px solid var(--rhym-sel); outline-offset: -1px; }
+
+/* How a page opens. */
+.r-head { max-width: 760px; }
+.r-head h1 { margin: 10px 0 18px; font: 400 clamp(40px, 6vw, 76px)/1.02 var(--rhym-serif); letter-spacing: -0.025em; text-wrap: balance; }
+.r-head .r-lede { margin: 0; max-width: 56ch; font: 400 20px/1.5 var(--rhym-sans); color: var(--rhym-label); text-wrap: pretty; }
+.r-head .r-by { margin: 18px 0 0; font: 400 13px/1.6 var(--rhym-mono); color: var(--rhym-label); }
+
+/* Long reading: serif, a narrow column. */
+.r-read { max-width: 660px; font: 400 18px/1.68 var(--rhym-serif); }
+.r-read > * { margin: 0; }
+.r-read > * + * { margin-top: 20px; }
+.r-read h2 { margin-top: 56px; font: 400 30px/1.15 var(--rhym-serif); letter-spacing: -0.015em; }
+.r-read > h2:first-child { margin-top: 0; }
+.r-read h3 { margin-top: 32px; font: 600 16px/1.4 var(--rhym-sans); }
+.r-read li + li { margin-top: 8px; }
+.r-read li::marker { color: var(--rhym-label); }
+.r-read strong { font: 600 0.92em var(--rhym-sans); } /* an underline would read as a link */
+.r-read code { font: 400 0.84em var(--rhym-mono); }
+
+/* A source, opened in place. */
+.r-cite { padding: 0 3px; background: none; border: 0; color: var(--rhym-label); font: 500 12px/1 var(--rhym-mono); vertical-align: super; cursor: pointer; }
+.r-cite:is(:hover, :focus-visible, [aria-expanded="true"]) { background: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; }
+
+/* A figure: its number and name on top for a table, below for a picture. */
+.r-fig { margin: 0; display: grid; gap: 10px; }
+.r-fig > figcaption { font: 400 14px/1.5 var(--rhym-sans); color: var(--rhym-label); }
+.r-fig > figcaption b { margin-right: 1ch; font: 600 11px/1.4 var(--rhym-mono); letter-spacing: var(--rhym-caps-tracking); text-transform: uppercase; }
+
+/* A product or a post in a grid. The name lights up, the picture stays put. */
+.r-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.r-card { display: grid; grid-template-rows: 1fr auto; height: 100%; background: var(--rhym-surface); color: var(--rhym-text); text-decoration: none; }
+.r-card > :first-child { display: grid; place-items: center; min-height: 150px; padding: 18px; }
+.r-card > :last-child { display: grid; grid-template-columns: 1fr auto; gap: 0 2ch; padding: 9px 14px 11px; font: 500 15px/1.45 var(--rhym-sans); }
+.r-card small { grid-column: 1 / -1; font: 400 13.5px/1.45 var(--rhym-sans); }
+.r-card :is(small, .r-value) { color: var(--rhym-label); }
+.r-card:is(:hover, :focus-visible) { outline: none; }
+.r-card:is(:hover, :focus-visible) > :last-child { background: var(--rhym-sel); }
+.r-card:is(:hover, :focus-visible) > :last-child, .r-card:is(:hover, :focus-visible) :is(small, .r-value) { color: var(--rhym-sel-ink); }
+
+/* Buying: what it costs, what you choose, one main button. */
+.r-buy { display: grid; gap: 20px; }
+.r-price { margin: 0; font: 500 32px/1.1 var(--rhym-mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.r-price small { margin-left: 1ch; font: 400 14px var(--rhym-sans); letter-spacing: 0; color: var(--rhym-label); }
+.r-buy fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.r-buy legend { padding: 0 0 6px; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+
+/* A few big readings in a row. From the forgejo landing page. */
+.r-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 16px 28px; margin: 0; }
+.r-stats dt { font: 400 13px/1.5 var(--rhym-sans); color: var(--rhym-label); }
+.r-stats dd { margin: 2px 0 0; font: 500 32px/1.1 var(--rhym-mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* A drafting plate for a render or drawing: fine grid, corner marks. */
+.r-plate { margin: 0; border: var(--rhym-hairline) solid var(--rhym-line-hi); background: var(--rhym-surface); color: var(--rhym-text); }
+.r-plate-field { position: relative; padding: 28px; background: linear-gradient(var(--rhym-line) 1px, transparent 1px) -1px -1px / 28px 28px, linear-gradient(90deg, var(--rhym-line) 1px, transparent 1px) -1px -1px / 28px 28px; }
+.r-plate-field::before, .r-plate-field::after { content: ""; position: absolute; top: 8px; width: 14px; height: 14px; border-top: 2px solid var(--rhym-text); }
+.r-plate-field::before { left: 8px; border-left: 2px solid var(--rhym-text); }
+.r-plate-field::after { right: 8px; border-right: 2px solid var(--rhym-text); }
+.r-plate > figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 2ch; padding: 10px 14px 12px; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-plate > figcaption b { font-weight: 600; }
+.r-plate > figcaption .from { flex-basis: 100%; font: 400 12.5px/1.45 var(--rhym-mono); color: var(--rhym-label); }
+
+/* The bottom of a site. */
+.r-foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 28px; font: 400 14px/1.6 var(--rhym-sans); color: var(--rhym-label); }
+.r-foot ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.r-foot a { color: var(--rhym-text); text-decoration-color: transparent; }
+.r-foot a:hover { text-decoration-color: var(--rhym-sel); }

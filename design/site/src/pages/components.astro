@@ -3,118 +3,113 @@ import Page from "../layouts/Page.astro";
 import Section from "../components/Section.astro";
 import Stage from "../components/Stage.astro";
 ---
-<Page title="Components" lede="Plain classes over the rhym roles. No framework and no script to install. Everything here is live, so press it." src={["design/components/rhym.css"]}>
+<Page title="Core" lede="The parts every page and every console shares. The browser does most of the work, and one small script does the rest. Everything here is live, so press it." src={["design/components/core.css", "design/components/rhym.ts"]}>
   <Section title="Buttons" note="Outlined at rest. The fill arrives when you do, by pointer or by keyboard.">
-    <Stage><div class="inline"><button class="r-btn">Start</button><button class="r-btn">Save a copy</button><button class="r-btn" disabled>Send</button><span class="dim">Send is off because nothing has changed.</span></div></Stage>
+    <Stage><div class="inline"><button class="r-btn">Start</button><button class="r-btn">Save a copy <span class="r-key">Ctrl S</span></button><button class="r-btn" data-quiet>Not now</button><button class="r-btn" disabled>Send</button><span class="dim">Send is off because nothing has changed.</span></div></Stage>
     <Stage cap="Anything you can't undo takes two presses. The first says what will happen; it lets go after four seconds.">
-      <div class="inline"><button class="r-btn" id="arm">Delete</button><span class="dim" id="armed" role="status">Three recordings in this folder.</span></div>
+      <div class="inline"><button class="r-btn" id="arm" data-r="arm" data-arm="Delete 3 recordings">Delete</button><span class="dim" id="armed" role="status">Three recordings in this folder.</span></div>
     </Stage>
     <Stage cap="The main button is orange before you touch it. One per page, so it means something."><button class="r-btn" data-main>Get started</button></Stage>
   </Section>
   <Section title="Choosing" note="On is a filled square. The picked one is inverted. Neither is orange, because orange means here, not on.">
     <Stage>
       <div class="cols" style="--min:180px">
-        <div class="stack" id="toggles"><button class="r-toggle" aria-pressed="true">Slow near people</button><button class="r-toggle" aria-pressed="false">Speak out loud</button><button class="r-toggle" aria-pressed="true">Keep recordings</button></div>
-        <div class="stack"><p id="gl">Grip</p><div class="r-chips" id="chips" role="group" aria-labelledby="gl"><button aria-pressed="false">soft</button><button aria-pressed="true">normal</button><button aria-pressed="false">firm</button></div></div>
-        <label class="stack" for="speed"><span class="split">Speed <output class="r-value" id="speedv">40 %</output></span><input class="r-range" id="speed" type="range" min="5" max="100" value="40" /></label>
+        <div class="stack" id="toggles"><button class="r-toggle" data-r="toggle" aria-pressed="true">Slow near people</button><button class="r-toggle" data-r="toggle" aria-pressed="false">Speak out loud</button><label class="r-check"><input type="checkbox" checked />Keep recordings</label></div>
+        <fieldset class="plain stack"><legend>Grip</legend><div class="r-chips" id="chips"><label><input type="radio" name="grip" />soft</label><label><input type="radio" name="grip" checked />normal</label><label><input type="radio" name="grip" />firm</label></div></fieldset>
+        <label class="stack wide" for="speed"><span class="split">Speed <output class="r-value" id="speedv">40 %</output></span><input class="r-range" id="speed" type="range" min="5" max="100" value="40" /></label>
       </div>
     </Stage>
   </Section>
-  <Section title="Typing" note="The caret is the only orange text there is.">
+  <Section title="Typing" note="A label, the box, and one line that helps. When something is wrong, that line says what to do.">
     <Stage>
       <div class="cols">
-        <label class="r-field"><span>Name this arm</span><input class="r-input" value="left bench" /></label>
-        <label class="r-field"><span>Reach limit, mm</span><input class="r-input" id="reach" inputmode="numeric" value="900" aria-invalid="true" aria-describedby="rh" /><span id="rh" class="bad" role="status">The arm reaches 812 mm. Pick a smaller number.</span></label>
+        <label class="r-field"><span>Name this arm</span><input class="r-input" value="left bench" /><small>Shown on its screen and its label.</small></label>
+        <label class="r-field"><span>Reach limit</span><span class="r-unit"><input class="r-input" id="reach" inputmode="numeric" value="900" aria-invalid="true" aria-describedby="rh" /><span>mm</span></span><small id="rh" role="status">The arm reaches 812 mm. Pick a smaller number.</small></label>
+        <label class="r-field"><span>Where it lives</span><span class="r-select"><select class="r-input"><option>Shop, by the window</option><option>Kitchen</option><option>In its box</option></select></span></label>
+        <label class="r-field"><span>Anything we should know</span><textarea class="r-input" placeholder="It squeaks when it's cold"></textarea></label>
       </div>
     </Stage>
   </Section>
-  <Section title="Windows and rows" note="The title sits in the edge. The current row is a solid block; try the arrow keys.">
+  <Section title="Menus" note="Arrow keys walk it, Escape closes it, and focus goes back where it came from.">
+    <Stage cap="An outline lifts it off the page. No shadow. Delete asks twice here too.">
+      <div class="inline">
+        <button class="r-btn" id="mb" popovertarget="mm" aria-haspopup="menu" aria-expanded="false">Recording <span aria-hidden="true">↓</span></button>
+        <span class="dim" id="mo" role="status">Pick something.</span>
+        <div class="r-pop" id="mm" popover data-r="menu" role="menu" aria-labelledby="mb">
+          <button class="r-item" role="menuitem">Play</button><button class="r-item" role="menuitem">Play slowly</button><button class="r-item" role="menuitem">Make a copy</button><button class="r-item" role="menuitem" disabled>Share</button><button class="r-item" role="menuitem" data-r="arm" data-arm="Delete for good">Delete</button>
+        </div>
+      </div>
+    </Stage>
+  </Section>
+  <Section title="Dialogs" note="For pages, when an answer is needed before going on. A console never opens one, because it would cover Stop.">
     <Stage>
-      <div class="r-window list" id="rows">
-        <p class="r-caps">Recordings</p>
-        {[["pick up the cup", "0:42"], ["turn the page", "1:07"], ["fold the towel", "3:18"], ["wipe the table", "2:30"]].map(([n, t], i) => <button class="r-row" aria-current={i === 1 ? "true" : undefined} tabindex={i === 1 ? 0 : -1}><span>{n}</span><span /><span>{t}</span></button>)}
-      </div>
+      <div class="inline"><button class="r-btn" data-dialog="dlg">Rename this arm</button><span class="dim" id="dn">It is called left bench.</span></div>
+      <dialog class="r-dialog" id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">What should we call it?</h2><p>The name shows up on its screen and in the app.</p><label class="r-field"><span>Name</span><input class="r-input" id="di" value="left bench" required maxlength="24" /></label><footer><button class="r-btn" type="button" data-quiet data-close>Cancel</button><button class="r-btn" value="ok">Rename</button></footer></form></dialog>
     </Stage>
   </Section>
-  <Section title="Panels and readings" note="A window is for working in. A panel is for looking things up, so its title is an inverted bar.">
-    <Stage cap="Example values.">
-      <div class="cols">
-        <section class="r-panel"><header><span>Size and mass</span></header><dl><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Mass</dt><dd>11.6<small>kg</small></dd></div><div><dt>Payload</dt><dd>5.0<small>kg</small></dd></div></dl></section>
-        <section class="r-panel"><header><span>Connections</span></header><dl><div><dt>Data</dt><dd><span class="r-tag">CAN</span> <span class="r-tag">USB</span></dd></div><div><dt>Supply</dt><dd>48<small>V</small></dd></div><div><dt>Light</dt><dd>1</dd></div></dl></section>
-      </div>
+  <Section title="Tabs and more" note="Tabs for different views of one thing. Folds for questions most people won't have.">
+    <Stage>
+      <div class="r-tabs" role="tablist" aria-label="About the arm" data-r="tabs"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Overview</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Wiring</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">History</button></div>
+      <div class="panes"><p id="p1" role="tabpanel" aria-labelledby="t1">Six joints and one light.</p><p id="p2" role="tabpanel" aria-labelledby="t2" hidden>One cable carries power and data.</p><p id="p3" role="tabpanel" aria-labelledby="t3" hidden>Nothing has gone wrong yet.</p></div>
     </Stage>
-    <Stage cap="Example values."><dl class="r-stats"><div><dt>Moves, today</dt><dd>1,204</dd></div><div><dt>Hours awake</dt><dd>9.5</dd></div><div><dt>Hottest joint</dt><dd>61<small>°C</small></dd></div></dl></Stage>
+    <Stage><details class="r-more"><summary>Can it work next to a person?</summary><p>It slows down when someone is close, and stops if they touch it.</p></details><details class="r-more"><summary>What if the power goes out?</summary><p>The brakes close, so it holds still.</p></details></Stage>
+  </Section>
+  <Section title="Tips and tags" note="A tip adds a detail. If someone needs it to go on, it belongs on the page instead.">
+    <Stage><div class="inline"><span class="r-tipped"><button class="r-btn" aria-describedby="tip1">Home</button><span class="r-tip" role="tooltip" id="tip1">Folds the arm over its base</span></span><span class="r-tag">CAN</span><span class="r-tag">USB</span><span class="r-key">Ctrl K</span></div></Stage>
   </Section>
   <Section title="Status" note="A word, always. Color joins in only when something isn't fine.">
     <Stage><div class="inline"><span class="r-status" data-s="ok">ready</span><span class="r-status" data-s="info">updating</span><span class="r-status" data-s="warn">needs a look</span><span class="r-status" data-s="fault">failed</span></div></Stage>
-    <Stage>
-      <div class="r-fault">
-        <p class="r-caps">Fault</p>
-        <p>Joint 4 lost its encoder, so the arm stopped where it was.</p>
-        <p><button class="r-btn">Restart joint 4</button></p>
-      </div>
-    </Stage>
-    <Stage cap="A toast says one thing that already happened. It never covers a fault."><div class="toasts"><button class="r-btn" id="tb">Save</button><div class="r-toast" id="toast" role="status" hidden>Saved to this computer</div></div></Stage>
+    <Stage cap="A toast says one thing that already happened. It never covers a fault."><button class="r-btn" id="tb">Save</button></Stage>
   </Section>
-  <Section title="Waiting" note="Count when you can. Glide when you can't.">
-    <Stage><div class="stack"><p>Copying 14 of 20 recordings</p><p class="cells" aria-hidden="true"><b>██████████████</b>░░░░░░</p></div></Stage>
+  <Section title="Waiting" note="Count when you can. Glide when you can't. Never draw fake rows.">
+    <Stage><label class="stack wide"><span>Copying 14 of 20 recordings</span><progress class="r-progress" max="20" value="14">14 of 20</progress></label></Stage>
     <Stage cap="When someone asks for no motion, the light rests in the middle."><div class="r-loader" role="progressbar" aria-label="Loading"></div></Stage>
+    <Stage cap="An empty list says so, and offers the first step."><div class="r-empty"><p>No recordings yet. Move the arm by hand and it will remember.</p><button class="r-btn">Record the first one</button></div></Stage>
   </Section>
-  <Section title="Tables" note="Words left, numbers right. One line under the heads; space does the rest.">
-    <Stage cap="Example values."><div class="scroll"><table class="r-table"><thead><tr><th>Joint</th><th>State</th><th data-num>Angle</th><th data-num>Heat</th></tr></thead><tbody>
+  <Section title="Tables" note="Words left, numbers right. Press a heading to sort. One line under the heads; space does the rest.">
+    <Stage cap="Example values."><div class="scroll"><table class="r-table" data-r="sort" id="tbl"><thead><tr><th aria-sort="ascending"><button>Joint</button></th><th>State</th><th data-num><button>Angle</button></th><th data-num><button>Heat</button></th></tr></thead><tbody>
       <tr><td>J1 base</td><td>ready</td><td data-num>0.0°</td><td data-num>31 °C</td></tr>
       <tr><td>J2 shoulder</td><td>ready</td><td data-num>42.5°</td><td data-num>38 °C</td></tr>
       <tr><td>J4 wrist</td><td><span class="r-status" data-s="warn">warm</span></td><td data-num>−18.0°</td><td data-num>61 °C</td></tr>
     </tbody></table></div></Stage>
   </Section>
-  <Section title="Use them" note="Three stylesheets, in this order.">
+  <Section title="Use them" note="Works in any page. React gets four small wrappers, for when it has to own the state.">
     <Stage><pre class="use">{`@import "design/dist/rhym.css";
 @import "design/dist/pilot-light.css";
-@import "design/components/rhym.css";
+@import "design/components/core.css";
+@import "design/components/page.css";     /* or console.css */
 
-<button class="r-btn">Start</button>`}</pre></Stage>
+import { rhym } from "design/components/rhym";
+rhym();
+
+<button class="r-btn" data-r="arm" data-arm="Delete 3 recordings">Delete</button>`}</pre></Stage>
+    <Stage><pre class="use">{`import { ArmButton, Toggle, Chips, Dialog } from "design/components";
+
+<ArmButton arm="Delete 3 recordings" onConfirm={remove}>Delete</ArmButton>`}</pre></Stage>
   </Section>
 </Page>
 <script>
+  import { toast } from "../../../components/rhym";
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const arm = $("arm"), armed = $("armed"); let t = 0;
-  const rest = (msg: string) => { arm.removeAttribute("data-armed"); arm.textContent = "Delete"; armed.textContent = msg; };
-  arm.addEventListener("click", () => {
-    clearTimeout(t);
-    if (arm.hasAttribute("data-armed")) return rest("Deleted. (Not really.)");
-    arm.setAttribute("data-armed", ""); arm.textContent = "Delete 3 recordings"; armed.textContent = "Press again to delete them for good.";
-    t = window.setTimeout(() => rest("Three recordings in this folder."), 4000);
-  });
-  $("toggles").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"))));
-  const chips = [...$("chips").querySelectorAll("button")];
-  chips.forEach((b) => b.addEventListener("click", () => chips.forEach((x) => x.setAttribute("aria-pressed", String(x === b)))));
+  const arm = $("arm"), armed = $("armed");
+  arm.addEventListener("rhym:change", (e) => { if ((e as CustomEvent).detail.armed) armed.textContent = "Press again to delete them for good."; else if (!/^Deleted/.test(armed.textContent!)) armed.textContent = "Three recordings in this folder."; });
+  arm.addEventListener("click", () => (armed.textContent = "Deleted. (Not really.)"));
   $("speed").addEventListener("input", (e) => ($("speedv").textContent = `${(e.target as HTMLInputElement).value} %`));
   const reach = $<HTMLInputElement>("reach");
   reach.addEventListener("input", () => {
     const n = Number(reach.value), ok = reach.value.trim() !== "" && n > 0 && n <= 812;
-    reach.setAttribute("aria-invalid", String(!ok)); $("rh").classList.toggle("bad", !ok);
+    reach.setAttribute("aria-invalid", String(!ok));
     $("rh").textContent = ok ? "Within reach." : n > 812 ? "The arm reaches 812 mm. Pick a smaller number." : "Type a number from 1 to 812.";
   });
-  const rows = [...$("rows").querySelectorAll<HTMLButtonElement>(".r-row")];
-  const pick = (i: number) => rows.forEach((r, j) => { r.toggleAttribute("aria-current", j === i); if (j === i) r.setAttribute("aria-current", "true"); r.tabIndex = j === i ? 0 : -1; });
-  rows.forEach((r, i) => {
-    r.addEventListener("click", () => pick(i));
-    r.addEventListener("keydown", (e) => {
-      const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!d) return;
-      e.preventDefault(); const n = Math.min(rows.length - 1, Math.max(0, i + d)); pick(n); rows[n].focus();
-    });
-  });
-  let tt = 0;
-  $("tb").addEventListener("click", () => { clearTimeout(tt); $("toast").hidden = false; tt = window.setTimeout(() => ($("toast").hidden = true), 3000); });
+  $("mm").addEventListener("click", (e) => { const b = (e.target as Element).closest(".r-item"); if (b) $("mo").textContent = `You picked “${b.textContent}”.`; });
+  const dlg = $<HTMLDialogElement>("dlg");
+  dlg.addEventListener("close", () => { if (dlg.returnValue === "ok") $("dn").textContent = `It is called ${$<HTMLInputElement>("di").value}.`; dlg.returnValue = ""; });
+  $("tb").addEventListener("click", () => toast("Saved to this computer"));
 </script>
 <style>
-  .stack { display: grid; gap: 10px; justify-items: start; align-content: start; } label.stack { justify-items: stretch; }
+  .stack { display: grid; gap: 10px; justify-items: start; align-content: start; } .stack.wide { justify-items: stretch; }
+  .plain { margin: 0; padding: 0; border: 0; min-width: 0; } .plain legend { padding: 0 0 10px; }
   .split { display: flex; justify-content: space-between; }
-  .bad { color: var(--rhym-fault); } .r-field > span:last-child { font-size: 14px; min-height: 1.6em; } .r-field > span:last-child:not(.bad) { color: var(--rhym-label); } .r-field > span:first-child { min-height: 0; } .r-field { align-content: start; }
-  .list { max-width: 460px; } .r-fault { max-width: 520px; }
-  .toasts { display: flex; gap: 20px; align-items: center; min-height: 48px; } .toasts .r-toast { animation: in var(--rhym-dur-overlay) var(--rhym-ease); }
-  @keyframes in { from { opacity: 0; transform: translateX(4px); } }
-  .cells { font: 400 18px/1 var(--rhym-mono); color: var(--rhym-line-hi); overflow: hidden; } .cells b { font-weight: 400; color: var(--rhym-text); }
+  .panes { padding-top: 14px; min-height: 3em; }
   .use { font: 400 14px/1.6 var(--rhym-mono); overflow-x: auto; }
-  @media (prefers-reduced-motion: reduce) { .toasts .r-toast { animation: none; } }
 </style>

@@ -1,0 +1,29 @@
+---
+import Page from "../../layouts/Page.astro";
+const screens = [
+  ["shop", "A thing to buy", "Core and the page set. The arm, its price and its numbers are examples."],
+  ["article", "A thing to read", "Core and the page set. The words and numbers are from “Seeing Is Measuring”."],
+  ["console", "A thing to run", "Core and the console set. The arm is simulated, so you can't break it. Press a joint, then use the arrow keys."],
+];
+---
+<Page title="Three screens" lede="A part only gets into rhym if one of these needs it. They're real pages, so use them." src={["design/site/src/pages/screens/"]}>
+  <div class="r-chips w" id="w" data-r="one" role="group" aria-label="Width"><button data-value="390" aria-pressed="false">phone</button><button data-value="768" aria-pressed="false">tablet</button><button data-value="" aria-pressed="true">as wide as fits</button></div>
+  {screens.map(([k, t, n]) => (
+    <section class="one">
+      <header><h2>{t}</h2><p class="dim">{n}</p><a href={`/screens/${k}`}>Open it on its own</a></header>
+      <iframe src={`/screens/${k}/`} title={t} loading="lazy" />
+    </section>
+  ))}
+</Page>
+<script>
+  document.getElementById("w")!.addEventListener("rhym:change", (e) => {
+    const v = (e as CustomEvent).detail.value;
+    document.querySelectorAll("iframe").forEach((f) => (f.style.width = v ? `${v}px` : ""));
+  });
+</script>
+<style>
+  .w { margin-bottom: 40px; }
+  .one { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-bottom: 72px; } .one h2 { font: 400 26px/1.15 var(--rhym-serif); letter-spacing: -0.015em; }
+  .one header { display: grid; gap: 4px; justify-items: start; font-size: 15px; }
+  iframe { width: 100%; max-width: 100%; height: 780px; border: 1px solid var(--rhym-line-hi); background: var(--rhym-bg); }
+</style>

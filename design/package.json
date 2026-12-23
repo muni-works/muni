@@ -10,6 +10,11 @@
     "check": "tsx build/check.ts"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0"
   }

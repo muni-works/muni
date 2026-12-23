@@ -25,7 +25,7 @@ All values are in `tokens/foundation.ts`. Run `npm run check` to verify every th
 | | |
 |---|---|
 | **Flame** | One orange, `#ff6600`. On light backgrounds it darkens to `#d45500` so it clears 3:1. Pressed, caret and high-contrast shades are computed from the same token and are not separate brand colors. Black ink on it (7.15:1 on dark, 5.10:1 on light). Orange text exists only as the caret of the focused input. |
-| **Themes** | **dark** (default): bg `#0b0907`, surface `#15110d`, raised `#1e1813`, line `#2a2119`, line-hi `#4a3a2a`, text `#e8e1d2`, label `#a08d70`. **light** (paper): bg `#f3eee4`, text `#1a140e`. **hc**: pure black, 2px edges. |
+| **Themes** | **dark** (default): bg `#0b0907`, surface `#15110d`, raised `#1e1813`, line `#2a2119`, line-hi `#4a3a2a`, edge `#8c7d69`, text `#e8e1d2`, label `#a08d70`. **light** (paper): bg `#f3eee4`, text `#1a140e`. **hc**: pure black, 2px edges. `line-hi` outlines containers; `edge` outlines anything you can press or type in, and passes 3:1 everywhere. |
 | **Status** | ok `#4fd88a`, warn `#e9c84a`, fault `#ff5a4a`, info `#4cc8e0` (dark). Each means exactly one thing. There is one alert red: `#ff5a4a` on dark, `#c42020` on light, where the bright one is only 2.67:1. The other light and hc values are in the tokens. |
 | **Idle** | One warm gray for a light that is off duty. `#6b5a44`, or `#8a7a64` on light. |
 | **Families** | Neon is identity, never status, in print too: make `#39ff14`, world `#00f0ff`, body `#ff2052`, power `#ffd400`, mind (the flame), silicon (label). Products: tang `#ffd400`, vcad `#ff2052`, phyz `#00f0ff`, frog `#39ff14`, ribt `#b388ff`. |
@@ -42,8 +42,8 @@ Each medium has a spec, and where there's a machine format, a build output.
 | medium | spec | outputs (`npm run build`) |
 |---|---|---|
 | Identity: logo, wordmark, lockups, icons | [media/identity.md](media/identity.md) | `assets/logos/` |
-| Web: muni.works, the shop, posts, OG cards | [media/web.md](media/web.md) | `dist/rhym.css`, `dist/pilot-light.css` (`npm run sync:web` copies it to `web/src/styles/`) |
-| GUI: product UI, apps, consoles, data viz | [media/gui.md](media/gui.md) | `dist/rhym.css`, `dist/tokens.json`, `components/` |
+| Web: muni.works, the shop, posts, OG cards | [media/web.md](media/web.md) | `dist/rhym.css`, `dist/rhym.js`, `components/page.css`, `dist/pilot-light.css` (`npm run sync:web` copies it to `web/src/styles/`) |
+| GUI: product UI, apps, consoles, data viz | [media/gui.md](media/gui.md) | `dist/rhym.css`, `dist/tokens.json`, `components/console.css` |
 | Print: papers, datasheets, manuals, cards | [media/print.md](media/print.md) | `dist/rhym.typ` |
 | Text: voice, copy, naming, plain text, CLI, TUI | [media/text.md](media/text.md) | `dist/terminal/*` (ghostty, alacritty, kitty, Xresources, ansi.json) |
 | PCB: silk, mask, labels, board art | [media/pcb.md](media/pcb.md) | `dist/pcb/*` |

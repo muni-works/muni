@@ -1,0 +1,204 @@
+/* rhym core: what every surface shares.
+   Needs dist/rhym.css. Behaviors marked data-r need rhym.ts (or dist/rhym.js).
+   Rules: design/media/gui.md and design/media/web.md. */
+
+/* These classes set display, which would otherwise beat the hidden attribute. */
+[class^="r-"][hidden], [class*=" r-"][hidden] { display: none !important; }
+
+.r-caps {
+  font: 600 var(--rhym-text-label) / 1.4 var(--rhym-mono);
+  letter-spacing: var(--rhym-caps-tracking);
+  text-transform: uppercase;
+  color: var(--rhym-label);
+}
+.r-value { font-family: var(--rhym-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Button: outlined at rest, filled only when it is where you are. */
+.r-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 1ch;
+  min-height: 32px; padding: 0 14px;
+  font: 500 var(--rhym-text-body) / 1 var(--rhym-sans);
+  color: var(--rhym-text); background: transparent;
+  border: var(--rhym-hairline) solid var(--rhym-edge); border-radius: 0;
+  cursor: pointer; text-decoration: none;
+}
+.r-btn:hover, .r-btn:focus-visible { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease); }
+.r-btn:active { background: var(--rhym-sel-press); border-color: var(--rhym-sel-press); }
+.r-btn:disabled { color: var(--rhym-faint); border-color: var(--rhym-line); background: transparent; cursor: not-allowed; }
+/* The main button: orange at rest, one per page. */
+.r-btn[data-main] { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); }
+.r-btn[data-armed] { background: transparent; border-color: var(--rhym-fault); color: var(--rhym-fault); }
+@media (pointer: coarse) { .r-btn { min-height: 48px; } }
+
+/* On/off is a filled or empty square. Never a sliding switch, never orange. */
+.r-toggle { display: inline-flex; align-items: center; gap: 1ch; padding: 4px 6px; background: none; border: 0; color: var(--rhym-text); font: 400 var(--rhym-text-body) var(--rhym-sans); cursor: pointer; }
+.r-toggle::before { content: "□"; font-family: var(--rhym-mono); color: var(--rhym-label); }
+.r-toggle[aria-pressed="true"]::before, .r-toggle[aria-checked="true"]::before { content: "■"; color: var(--rhym-text); }
+.r-toggle:focus-visible { outline: 0; background: var(--rhym-sel); color: var(--rhym-sel-ink); }
+.r-toggle:focus-visible::before { color: inherit !important; }
+
+/* One of a few: the chosen one is an inverted block. */
+.r-chips { display: inline-flex; flex-wrap: wrap; border: var(--rhym-hairline) solid var(--rhym-edge); }
+.r-chips :is(button, label) { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; background: none; border: 0; color: var(--rhym-label); font: 500 13px var(--rhym-mono); cursor: pointer; }
+.r-chips > * + * { border-left: var(--rhym-hairline) solid var(--rhym-line); }
+.r-chips :is(button, label):hover { color: var(--rhym-text); }
+.r-chips :is(button[aria-pressed="true"], label:has(:checked)) { background: var(--rhym-text); color: var(--rhym-bg); }
+.r-chips :is(button:focus-visible, label:has(:focus-visible)) { outline: 2px solid var(--rhym-sel); outline-offset: -2px; }
+.r-chips input { position: absolute; opacity: 0; pointer-events: none; }
+@media (pointer: coarse) { .r-chips :is(button, label) { min-height: 48px; } }
+
+.r-field { display: grid; gap: 6px; }
+.r-input { height: 32px; padding: 0 10px; background: var(--rhym-raised); color: var(--rhym-text); caret-color: var(--rhym-caret); border: var(--rhym-hairline) solid var(--rhym-edge); border-radius: 0; font: 500 var(--rhym-text-value) var(--rhym-mono); }
+.r-input:focus { outline: none; border-color: var(--rhym-sel); }
+.r-input[aria-invalid="true"] { border-color: var(--rhym-fault); }
+
+.r-range { appearance: none; width: 100%; height: 24px; background: linear-gradient(var(--rhym-edge), var(--rhym-edge)) center / 100% 1px no-repeat; cursor: pointer; }
+.r-range::-webkit-slider-thumb { appearance: none; width: 9px; height: 20px; background: var(--rhym-text); border: 0; border-radius: 0; }
+.r-range::-moz-range-thumb { width: 9px; height: 20px; background: var(--rhym-text); border: 0; border-radius: 0; }
+.r-range:focus-visible { outline: none; }
+.r-range:focus-visible::-webkit-slider-thumb { background: var(--rhym-sel); }
+.r-range:focus-visible::-moz-range-thumb { background: var(--rhym-sel); }
+
+/* A panel: facts to look up, under an inverted bar. From kinepedia. */
+.r-panel { border: var(--rhym-hairline) solid var(--rhym-line-hi); background: var(--rhym-surface); color: var(--rhym-text); }
+.r-panel > header { display: flex; justify-content: space-between; gap: 2ch; padding: 0 12px; background: var(--rhym-text); color: var(--rhym-bg); font: 500 13px/28px var(--rhym-mono); }
+.r-panel > dl { margin: 0; padding: 6px 12px; }
+.r-panel > dl > div { display: flex; justify-content: space-between; gap: 2ch; padding: 4px 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-panel dd { margin: 0; font-family: var(--rhym-mono); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.r-panel dd small, .r-stats dd small { margin-left: 0.6ch; font-size: 0.8em; font-weight: 400; color: var(--rhym-label); }
+
+/* A tag: a short fact in a hairline box. Never a pill. */
+.r-tag { display: inline-block; padding: 0 6px; border: var(--rhym-hairline) solid var(--rhym-line-hi); font: 500 12px/18px var(--rhym-mono); color: var(--rhym-label); white-space: nowrap; }
+
+/* Status: a word, always. Color only when it is not fine. */
+.r-status { display: inline-flex; align-items: center; gap: 1ch; font: 500 13px var(--rhym-mono); }
+.r-status[data-s="ok"] { color: var(--rhym-text); }
+.r-status[data-s="warn"] { color: var(--rhym-warn); }
+.r-status[data-s="fault"] { color: var(--rhym-fault); }
+.r-status[data-s="info"] { color: var(--rhym-info); }
+
+.r-toast { padding: 10px 14px; background: var(--rhym-raised); border: var(--rhym-hairline) solid var(--rhym-line-hi); color: var(--rhym-text); font: 400 var(--rhym-text-body) var(--rhym-sans); }
+
+.r-table { width: 100%; border-collapse: collapse; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-table th { padding: 6px 16px 6px 0; text-align: left; font: 600 var(--rhym-text-label) / 1.4 var(--rhym-mono); letter-spacing: var(--rhym-caps-tracking); text-transform: uppercase; color: var(--rhym-label); }
+/* Space separates the rows. One line under the heads is enough. */
+.r-table thead th { border-bottom: var(--rhym-hairline) solid var(--rhym-line-hi); }
+.r-table td { padding: 6px 16px 6px 0; vertical-align: top; }
+.r-table tbody tr:first-child td { padding-top: 12px; }
+.r-table [data-num] { text-align: right; font-family: var(--rhym-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Loader: a light gliding along a hairline. With motion off it rests in the middle. */
+.r-loader { position: relative; height: 1px; background: var(--rhym-line-hi); overflow: hidden; }
+.r-loader::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 25%; background: var(--rhym-sel); animation: r-glide var(--pilot-breath) ease-in-out infinite alternate; }
+@keyframes r-glide { from { transform: translateX(0); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .r-loader::after { animation: none; transform: translateX(150%); } }
+
+/* A button with no box, for the second choice next to a real one. */
+.r-btn[data-quiet] { border-color: transparent; color: var(--rhym-label); }
+.r-btn[data-quiet]:is(:hover, :focus-visible) { color: var(--rhym-sel-ink); }
+.r-btn[data-wide] { width: 100%; }
+
+/* The key that does the same thing. */
+.r-key { display: inline-block; padding: 0 5px; border: var(--rhym-hairline) solid currentColor; font: 500 11px/16px var(--rhym-mono); color: var(--rhym-label); white-space: nowrap; }
+.r-btn .r-key { color: inherit; }
+@media (pointer: coarse) { .r-btn .r-key { display: none; } }
+
+/* Field: a label, the control, one line of help or what went wrong. */
+.r-field { align-content: start; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-field > small { font-size: 13px; line-height: 1.45; min-height: 1.45em; color: var(--rhym-label); }
+.r-field:has([aria-invalid="true"]) > small { color: var(--rhym-fault); }
+.r-input { width: 100%; min-width: 0; }
+.r-input::placeholder { color: var(--rhym-label); opacity: 1; }
+.r-input:disabled { color: var(--rhym-faint); border-color: var(--rhym-line); }
+textarea.r-input { height: auto; min-height: 84px; padding: 8px 10px; line-height: 1.5; resize: vertical; }
+/* A number and its unit share one box. */
+.r-unit { position: relative; display: block; }
+.r-unit > .r-input { padding-right: 6ch; }
+.r-unit > span { position: absolute; right: 10px; top: 0; font: 400 13px/32px var(--rhym-mono); color: var(--rhym-label); pointer-events: none; }
+.r-select { position: relative; display: block; }
+.r-select > select { appearance: none; width: 100%; padding-right: 30px; cursor: pointer; }
+.r-select::after { content: "↓"; position: absolute; right: 10px; top: 0; font: 400 14px/32px var(--rhym-mono); color: var(--rhym-label); pointer-events: none; }
+.r-select option { background: var(--rhym-surface); color: var(--rhym-text); }
+@media (pointer: coarse) { .r-input { height: 48px; font-size: 16px; } .r-unit > span, .r-select::after { line-height: 48px; } }
+
+/* A checkbox is the same square as a toggle. For one of a few, use chips. */
+.r-check { display: inline-flex; align-items: baseline; gap: 1ch; padding: 4px 6px; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); cursor: pointer; }
+.r-check > input { appearance: none; margin: 0; font: inherit; cursor: inherit; }
+.r-check > input::before { content: "□"; font-family: var(--rhym-mono); color: var(--rhym-label); }
+.r-check > input:checked::before { content: "■"; color: var(--rhym-text); }
+.r-check > input:focus-visible { outline: none; }
+.r-check:has(:focus-visible) { background: var(--rhym-sel); color: var(--rhym-sel-ink); }
+.r-check > input:focus-visible::before { color: var(--rhym-sel-ink); }
+.r-check:has(:disabled) { color: var(--rhym-faint); cursor: not-allowed; }
+@media (pointer: coarse) { .r-check, .r-toggle { min-height: 48px; align-items: center; } }
+
+/* Tabs: the open one is underlined in ink. */
+.r-tabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+.r-tabs [role="tab"] { flex: none; min-height: 34px; padding: 0; background: none; border: 0; color: var(--rhym-label); font: 400 var(--rhym-text-body) var(--rhym-sans); cursor: pointer; }
+.r-tabs [role="tab"]:hover { color: var(--rhym-text); }
+.r-tabs [role="tab"][aria-selected="true"] { color: var(--rhym-text); box-shadow: inset 0 -2px 0 var(--rhym-text); }
+.r-tabs [role="tab"]:focus-visible { outline: 1px solid var(--rhym-sel); outline-offset: -1px; }
+@media (pointer: coarse) { .r-tabs [role="tab"] { min-height: 48px; } }
+
+/* More: a question that opens into its answer. */
+.r-more > summary { display: flex; gap: 1.5ch; padding: 8px 0; list-style: none; cursor: pointer; font: 500 15px/1.5 var(--rhym-sans); }
+.r-more > summary::-webkit-details-marker { display: none; }
+.r-more > summary::before { content: "›"; width: 1ch; font-family: var(--rhym-mono); color: var(--rhym-label); }
+.r-more[open] > summary::before { content: "↓"; }
+.r-more > summary:focus-visible { outline: 1px solid var(--rhym-sel); outline-offset: 2px; }
+.r-more > :not(summary) { margin: 0; padding: 0 0 12px 2.5ch; color: var(--rhym-label); }
+
+/* Menu and other small overlays: native popovers, lifted by an outline, not a shadow. */
+.r-pop { position: fixed; inset: auto; margin: 0; min-width: 200px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; padding: 4px 0; background: var(--rhym-surface); color: var(--rhym-text); border: var(--rhym-hairline) solid var(--rhym-edge); font: 400 var(--rhym-text-body) / 1.5 var(--rhym-sans); }
+.r-pop[data-text] { padding: 12px 14px; max-width: min(360px, calc(100vw - 16px)); }
+.r-item { display: flex; justify-content: space-between; align-items: center; gap: 3ch; width: 100%; min-height: 30px; padding: 0 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.r-item:is(:hover, :focus-visible, [data-active]) { background: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; }
+.r-item:is(:hover, :focus-visible, [data-active]) .r-key { color: inherit; }
+.r-item[data-armed] { color: var(--rhym-fault); background: transparent; box-shadow: inset 2px 0 0 var(--rhym-fault); }
+.r-item:disabled { color: var(--rhym-faint); background: none; cursor: not-allowed; }
+@media (pointer: coarse) { .r-item { min-height: 48px; } }
+
+/* Dialog: for a page. A console never opens one (see console.css). */
+.r-dialog { width: min(480px, calc(100vw - 32px)); padding: 26px 22px 20px; background: var(--rhym-surface); color: var(--rhym-text); border: var(--rhym-hairline) solid var(--rhym-edge); font: 400 15px/1.55 var(--rhym-sans); }
+.r-dialog::backdrop { background: var(--rhym-scrim); }
+.r-dialog h2 { margin: 0 0 10px; font: 400 26px/1.15 var(--rhym-serif); letter-spacing: -0.015em; }
+.r-dialog p { margin: 0 0 14px; }
+.r-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+/* Tip: a few words on hover or focus. Never the only place something is said. */
+.r-tipped { position: relative; display: inline-flex; }
+.r-tip { position: absolute; z-index: 7; left: 0; bottom: calc(100% + 6px); width: max-content; max-width: 240px; padding: 4px 8px; background: var(--rhym-text); color: var(--rhym-bg); font: 400 13px/1.4 var(--rhym-sans); visibility: hidden; }
+.r-tipped:is(:hover, :focus-within):not([data-hush]) > .r-tip { visibility: visible; }
+
+/* Nothing here yet: say so, and say what to do. Never fake rows. */
+.r-empty { display: grid; justify-items: start; gap: 12px; padding: 20px 12px; font: 400 var(--rhym-text-body) / 1.5 var(--rhym-sans); color: var(--rhym-label); }
+.r-empty p { margin: 0; max-width: 44ch; }
+
+/* Progress you can count: twenty cells. */
+.r-progress { appearance: none; display: block; width: 100%; height: 12px; border: 0; background: var(--rhym-line); -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); mask: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); }
+.r-progress::-webkit-progress-bar { background: var(--rhym-line); }
+.r-progress::-webkit-progress-value { background: var(--rhym-text); }
+.r-progress::-moz-progress-bar { background: var(--rhym-text); }
+
+/* Sorting: the heading is the button, the arrow says which way. */
+.r-table th > button { padding: 0; background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.r-table th > button::after { content: " ↑"; visibility: hidden; }
+.r-table th[aria-sort] > button { color: var(--rhym-text); }
+.r-table th[aria-sort] > button::after { visibility: visible; }
+.r-table th[aria-sort="descending"] > button::after { content: " ↓"; }
+.r-table th > button:focus-visible { outline: 1px solid var(--rhym-sel); outline-offset: 2px; }
+/* On a number column the arrow goes in front, so the heading still lines up. */
+.r-table th[data-num] > button::after { content: none; }
+.r-table th[data-num] > button::before { content: "↑ "; visibility: hidden; }
+.r-table th[data-num][aria-sort] > button::before { visibility: visible; }
+.r-table th[data-num][aria-sort="descending"] > button::before { content: "↓ "; }
+.r-table :is(th, td)[data-num]:last-child { padding-right: 0; }
+
+/* Toasts stack in the bottom corner. The script makes the tray. */
+.r-tray { position: fixed; right: 16px; bottom: 16px; z-index: 8; display: grid; justify-items: end; gap: 8px; max-width: calc(100vw - 32px); pointer-events: none; }
+.r-tray > .r-toast { pointer-events: auto; animation: r-in var(--rhym-dur-toast) var(--rhym-ease); }
+@keyframes r-in { from { opacity: 0; transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .r-tray > .r-toast { animation: none; } }
+
+/* For screen readers only. */
+.r-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

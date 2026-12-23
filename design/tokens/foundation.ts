@@ -52,6 +52,7 @@ export const themes = {
     raised: "#1e1813", // pressed rows, inputs
     line: "#2a2119", // hairlines (non-text)
     "line-hi": "#4a3a2a", // box outlines (non-text)
+    edge: "#8c7d69", // the outline of anything you can press or type in (≥ 3:1)
     text: "#e8e1d2",
     label: "#a08d70", // dim labels, still AA
     faint: "#6b5a44", // disabled glyphs, and the idle light
@@ -71,6 +72,7 @@ export const themes = {
     raised: "#e9e2d5",
     line: "#d9cfbf",
     "line-hi": "#8a7a64",
+    edge: "#857560",
     text: "#1a140e",
     label: "#655644",
     faint: "#8a7a64",
@@ -90,6 +92,7 @@ export const themes = {
     raised: "#1a1a1a",
     line: "#a0805e",
     "line-hi": "#e8e1d2",
+    edge: "#e8e1d2",
     text: "#ffffff",
     label: "#ece5d8",
     faint: "#a0805e",

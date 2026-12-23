@@ -23,7 +23,7 @@ Themes: dark is the default. Light follows `prefers-color-scheme` unless the pag
 
   Links are text-colored with an underline. Hover can tint the underline orange. Buttons are outlined and get the `sel` fill on hover or focus, as in the shop's title strip. One main button per page may be orange at rest.
 - **Type.** Page and section titles are Plex Serif 400, tightly tracked (−0.02em), as on kinepedia. Body is Plex Sans 14–16px at 1.6 leading. Values, prices, specs and code are Plex Mono 500 with tabular figures. Section labels are tracked caps: mono 600, +0.12em, 11px, in `label`. Sentence case everywhere else.
-- **Surfaces.** `bg`, then `surface` for cards and menus, then `raised` for inputs and pressed rows. Hairlines are `line`. Outlines that must be seen are `line-hi`, though in dark mode use `#8c7d69` for any outline that must pass 3:1 (as the shop does). No shadows, menus included: `raised` and an outline lift them.
+- **Surfaces.** `bg`, then `surface` for cards and menus, then `raised` for inputs and pressed rows. Hairlines are `line`. Containers are outlined in `line-hi`. Buttons, inputs and menus are outlined in `edge`, which passes 3:1. No shadows, menus included: `raised` and an outline lift them.
 - **Sticky headers.** The page's "on this page" strip stays at the top and marks the current section in ink, since the nav holds the one flame. Beside a wide column, section titles stick too. Neither animates.
 - **Radius 0,** except the round pilot light. No pills and no rounded buttons. The shop enforces `* { border-radius: 0 !important }`. That leaves the nav dot round, because `*` does not match `::before`, but it would square a `.pilot-light` element: exempt that class if the shop uses it.
 - **Motion.** `transition: background var(--rhym-dur-select) var(--rhym-ease)` on the way in, nothing on the way out. Page loads don't animate. The only loop on a page is the pilot light's 3.2 s breath, or a hero canvas. Everything stops under reduced motion, loaders included (a stopped loader's light rests in the middle). The vision post's art keeps its slow fade.
@@ -31,6 +31,16 @@ Themes: dark is the default. Light follows `prefers-color-scheme` unless the pag
 - **Images and renders.** Alt text says "render" when it is one. Hero art may use neon and glow; UI may not.
 - **OG cards** (`web/src/styles/og.css`): 1200×630, bg `#0b0907`, kicker in Plex Mono 500 19px +0.1em `label`, title in Plex Sans 600, logo 40px high. This is already on system.
 - **Favicon.** Missing today. Spec: the i-dot alone, a flame circle (`#ff6600`) on `#0b0907`, at 32/180/512px plus SVG (see identity.md).
+
+## Components
+
+Pages take `components/core.css` and `components/page.css`. The site shows every part on `/pages`, and working together on `/screens/shop` and `/screens/article`.
+
+- **Top of a site:** mark, places, one action. The pilot light marks the current place.
+- **Product page:** plate, serif title, price, choices as chips, then the one main button. Then panels, a table, folds and cards.
+- **Article:** Plex Serif 18px in a 660px column. Sources open in a popover next to the text. Bold is Plex Sans 600: an underline would read as a link.
+- **Dialogs** are for pages only, when an answer is needed before going on.
+- **Cards** light up their name bar and leave the picture alone.
 
 ## State of the sites
 

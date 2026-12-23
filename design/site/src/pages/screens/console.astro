@@ -1,0 +1,150 @@
+---
+import Screen from "../../layouts/Screen.astro";
+import { joints, home } from "../../lib/arm";
+---
+<Screen title="Left bench" note="A simulated arm. <span class='mono'>◐</span> means modeled, so none of these numbers were measured.">
+  <main class="con">
+    <h1 class="r-sr">Left bench console</h1>
+    <header class="r-bar">
+      <strong>Left bench</strong>
+      <span class="r-state"><span class="pilot-light" id="lamp" data-state="on" aria-hidden="true" /><span id="state" role="status">ready</span></span>
+      <span class="r-gap" />
+      <button class="r-btn" id="again" hidden>Start again</button>
+      <button class="r-btn" popovertarget="pal">Commands <span class="r-key">Ctrl K</span></button>
+      <button class="r-stop" id="stop" data-dock>Stop <span class="r-key">Esc</span></button>
+    </header>
+
+    <div class="r-fault" id="fault" role="alert" tabindex="-1" hidden><p class="r-caps">Fault</p><p>Joint 4 lost its encoder, so the arm stopped where it was.</p><p><button class="r-btn" id="fix">Restart joint 4</button></p></div>
+
+    <div class="grid">
+      <section class="r-window" id="jw" aria-labelledby="jt"><h2 class="r-caps" id="jt">Joints</h2>
+        {joints.map((j, i) => <div class="r-joint"><span>{j.name}</span><span class="r-track"><input class="r-range" type="range" min={j.min} max={j.max} step="1" value={home[i]} aria-label={j.name} /></span><span class="r-value" /><span>◐</span></div>)}
+        <div class="jog"><span id="jn">J1 base</span><button class="r-btn" data-r="hold" data-d="-1" aria-label="Hold to turn down">−</button><button class="r-btn" data-r="hold" data-d="1" aria-label="Hold to turn up">+</button><span class="r-gap" /><div class="r-chips" id="pace" data-r="one" role="group" aria-label="Speed"><button data-value="0.35" aria-pressed="false">slow</button><button data-value="1" aria-pressed="true">normal</button></div></div>
+      </section>
+
+      <section class="r-window view" aria-labelledby="vt"><h2 class="r-caps" id="vt">From the side</h2>
+        <svg viewBox="-330 -760 1040 860" role="img" aria-label="Line drawing of the arm in its current pose"><path class="table" d="M-330 0H710" /><path class="ghost" id="ghost" /><path class="arm" id="arm" /><g id="pins">{[0, 1, 2, 3].map(() => <rect width="26" height="26" />)}</g></svg>
+        <dl class="r-stats"><div><dt>Forward</dt><dd id="fx" /></div><div><dt>Height</dt><dd id="fz" /></div><div><dt>Turned</dt><dd id="fj" /></div></dl>
+      </section>
+
+      <section class="r-window" aria-labelledby="rt"><h2 class="r-caps" id="rt">Recordings</h2>
+        <div id="recs" data-r="rows"></div>
+        <div class="r-empty" id="norec" hidden><p>No recordings. Put the arm somewhere and save the pose.</p></div>
+        <div class="acts"><button class="r-btn" id="play">Play</button><button class="r-btn" id="save">Save this pose</button><button class="r-btn" id="del" data-r="arm" data-arm="Delete">Delete</button></div>
+        <label class="prog" id="prog" hidden><span id="pt" /><progress class="r-progress" id="pb" max="1" value="0" /></label>
+      </section>
+
+      <section class="r-window" aria-labelledby="lt"><h2 class="r-caps" id="lt">What happened</h2><ol class="r-log" id="log" tabindex="0" aria-labelledby="lt"></ol></section>
+    </div>
+
+    <ul class="r-keys"><li><span class="r-key">↑ ↓</span>joint</li><li><span class="r-key">← →</span>one degree</li><li><span class="r-key">Shift ← →</span>ten</li><li><span class="r-key">Ctrl K</span>commands</li><li><span class="r-key">Esc</span>close, or stop</li></ul>
+
+    <div class="r-pop r-palette" id="pal" popover data-r="palette"><input class="r-input" role="combobox" aria-expanded="true" aria-controls="pl" aria-label="What do you want to do?" placeholder="What do you want to do?" /><div role="listbox" id="pl" aria-label="Commands"></div><p data-none hidden>Nothing by that name.</p></div>
+  </main>
+</Screen>
+<script>
+  import { joints, home, side, advance } from "../../lib/arm";
+  import { toast } from "../../../../components/rhym";
+  type State = "ready" | "moving" | "stopped" | "fault";
+  const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
+  const deg = (n: number) => `${n.toFixed(1).replace("-", "−")}°`;
+  const reading = (el: HTMLElement, v: string, unit: string) => { el.textContent = v; const s = document.createElement("small"); s.textContent = unit; el.append(s); };
+
+  let state: State = "ready", at = [...home], to = [...home], pace = 1, cur = 0, jog = 0, last = 0, running = false;
+  let recs = [{ name: "wave", poses: [[0, 0, 60, 0, -20, 0], [35, 0, 60, 0, 30, 0], [-35, 0, 60, 0, -30, 0], home] }, { name: "reach for the cup", poses: [[40, 60, 45, 0, -10, 0], [40, 78, 38, 90, -20, 0], home] }, { name: "fold up", poses: [[0, -40, 145, 0, 60, 0]] }];
+  let pick = 0, play: { name: string; poses: number[][]; i: number } | null = null;
+
+  const rows = [...document.querySelectorAll<HTMLElement>("#jw .r-joint")], ranges = rows.map((r) => r.querySelector("input")!);
+  const log = (text: string, s = "") => {
+    const li = document.createElement("li"), t = document.createElement("time"), m = document.createElement("span");
+    t.textContent = new Date().toTimeString().slice(0, 8); m.textContent = text; if (s) li.dataset.s = s; li.append(t, m); $("log").append(li);
+    while ($("log").childElementCount > 200) $("log").firstElementChild!.remove();
+    $("log").scrollTop = 1e6;
+  };
+  const set = (s: State) => {
+    state = s; const locked = s === "stopped" || s === "fault";
+    $("state").textContent = s === "fault" ? "failed" : s;
+    const lamp = $("lamp"); lamp.dataset.state = s === "fault" ? "alert" : s === "stopped" ? "idle" : "on"; lamp.toggleAttribute("data-static", s === "moving");
+    $("again").hidden = s !== "stopped"; $("fault").hidden = s !== "fault"; rows[3].toggleAttribute("data-fault", s === "fault");
+    ranges.forEach((r) => (r.disabled = locked)); document.querySelectorAll<HTMLButtonElement>('[data-r="hold"]').forEach((b) => (b.disabled = locked)); drawRecs();
+  };
+  const path = (q: number[]) => "M" + side(q).map(([x, z]) => `${x.toFixed(1)} ${(-z).toFixed(1)}`).join("L");
+  const draw = () => {
+    rows.forEach((r, i) => { const j = joints[i]; r.style.setProperty("--at", String((at[i] - j.min) / (j.max - j.min))); r.querySelector(".r-value")!.textContent = state === "fault" && i === 3 ? "no signal" : deg(at[i]); r.lastElementChild!.textContent = state === "fault" && i === 3 ? "○" : "◐"; if (document.activeElement !== ranges[i] || play || jog) ranges[i].value = String(to[i]); });
+    const pts = side(at), [x, z] = pts[4];
+    $("arm").setAttribute("d", path(at)); $("ghost").setAttribute("d", state === "moving" ? path(to) : "");
+    [...$("pins").children].forEach((p, i) => { p.setAttribute("x", String(pts[i][0] - 13)); p.setAttribute("y", String(-pts[i][1] - 13)); });
+    reading($("fx"), x.toFixed(0).replace("-", "−"), "mm"); reading($("fz"), z.toFixed(0).replace("-", "−"), "mm"); $("fj").textContent = deg(at[0]);
+    $("prog").hidden = !play; if (play) { $("pt").textContent = `Playing “${play.name}”`; const pb = $<HTMLProgressElement>("pb"); pb.max = play.poses.length; pb.value = play.i; }
+  };
+  const halt = (why: string, s = "") => { to = [...at]; jog = 0; play = null; set("stopped"); draw(); log(why, s); };
+  const tick = (t: number) => {
+    const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    if (state !== "moving") { running = false; return; }
+    if (jog) { const j = joints[cur]; to[cur] = Math.max(j.min, Math.min(j.max, at[cur] + jog * j.rate * 0.4 * pace * dt)); }
+    const next = advance(at, to, dt, pace), z = side(next)[4][1];
+    if (z < 0 && z < side(at)[4][1]) { running = false; return halt("The tip reached the table, so the arm stopped", "warn"); }
+    at = next;
+    if (!jog && at.every((a, i) => a === to[i])) {
+      if (play && ++play.i < play.poses.length) to = [...play.poses[play.i]];
+      else { if (play) log(`Played “${play.name}”`); play = null; to = to.map(Math.round); at = [...to]; running = false; set("ready"); return draw(); }
+    }
+    draw(); requestAnimationFrame(tick);
+  };
+  const go = () => { if (state === "stopped" || state === "fault") return; if (state !== "moving") set("moving"); if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } };
+  const stop = () => { if (state === "fault") return; if (state !== "stopped") halt("Stopped by you"); };
+  const start = () => { if (state !== "stopped") return; set("ready"); draw(); log("Started again"); rows[cur].querySelector("input")!.focus(); };
+  const pose = (q: number[]) => { if (state === "stopped") return toast("It is stopped. Start it again first."); if (state === "fault") return; play = null; to = [...q]; go(); };
+  const playRec = () => { const r = recs[pick]; if (!r) return; if (state === "stopped") return toast("It is stopped. Start it again first."); if (state === "fault") return; play = { ...r, i: 0 }; to = [...r.poses[0]]; go(); };
+  const saveRec = () => { const n = recs.filter((r) => r.name.startsWith("pose")).reduce((a, r) => Math.max(a, Number(r.name.slice(5)) || 0), 0) + 1; recs.push({ name: `pose ${n}`, poses: [at.map(Math.round)] }); pick = recs.length - 1; drawRecs(); log(`Saved “pose ${n}”`); };
+  const setPace = (v: number) => { pace = v; document.querySelectorAll<HTMLElement>("#pace button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.value) === v))); };
+  const fail = () => { to = [...at]; jog = 0; play = null; set("fault"); draw(); log("Joint 4 lost its encoder", "fault"); $("fault").focus(); };
+
+  function drawRecs() {
+    $("recs").replaceChildren(...recs.map((r, i) => {
+      const b = document.createElement("button"); b.className = "r-row"; b.tabIndex = i === pick ? 0 : -1; if (i === pick) b.setAttribute("aria-current", "true"); b.dataset.i = String(i);
+      const n = document.createElement("span"), m = document.createElement("span"), c = document.createElement("span"); n.textContent = r.name; c.textContent = String(r.poses.length); c.title = "poses"; b.append(n, m, c); return b;
+    }));
+    const none = recs.length === 0, locked = state === "stopped" || state === "fault"; $("norec").hidden = !none; $<HTMLButtonElement>("play").disabled = none || locked; $<HTMLButtonElement>("del").disabled = none; $("del").dataset.arm = none ? "" : `Delete “${recs[pick].name}”`;
+  }
+  $("recs").addEventListener("rhym:change", (e) => { const row = (e as CustomEvent).detail.row as HTMLElement; pick = Number(row.dataset.i); $("del").dataset.arm = `Delete “${recs[pick].name}”`; });
+  $("recs").addEventListener("dblclick", playRec);
+
+  const commands: [string, () => void][] = [["Go home", () => pose(home)], ["Play the picked recording", playRec], ["Save this pose", saveRec], ["Go slow", () => setPace(0.35)], ["Go at normal speed", () => setPace(1)], ["Start again", start], ["Stop", stop], ["Pretend joint 4 fails", fail]];
+  $("pl").append(...commands.map(([name, run]) => { const b = document.createElement("button"); b.className = "r-item"; b.setAttribute("role", "option"); b.tabIndex = -1; b.textContent = name; b.addEventListener("click", run); return b; }));
+
+  ranges.forEach((r, i) => {
+    r.addEventListener("input", () => { play = null; to = [...at]; ranges.forEach((x, k) => (to[k] = Number(x.value))); go(); });
+    r.addEventListener("focus", () => { cur = i; $("jn").textContent = joints[i].name; });
+    r.addEventListener("keydown", (e) => {
+      const next = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : null;
+      if (next !== null) { e.preventDefault(); ranges[Math.max(0, Math.min(5, next))].focus(); }
+      if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); r.value = String(Number(r.value) + (e.key === "ArrowRight" ? 10 : -10)); r.dispatchEvent(new Event("input", { bubbles: true })); }
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-r="hold"]').forEach((b) => b.addEventListener("rhym:hold", (e) => { if ((e as CustomEvent).detail) { play = null; to = [...at]; jog = Number(b.dataset.d); go(); } else if (jog) { jog = 0; to = [...at]; to[cur] = Math.round(at[cur]); } }));
+  $("pace").addEventListener("rhym:change", (e) => (pace = Number((e as CustomEvent).detail.value)));
+  $("stop").addEventListener("click", stop); $("again").addEventListener("click", start); $("play").addEventListener("click", playRec); $("save").addEventListener("click", saveRec);
+  $("del").addEventListener("click", () => { const [gone] = recs.splice(pick, 1); pick = Math.max(0, Math.min(pick, recs.length - 1)); drawRecs(); log(`Deleted “${gone.name}”`); });
+  $("fix").addEventListener("click", () => { set("ready"); draw(); log("Restarted joint 4"); ranges[3].focus(); });
+  // Escape closes what is open, or backs out of a delete. With nothing open it stops the arm.
+  let wasOpen = false;
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { wasOpen = document.querySelector(":popover-open, [data-armed]") !== null; if (!wasOpen) stop(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("pal").togglePopover(); }
+  }, true);
+  set("ready"); draw(); log("Connected to the simulated arm");
+</script>
+<style>
+  .con { max-width: 1180px; margin: 0 auto; padding: 10px clamp(16px, 4vw, 48px) 0; }
+  .r-bar { position: sticky; top: 0; z-index: 6; background: var(--rhym-bg); padding: 6px 0; }
+  .r-fault { margin: 8px 0; } .r-fault:focus { outline: none; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; }
+  .grid .r-window { min-width: 0; }
+  .jog, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 8px; font-size: 14px; } .jog > :first-child { min-width: 11ch; } .jog .r-gap { flex: 1; }
+  .view { display: grid; grid-template-rows: 1fr auto; } .view svg { width: 100%; height: 250px; } .view .r-stats { padding: 4px 12px 8px; } .view .r-stats :global(dd) { font-size: 22px; } .r-stats { grid-template-columns: repeat(3, 1fr); }
+  .table { stroke: var(--rhym-line-hi); stroke-width: 3; } .arm, .ghost { fill: none; stroke-linejoin: miter; } .arm { stroke: var(--rhym-text); stroke-width: 14; } .ghost { stroke: var(--rhym-line-hi); stroke-width: 5; } #pins rect { fill: var(--rhym-surface); stroke: var(--rhym-text); stroke-width: 6; }
+  .prog { display: grid; gap: 6px; padding: 6px 12px 10px; font-size: 14px; } .prog[hidden] { display: none; }
+  .r-row > :global(:last-child) { color: inherit; }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .view { order: -1; } }
+</style>

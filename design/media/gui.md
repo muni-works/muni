@@ -64,11 +64,29 @@ On/off is ■/□, never an iOS-style switch. Sliders are a 1px track with a cel
 
 Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0 and stops every loop; lights stay lit. A stopped loader's light rests in the middle. Status is never shown by color alone: there is always a word or glyph.
 
+## Consoles
+
+- **Stop is always there.** One press, never armed, in the top bar on a desk and docked to the bottom edge on a phone. It is a software stop, not the e-stop; the red mushroom on the machine is the real one.
+- **No modals.** Nothing may cover or block Stop. Commands and menus are popovers, deletes arm in place, faults are blocks in the page.
+- **Escape** closes what is open, or backs out of an armed button. With nothing open it stops the machine.
+- **A joint** shows three things: the thumb is where you want it, the small mark is where it is, the number is where it is in digits.
+- **Hold to move.** The machine moves only while the button is held. Letting go, leaving the button, losing the window or the focus all stop it.
+- **After a stop** the controls lock until someone presses Start again.
+- **A picked row** is an ink block, and turns orange once you are in its window. That keeps the pilot light in the bar the only orange at rest.
+- **Keys** that work are listed along the bottom.
+
 ## Components
 
-`components/rhym.css` holds plain classes for buttons, toggles, chips, inputs, sliders, windows, rows, status, faults, toasts and tables. It needs `dist/rhym.css` and no framework; the design site's `/components` page shows each one live.
+| file | what is in it |
+|---|---|
+| `components/core.css` | buttons, toggles, chips, checks, fields, menus, dialogs, tabs, folds, tips, tags, status, toasts, progress, empty states, tables |
+| `components/page.css` | site top and bottom, "on this page" strip, page heads, reading, sources, figures, plates, cards, buying, panels, readings |
+| `components/console.css` | bar, Stop, windows, rows, joints, hold buttons, commands, faults, log, keys |
+| `components/rhym.css` | all three |
+| `components/rhym.ts` (`dist/rhym.js`) | the behaviors HTML doesn't have, switched on per element with `data-r`. Call `rhym()` once |
+| `components/index.ts` | React wrappers for when React owns the state: `ArmButton`, `Toggle`, `Chips`, `Dialog`, `PilotLight` |
 
-`components/` also holds React versions of Button, Card, StatusIndicator and PilotLight. Those are v1 Tailwind components. New GUI work reads `dist/rhym.css` roles or `dist/tokens.json`. A QML or native app reads `tokens.json` (DTCG).
+A part gets in only if the shop page, the article or the console needs it. The design site shows each one live, and the three screens are in `design/site/src/pages/screens/`. A QML or native app reads `dist/tokens.json` (DTCG).
 
 ## State and drift
 
@@ -77,4 +95,3 @@ Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to
 | muon shell, muon-tty | the source of these rules. `muon-tty/src/theme.rs` and the ghostty theme still use pre-Pilot-Light "command-center" values (bg `#070605`, accent `#ff8a1f`, which is not Muni's flame); they should read `[warm]` |
 | vcad app | own system: Inter + Berkeley Mono, radii 3–20px, accent `#F92672`, a pink-red. Its brand spec (zero radius, hairlines, orange `#F25C1F`) is close to rhym. Its orange becomes the family neon, `#ff2052` |
 | frog (iOS, macOS) | native Apple look, green accent. Native Apple apps keep the platform's controls, type and palette; names, words and honest numbers still follow rhym |
-| StatusIndicator | square; errors are steady. "In progress" holds steady |

@@ -8,7 +8,12 @@ export const groups = [
     { href: "/type", label: "Type" },
     { href: "/grid", label: "Grid and shape" },
     { href: "/motion", label: "Motion" },
-    { href: "/components", label: "Components" },
+  ] },
+  { title: "Components", items: [
+    { href: "/components", label: "Core" },
+    { href: "/pages", label: "For pages" },
+    { href: "/consoles", label: "For consoles" },
+    { href: "/screens", label: "Three screens" },
   ] },
   { title: "Media", items: [
     { href: "/identity", label: "Identity" },

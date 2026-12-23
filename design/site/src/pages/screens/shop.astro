@@ -1,0 +1,109 @@
+---
+import Screen from "../../layouts/Screen.astro";
+import Logo from "../../components/Logo.astro";
+import Plate from "../../components/Plate.astro";
+import Limb from "../../components/Limb.astro";
+import Part from "../../components/Part.astro";
+const parts = [["gripper", "Two-finger grip", "Opens to 90 mm", 240], ["clamp", "Table clamp", "Fits edges to 60 mm", 60], ["cable", "One cable", "Power and data, 2 m", 35]] as const;
+const fits = [["Two-finger grip", "at the flange", 0.6, 240], ["Table clamp", "at the base", 1.1, 60], ["One cable", "at the base", 0.2, 35], ["Camera", "at the wrist", 0.1, 180]] as const;
+---
+<Screen title="Limb" note="An example. The product, prices and numbers are made up.">
+  <div class="screen">
+    <header class="r-top">
+      <a class="r-mark" href="#top" aria-label="Muni"><Logo ink="var(--rhym-text)" /></a>
+      <nav aria-label="Site"><ul class="r-menu">{["Shop", "Research", "About"].map((x, i) => <li><a href="#top" aria-current={i ? undefined : "page"}><span class="pilot-light" data-state={i ? "idle" : "on"} aria-hidden="true" />{x}</a></li>)}</ul></nav>
+      <button class="r-btn" id="cartb" popovertarget="cart" aria-expanded="false">Cart <span class="r-value" id="count">0</span></button>
+    </header>
+    <div class="r-pop cart" id="cart" popover data-text><div id="lines"></div><div class="r-empty" id="none"><p>Nothing in here yet.</p></div><p class="sum" id="sum" hidden><span>Total</span><span class="r-value" id="total" /></p></div>
+
+    <main id="top">
+      <div class="lead">
+        <div class="pic" data-theme="dark"><Plate name="Limb" facts="812 mm reach" from="A render"><Limb /></Plate></div>
+        <div class="buy">
+          <h1>An arm for one table</h1>
+          <p class="dim">It bolts on, plugs in and does one job over and over without complaint.</p>
+          <form class="r-buy" id="buy" novalidate>
+            <p class="r-price"><span id="price">$1,950</span><small>ships in 3 weeks</small></p>
+            <fieldset><legend>How it holds on</legend><div class="r-chips"><label><input type="radio" name="mount" value="clamp" checked />clamp</label><label><input type="radio" name="mount" value="bolts" />bolts</label></div></fieldset>
+            <div class="two">
+              <label class="r-field"><span>Plug</span><span class="r-select"><select class="r-input" name="plug"><option>US</option><option>EU</option><option>UK</option></select></span></label>
+              <label class="r-field"><span>How many</span><input class="r-input" name="n" id="n" inputmode="numeric" value="1" aria-describedby="nh" /></label>
+            </div>
+            <small class="help" id="nh" role="status"></small>
+            <button class="r-btn" data-main data-wide>Add to cart</button>
+            <button class="r-btn" type="button" data-quiet data-dialog="ask">Ask a question first</button>
+          </form>
+        </div>
+      </div>
+
+      <nav class="r-strip" data-r="strip" aria-label="On this page"><b>Limb</b><div><a href="#size">Size</a><a href="#fits">What fits</a><a href="#q">Questions</a><a href="#with">Goes with</a></div></nav>
+
+      <section id="size"><h2>Size</h2>
+        <div class="cols">
+          <section class="r-panel"><header><span>The arm</span></header><dl><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Lifts</dt><dd>5.0<small>kg</small></dd></div><div><dt>Weighs</dt><dd>11.6<small>kg</small></dd></div><div><dt>Joints</dt><dd>6</dd></div></dl></section>
+          <section class="r-panel"><header><span>Hooking it up</span></header><dl><div><dt>Power</dt><dd>48<small>V</small></dd></div><div><dt>Data</dt><dd><span class="r-tag">CAN</span> <span class="r-tag">USB</span></dd></div><div><dt>Table edge</dt><dd>20–60<small>mm</small></dd></div><div><dt>Lights</dt><dd>1</dd></div></dl></section>
+        </div>
+      </section>
+      <section id="fits"><h2>What fits</h2>
+        <div class="scroll"><table class="r-table" data-r="sort"><thead><tr><th><button>Part</button></th><th>Goes</th><th data-num><button>Weight</button></th><th data-num><button>Price</button></th></tr></thead><tbody>{fits.map(([n, w, kg, p]) => <tr><td>{n}</td><td class="dim">{w}</td><td data-num data-value={kg}>{kg.toFixed(1)} kg</td><td data-num data-value={p}>${p}</td></tr>)}</tbody></table></div>
+      </section>
+      <section id="q"><h2>Questions</h2>
+        <div class="qs">{[["Can it work next to a person?", "It slows down when someone is close, and stops if they touch it."], ["What if the power goes out?", "The brakes close, so it holds still."], ["Can I fix it myself?", "Yes. Every screw is one size, and we sell every part."]].map(([a, b]) => <details class="r-more"><summary>{a}</summary><p>{b}</p></details>)}</div>
+      </section>
+      <section id="with"><h2>Goes with</h2>
+        <ul class="r-cards">{parts.map(([k, n, d, p]) => <li><a class="r-card" href="#with"><span><Part kind={k} /></span><span>{n}<span class="r-value">${p}</span><small>{d}</small></span></a></li>)}</ul>
+      </section>
+    </main>
+    <footer class="r-foot"><div>Things<ul><li><a href="#top">Shop</a></li><li><a href="#top">Repairs</a></li></ul></div><div>Papers<ul><li><a href="#top">Research</a></li><li><a href="#top">Vision</a></li></ul></div><div>People<ul><li><a href="#top">About</a></li></ul></div></footer>
+  </div>
+
+  <dialog class="r-dialog" id="ask" aria-labelledby="askh"><form id="askf" novalidate><h2 id="askh">Ask us anything</h2><p>A person reads these.</p>
+    <div class="two one"><label class="r-field"><span>Your email</span><input class="r-input" type="email" id="em" autocomplete="off" aria-describedby="emh" /><small id="emh">So we can write back.</small></label><label class="r-field"><span>Question</span><textarea class="r-input" /></label></div>
+    <footer><button class="r-btn" type="button" data-quiet data-close>Cancel</button><button class="r-btn">Send</button></footer></form></dialog>
+</Screen>
+<script>
+  import { toast } from "../../../../components/rhym";
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const PRICE = 1950, usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+  const form = $<HTMLFormElement>("buy"), n = $<HTMLInputElement>("n");
+  let cart: { what: string; n: number }[] = [];
+  const amount = () => (/^[1-9]\d?$/.test(n.value.trim()) ? Number(n.value) : 0);
+  const check = () => { const ok = amount() > 0; n.setAttribute("aria-invalid", String(!ok)); $("nh").textContent = ok ? "" : "Pick a number from 1 to 99."; $("price").textContent = usd(PRICE * (amount() || 1)); return ok; };
+  const draw = () => {
+    const count = cart.reduce((a, l) => a + l.n, 0);
+    $("count").textContent = String(count); $("none").hidden = count > 0; $("sum").hidden = count === 0; $("total").textContent = usd(count * PRICE);
+    $("lines").replaceChildren(...cart.map((l, i) => {
+      const row = document.createElement("div"), t = document.createElement("span"), b = document.createElement("button");
+      row.className = "line"; t.textContent = `${l.n} × Limb, ${l.what}`; b.className = "r-btn"; b.dataset.quiet = ""; b.textContent = "Remove"; b.setAttribute("aria-label", `Remove ${t.textContent}`);
+      b.addEventListener("click", () => { cart = cart.filter((_, j) => j !== i); draw(); $("cartb").focus(); }); row.append(t, b); return row;
+    }));
+  };
+  n.addEventListener("input", check);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); if (!check()) return n.focus();
+    const f = new FormData(form), what = `${f.get("mount")}, ${f.get("plug")} plug`, same = cart.find((l) => l.what === what);
+    if (same) same.n += amount(); else cart.push({ what, n: amount() });
+    draw(); toast(`${amount() === 1 ? "One Limb is" : `${amount()} Limbs are`} in your cart`);
+  });
+  const em = $<HTMLInputElement>("em");
+  $("askf").addEventListener("submit", (e) => {
+    e.preventDefault(); const ok = em.value !== "" && em.validity.valid;
+    em.setAttribute("aria-invalid", String(!ok)); $("emh").textContent = ok ? "So we can write back." : "That needs an @ and a domain, like you@example.com.";
+    if (!ok) return em.focus();
+    $<HTMLDialogElement>("ask").close(); toast("Nothing was sent. This is an example.");
+  });
+  document.querySelectorAll('.r-top .r-menu a, .r-foot a, .r-card, .r-mark').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+  draw();
+</script>
+<style>
+  main { padding: 0; }
+  .lead { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr); gap: 32px 56px; align-items: start; padding: 28px 0 56px; }
+  .pic { --lamp: var(--rhym-label); --lamp-blur: 0px; }
+  .buy { display: grid; gap: 16px; } h1 { font: 400 clamp(36px, 4.4vw, 54px)/1.04 var(--rhym-serif); letter-spacing: -0.02em; }
+  .r-buy { margin-top: 10px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .two.one { grid-template-columns: 1fr; }
+  .help { font-size: 13px; color: var(--rhym-fault); margin-top: -12px; } .help:empty { display: none; }
+  main > section { padding: 28px 0 44px; } main > section > h2 { font: 400 30px/1.15 var(--rhym-serif); letter-spacing: -0.015em; margin-bottom: 18px; }
+  .qs { max-width: 640px; } .r-foot { padding: 48px 0 24px; }
+  .cart { width: min(360px, calc(100vw - 16px)); } .cart .r-empty { padding: 0; } .cart :global(.line), .sum { display: flex; justify-content: space-between; align-items: center; gap: 2ch; } .sum { margin-top: 8px; } .sum[hidden] { display: none; } .cart :global(.line .r-btn) { padding: 0 6px; }
+  @media (max-width: 800px) { .lead { grid-template-columns: minmax(0, 1fr); } }
+</style>
