@@ -7,11 +7,11 @@ One system for everything Muni makes: web pages, papers, circuit boards, termina
 > A pilot light is the small flame that stays lit so the big machine can start. […] a dark, warm, quiet room with exactly one flame in it.
 > muon `docs/design.md`
 
-**Status: draft.** The nine picks (December 2026) are applied here. What is still undecided is marked **OPEN** and listed under [Open](#open). The flame is one token, `FLAME` in `tokens/foundation.ts`; every other orange is computed from it. Other decisions can touch more than one place.
+**Status: draft.** The nine picks (December 2026) are applied here. Cam settled the five questions they left on 2026-12-23. What is still a proposal is listed under [Open](#open). The flame is one token, `FLAME` in `tokens/foundation.ts`; every other orange is computed from it. Other decisions can touch more than one place.
 
 ## Principles
 
-1. **One flame.** In any view, page, board face or object, orange marks one thing: where you are, or the thing that is alive. It is never decoration and never a heading color. A solid orange fill means "here": the focused or selected thing, and nothing else (one main button per page is OPEN, O1). The logo is the one exception. If two things are orange, one is wrong.
+1. **One flame.** In any view, page, board face or object, orange marks one thing: where you are, or the thing that is alive. It is never decoration and never a heading color. A solid orange fill means "here": the focused or selected thing, or the one main button on a page. The logo is the one exception. If two things are orange, one is wrong.
 2. **Quiet until it matters.** Healthy is plain. Color appears for exceptions: yellow needs a look, red has failed, cyan is data in flight. Faults are steady and loud. They never fade, pulse or auto-dismiss.
 3. **Cells, not pixels.** Screens are drawn on a character cell. The GUI is the TUI at a higher resolution, and print and silk follow the same ladder. If a detail cannot be said in text, it does not belong in the picture.
 4. **Warm, dark, plain.** Warm black and paper, hairlines, zero radius, no gradients and no shadows. Depth comes from surface steps.
@@ -27,12 +27,12 @@ All values are in `tokens/foundation.ts`. Run `npm run check` to verify every th
 | **Flame** | One orange, `#ff6600` *(S1)*. On light backgrounds it darkens to `#d45500` so it clears 3:1. Pressed, caret and high-contrast shades are computed from the same token and are not separate brand colors. Black ink on it (7.15:1 on dark, 5.10:1 on light). Orange text exists only as the caret of the focused input. |
 | **Themes** | **dark** (default): bg `#0b0907`, surface `#15110d`, raised `#1e1813`, line `#2a2119`, line-hi `#4a3a2a`, text `#e8e1d2`, label `#a08d70`. **light** (paper): bg `#f3eee4`, text `#1a140e`. **hc**: pure black, 2px edges. |
 | **Status** | ok `#4fd88a`, warn `#e9c84a`, fault `#ff5a4a`, info `#4cc8e0` (dark). Each means exactly one thing. There is one alert red: `#ff5a4a` on dark, `#c42020` on light, where the bright one is only 2.67:1. The other light and hc values are in the tokens. |
-| **Idle** | One warm gray for a light that is off duty. **OPEN** (O3): the build uses `#6b5a44`, a suggestion. |
+| **Idle** | One warm gray for a light that is off duty. `#6b5a44`, or `#8a7a64` on light. *(O3)* |
 | **Families** | Neon is identity, never status: make `#39ff14`, world `#00f0ff`, body `#ff2052`, power `#ffd400`, mind (the flame), silicon (label). Products: tang `#ffd400`, vcad `#ff2052`, phyz `#00f0ff`, frog `#39ff14`, ribt `#b388ff`. |
 | **Type** | IBM Plex Sans for words, IBM Plex Mono for values (both OFL, so they ship anywhere). Plex Serif is for long-form reading only. Weights are 400 / 500 / 600. Tracked caps (mono 600, +0.12em) are for structure only. *(S2)* |
 | **Shape** | Radius 0 everywhere. The one exception is the round pilot light dot *(S5)*. Separate things with space first; draw a line only where space can't do the job. Hairlines are 1px on screen, 0.5pt in print and 2px in hc. No shadows. Glow is reserved for the pilot light. |
 | **Grid** | Cells: desktop 9×20, large 11×24, tablet and phone 12×24 with 2-cell (48px) rows, tty 1×1. |
-| **Motion** | One curve, `cubic-bezier(0.2, 0, 0, 1)`. Select 80ms, overlay and toast 140ms, column 180ms, workspace 220ms. Exits are instant. The live pilot light breathes at 3.2s. Nothing else in the interface moves (the vision post's slow art is OPEN, O2). Never animate readouts, text, faults or layout. Reduced motion stops everything, and lights stay lit (where a stopped loader rests is OPEN, O4). |
+| **Motion** | One curve, `cubic-bezier(0.2, 0, 0, 1)`. Select 80ms, overlay and toast 140ms, column 180ms, workspace 220ms. Exits are instant. The live pilot light breathes at 3.2s. Nothing else in the interface moves. The vision post's slow drawings are art and keep their fade *(O2)*. Never animate readouts, text, faults or layout. Reduced motion stops everything, and lights stay lit, and a stopped loader rests in the middle *(O4)*. |
 | **Glyphs** | `─│┌┐└┘├┤┬┴┼━ ■□ ›‹↑↓↵ ▁…█ ▞ °·×−±`. Trust is shown as ■ measured, ● derived, ◐ modeled, ○ none, never as color. No Nerd Font, no emoji. |
 
 ## Media
@@ -68,15 +68,18 @@ The nine picks, as shown to Cam on the picks page:
 5. **The flame is round; everything else is square** (S5). No pills, no rounded buttons.
 6. **`#d45500` on light backgrounds.**
 7. **Reduced motion stops everything.**
-8. **One ribt purple** `#b388ff` (S7), **one alert red** `#ff5a4a` (`#c42020` on light), and one idle gray, whose value is open (O3).
+8. **One ribt purple** `#b388ff` (S7), **one alert red** `#ff5a4a` (`#c42020` on light), and one idle gray (O3).
 9. **Later: a check that flags stray orange.** Not built.
 
-## Open
+Settled by Cam on 2026-12-23:
 
-- **O1 Main button.** May one main button per page be orange at rest? Until decided, `Button` keeps its orange primary.
-- **O2 Vision post art.** The drawings fade slowly today: 6 s for orange shapes in Part I, and 5, 4 and 2.6 s elsewhere. Do they keep that as artwork, or stop?
-- **O3 Idle gray.** `#6b5a44` (muon's `faint`) is a suggestion. The build uses it, with `#8a7a64` on light.
-- **O4 Stopped loader.** Where does the loader's light rest under reduced motion? Placeholder: parked in the middle.
+- **O1 Main button.** One main button per page may be orange at rest. Every other button is outlined.
+- **O2 Vision post art.** The drawings keep their slow fade. They are artwork, and their timings are not system timings.
+- **O3 Idle gray.** `#6b5a44` on dark, `#8a7a64` on light.
+- **O4 Stopped loader.** Under reduced motion the loader's light rests in the middle.
+- **D-PL4 "In progress".** It holds steady. Only the live pilot light breathes.
+
+## Open
 
 These were not part of the nine picks and are still proposals:
 

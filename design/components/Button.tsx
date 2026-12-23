@@ -9,7 +9,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantStyles: Record<Variant, string> = {
-  // OPEN: whether the one main button on a page may be orange at rest.
+  // Orange at rest: one per page.
   primary:
     "bg-primary text-primary-fg hover:brightness-110 border-transparent",
   secondary:

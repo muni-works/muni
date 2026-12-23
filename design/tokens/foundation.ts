@@ -54,7 +54,7 @@ export const themes = {
     "line-hi": "#4a3a2a", // box outlines (non-text)
     text: "#e8e1d2",
     label: "#a08d70", // dim labels, still AA
-    faint: "#6b5a44", // disabled glyphs, and the idle light (OPEN: idle gray, D-PL8)
+    faint: "#6b5a44", // disabled glyphs, and the idle light
     sel: flame.dark,
     "sel-press": flame.press.dark,
     "sel-ink": flame.ink,
@@ -181,7 +181,7 @@ export const motion = {
   ms: { select: 80, overlay: 140, toast: 140, column: 180, workspace: 220 },
   out: 0, // exits are instant
   overlaySlide: "4px",
-  breath: { ms: 3200, ease: "ease-in-out" }, // the live pilot light, nothing else (OPEN: the vision post art)
+  breath: { ms: 3200, ease: "ease-in-out" }, // the live pilot light, nothing else
   never: ["readout values", "text", "faults", "layout", "orange outside selection"],
 } as const;
 

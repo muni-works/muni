@@ -21,11 +21,11 @@ Themes: dark is the default. Light follows `prefers-color-scheme` unless the pag
   - the focused control
   - the one hero mark (the Earthrise seed)
 
-  Links are text-colored with an underline. Hover can tint the underline orange. Buttons are outlined and get the `sel` fill on hover or focus, as in the shop's title strip. **OPEN** (O1): whether one main button per page may be orange at rest.
+  Links are text-colored with an underline. Hover can tint the underline orange. Buttons are outlined and get the `sel` fill on hover or focus, as in the shop's title strip. One main button per page may be orange at rest (O1).
 - **Type.** Body is Plex Sans 14–16px at 1.6 leading. Values, prices, specs and code are Plex Mono 500 with tabular figures. Section labels are tracked caps: mono 600, +0.12em, 11px, in `label`. Sentence case everywhere else.
 - **Surfaces.** `bg`, then `surface` for cards and menus, then `raised` for inputs and pressed rows. Hairlines are `line`. Outlines that must be seen are `line-hi`, though in dark mode use `#8c7d69` for any outline that must pass 3:1 (as the shop does; decision W1). No shadows, except the menu's single drop shadow in chrome.css (W2).
 - **Radius 0,** except the round pilot light. No pills and no rounded buttons. The shop enforces `* { border-radius: 0 !important }`. That leaves the nav dot round, because `*` does not match `::before`, but it would square a `.pilot-light` element: exempt that class if the shop uses it.
-- **Motion.** `transition: background var(--rhym-dur-select) var(--rhym-ease)` on the way in, nothing on the way out. Page loads don't animate. The only loop on a page is the pilot light's 3.2 s breath, or a hero canvas. Everything stops under reduced motion, loaders included (where a stopped loader rests is **OPEN**, O4). **OPEN** (O2): whether the vision post's art keeps its slow fade.
+- **Motion.** `transition: background var(--rhym-dur-select) var(--rhym-ease)` on the way in, nothing on the way out. Page loads don't animate. The only loop on a page is the pilot light's 3.2 s breath, or a hero canvas. Everything stops under reduced motion, loaders included (a stopped loader's light rests in the middle). The vision post's art keeps its slow fade (O2).
 - **Families.** Product names in prose are wrapped in `.name.n-<family>` and colored with `--rhym-family-*` or `--rhym-product-*`. That's the same mechanism as `build-posts.mjs`.
 - **Images and renders.** Alt text says "render" when it is one. Hero art may use neon and glow; UI may not.
 - **OG cards** (`web/src/styles/og.css`): 1200×630, bg `#0b0907`, kicker in Plex Mono 500 19px +0.1em `label`, title in Plex Sans 600, logo 40px high. This is already on system.
@@ -49,7 +49,7 @@ None of this is done. Every step changes the live site, so each is Cam's call.
 2. Swap chrome.css oklch literals for `--pl-*` roles.
 3. Point `post.css` `--p-*` at `--pl-*`, use the fault red for errors, and square its pills and buttons.
 4. Make the shop `tokens.css` an alias layer over `rhym.css`, and stop its loader under reduced motion.
-5. Move globals and landing to Plex and warm roles. The "Read the vision" bar loses its orange fill, unless O1 allows it. This is the visible change; screenshot it before and after.
+5. Move globals and landing to Plex and warm roles. The "Read the vision" bar may keep its orange fill as the page's one main button (O1). This is the visible change; screenshot it before and after.
 
 ## Decisions
 

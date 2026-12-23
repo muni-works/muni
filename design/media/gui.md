@@ -34,8 +34,8 @@ A coarse pointer selects tablet density automatically. Padding is 1 cell, and gr
 | disabled | `faint` glyphs plus a reason, in words |
 | destructive | press once to arm (the label changes to say what will happen), press again to commit; disarms after 4s |
 | fault | `fault` edge, ▞▞▞▞ hazard stripe, a FAULT block. Steady: never fades, pulses or auto-dismisses. Takes focus. `#ff5a4a` on dark, `#c42020` on light. |
-| idle light | one warm gray, value **OPEN** (O3; `#6b5a44` for now) |
-| main button | **OPEN** (O1): may one per page be orange at rest? |
+| idle light | `#6b5a44`, or `#8a7a64` on light |
+| main button | one per page may be orange at rest; the rest are outlined |
 
 ## Controls
 
@@ -55,7 +55,7 @@ On/off is ■/□, never an iOS-style switch. Sliders are a 1px track with a cel
 
 ## Accessibility
 
-Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0 and stops every loop; lights stay lit. Where a stopped loader rests is **OPEN** (O4). Status is never shown by color alone: there is always a word or glyph.
+Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0 and stops every loop; lights stay lit. A stopped loader's light rests in the middle. Status is never shown by color alone: there is always a word or glyph.
 
 ## Components
 
@@ -70,7 +70,7 @@ Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to
 | muon shell, muon-tty | the source of these rules. `muon-tty/src/theme.rs` and the ghostty theme still use pre-Pilot-Light "command-center" values (bg `#070605`, accent `#ff8a1f`, which is not Muni's flame); they should read `[warm]` |
 | vcad app | own system: Inter + Berkeley Mono, radii 3–20px, accent `#F92672`, a pink-red. Its brand spec (zero radius, hairlines, orange `#F25C1F`) is close to rhym (S7) |
 | frog (iOS, macOS) | Apple-native, green accent: intentionally off-system (G1) |
-| StatusIndicator | square; errors are steady. "In progress" still pulses, which is open (D-PL4) |
+| StatusIndicator | square; errors are steady. "In progress" holds steady |
 
 ## Decisions
 

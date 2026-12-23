@@ -10,8 +10,7 @@ interface StatusIndicatorProps {
 
 const statusStyles: Record<Status, string> = {
   complete: "bg-green-500",
-  // OPEN (D-PL4): whether "in progress" pulses, breathes or holds still.
-  active: "bg-primary animate-pulse motion-reduce:animate-none",
+  active: "bg-primary", // steady: only the pilot light breathes
   pending: "bg-fg-muted",
   error: "bg-danger", // steady: faults never pulse
   offline: "border border-fg-muted bg-transparent",

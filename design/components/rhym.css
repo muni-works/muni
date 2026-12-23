@@ -22,7 +22,7 @@
 .r-btn:hover, .r-btn:focus-visible { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease); }
 .r-btn:active { background: var(--rhym-sel-press); border-color: var(--rhym-sel-press); }
 .r-btn:disabled { color: var(--rhym-faint); border-color: var(--rhym-line); background: transparent; cursor: not-allowed; }
-/* OPEN (O1): whether one main button per page may be orange at rest. */
+/* The main button: orange at rest, one per page. */
 .r-btn[data-main] { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); }
 .r-btn[data-armed] { background: transparent; border-color: var(--rhym-fault); color: var(--rhym-fault); }
 @media (pointer: coarse) { .r-btn { min-height: 48px; } }
@@ -94,7 +94,7 @@ button.r-row { cursor: pointer; }
 .r-menu a:hover, .r-menu a[aria-current] { color: var(--rhym-text); }
 .r-menu a:focus-visible { outline: 1px solid var(--rhym-sel); outline-offset: 2px; }
 
-/* Loader: a light gliding along a hairline. OPEN (O4): where it rests when motion is off. */
+/* Loader: a light gliding along a hairline. With motion off it rests in the middle. */
 .r-loader { position: relative; height: 1px; background: var(--rhym-line-hi); overflow: hidden; }
 .r-loader::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 25%; background: var(--rhym-sel); animation: r-glide var(--pilot-breath) ease-in-out infinite alternate; }
 @keyframes r-glide { from { transform: translateX(0); } to { transform: translateX(300%); } }

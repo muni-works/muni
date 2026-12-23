@@ -33,7 +33,6 @@ export const pilotSize = {
 const colorFor = (theme: PilotTheme) => ({
   flame: flameByTheme[theme], // burning: the active dot
   warm: flameByTheme[theme] + alpha.strong, // warming: hover fill
-  // OPEN (D-PL8): the idle gray. `faint` (#6b5a44 on dark) is a suggestion, not a decision.
   // hc has no glow to tell them apart, so idle goes pale: its tan `faint` sits too near the flame.
   idle: theme === "hc" ? themes.hc.label : themes[theme].faint,
   // Steady by rule: faults never fade, pulse or auto-dismiss.

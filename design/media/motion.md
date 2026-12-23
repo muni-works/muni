@@ -9,9 +9,9 @@ Covers anything that changes over time: UI motion, the logo animation, launch fi
 - **Never animate** readout values, text, faults, layout or orange outside selection. Page loads don't animate.
 - **The breath:** 3.2 s, ease-in-out, shadow only. It is reserved for the live pilot light, on screen or in hardware. It is the only looping motion in the interface.
 - **Faults never move.** An error light is steady.
-- **Reduced motion** stops everything: every duration is 0, the breath holds at full, loaders stop. **OPEN** (O4): where a stopped loader's light rests. Placeholder: the middle.
+- **Reduced motion** stops everything: every duration is 0, the breath holds at full, loaders stop. A stopped loader's light rests in the middle.
 - **Hero canvases** (Earthrise, the Dyson swarm) are allowed to move, as art. They stop under reduced motion.
-- **OPEN** (O2): the vision post's drawings fade slowly (6 s for orange shapes in Part I; 5, 4 and 2.6 s elsewhere). They either keep that as artwork or stop. 6 s is not a second system timing.
+- **The vision post's drawings** keep their slow fade (6 s for orange shapes in Part I; 5, 4 and 2.6 s elsewhere). They are artwork; 6 s is not a second system timing.
 
 v1 `tokens/motion.ts` (Tailwind easings, springs, 100–700 ms) is legacy.
 
