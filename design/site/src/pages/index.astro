@@ -36,12 +36,7 @@ const media = [
   </Section>
 
   <Section title="Nine media" note="Each has a page of specimens, a written spec and a file you can build with.">
-    <div class="scroll">
-      <table class="r-table idx">
-        <thead><tr><th>Medium</th><th>Covers</th><th>You import</th></tr></thead>
-        <tbody>{media.map(([h, n, c, f]) => <tr><td><a href={h}>{n}</a></td><td class="dim">{c}</td><td><code>{f}</code></td></tr>)}</tbody>
-      </table>
-    </div>
+    <ul class="idx">{media.map(([h, n, c, f]) => <li><a href={h}><b>{n}</b><span class="q">{c}</span><code class="q">{f}</code></a></li>)}</ul>
   </Section>
 
   <Section title="Use it" note="Everything is generated from one set of tokens. Run it in <code>design/</code>.">
@@ -60,15 +55,18 @@ npm run check
 
 <style>
   .hero { padding: 84px 0 52px; }
-  .hero h1 { max-width: 19ch; font-size: clamp(38px, 5.6vw, 72px); line-height: 1.03; letter-spacing: -0.025em; }
+  .hero h1 { max-width: 19ch; font: 400 clamp(40px, 6.2vw, 84px)/1.02 var(--rhym-serif); letter-spacing: -0.025em; }
   .hero p { margin-top: 22px; font-size: 20px; color: var(--rhym-label); max-width: 48ch; }
   .gap { height: 88px; }
   .pr { padding: 0; list-style: none; display: grid; }
   .pr li { padding: 9px 0; font-size: 20px; line-height: 1.45; color: var(--rhym-label); text-wrap: pretty; }
   .pr li:first-child { padding-top: 0; }
   .pr b { font-weight: 600; color: var(--rhym-text); }
-  .idx td:first-child { font-weight: 500; white-space: nowrap; }
-  .idx td { white-space: nowrap; }
+  .idx { list-style: none; padding: 0; margin: 0 -12px; }
+  .idx a { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 8px 12px; text-decoration: none; }
+  .idx b { font-weight: 500; } .q { color: var(--rhym-label); }
+  .idx a:hover, .idx a:focus-visible { background: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease); }
+  .idx a:hover .q, .idx a:focus-visible .q { color: inherit; }
   .use { font-size: 14px; line-height: 1.6; overflow-x: auto; }
-  @media (max-width: 900px) { .hero { padding: 48px 0 36px; } .gap { height: 56px; } .idx td { white-space: normal; } }
+  @media (max-width: 900px) { .hero { padding: 48px 0 36px; } .gap { height: 56px; } .idx a { grid-template-columns: 130px minmax(0, 1fr); } .idx code { display: none; } }
 </style>

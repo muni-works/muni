@@ -4,6 +4,8 @@ import Section from "../components/Section.astro";
 import Stage from "../components/Stage.astro";
 import Spec from "../components/Spec.astro";
 import { board, silkType } from "../../../tokens/media/pcb";
+import Silk from "../components/Silk.astro";
+import { silkPath, silkWidth } from "../lib/strokefont";
 import raw from "../../../assets/logos/muni-logo-dark.svg?raw";
 const mark = raw.replace(/[\s\S]*?<g /, "<g ").replace("</svg>", "").replace(/#ff6600/g, "var(--gold)");
 // 1 unit = 0.1 mm; the board is 80 × 50 mm.
@@ -12,6 +14,7 @@ const chip = [...pads(352, 158, 12, 10, 5, 14), ...pads(352, 298, 12, 10, 5, 14)
 const side = Array.from({ length: 12 }, (_, i) => [{ x: 335, y: 180 + i * 10 }, { x: 471, y: 180 + i * 10 }]).flat();
 const holes = [[35, 35], [765, 35], [35, 465], [765, 465]];
 const small = [[250, 190], [250, 220], [250, 250], [540, 190], [540, 220], [540, 250], [540, 280]];
+const word: Record<string, string> = { title: "LIMB", label: "CAN", legend: "1 GND", fine: "TP 3V3" };
 const sizes = Object.entries(silkType.sizesMm);
 ---
 <Page title="PCB" lede="Black board, white words, gold where the metal shows. A person with a multimeter should never need the manual." src={["design/media/pcb.md", "design/dist/pcb/"]}>
@@ -34,14 +37,11 @@ const sizes = Object.entries(silkType.sizesMm);
         <rect x="702" y="236" width="18" height="18" fill="#e9e6df" />
         <g fill="none" stroke="var(--silk)" stroke-width="1.6"><rect x="106" y="46" width="198" height="48" /><rect x="572" y="44" width="106" height="52" /><rect x="80" y="424" width="120" height="26" /><path d="M343 170h-8v8" /></g>
         <path d="M106 100l8 12h-16z" fill="var(--silk)" transform="translate(24 0)" />
-        <g fill="var(--silk)" font-family="IBM Plex Mono" font-weight="500">
-          <g font-size="14"><text x="106" y="38">CAN</text><text x="572" y="36">48 V IN</text><text x="300" y="470">SWD</text><text x="694" y="282">STATE</text></g>
-          <g font-size="11"><text x="123" y="126">1 H</text><text x="173" y="126">2 L</text><text x="221" y="126">3 GND</text><text x="272" y="126">4 5V</text><text x="596" y="118">+</text><text x="646" y="118">−</text></g>
-          <text x="80" y="330" font-size="23">MUNI · LIMB</text><text x="80" y="354" font-size="14">REV A1</text><text x="80" y="374" font-size="14">CODE FEEAC9F</text><text x="80" y="394" font-size="14">4L · 1.6MM · ENIG / BLK</text><text x="86" y="442" font-size="11">SN</text>
-        </g>
+        {([["CAN", 106, 38, 1], ["48V IN", 572, 36, 1], ["SWD", 300, 470, 1], ["STATE", 684, 284, 1], ["1 H", 121, 126, 0.7], ["2 L", 171, 126, 0.7], ["3 GND", 212, 126, 0.7], ["4 5V", 268, 126, 0.7], ["+", 596, 118, 0.8], ["-", 646, 118, 0.8], ["MUNI", 80, 330, 1.65], ["LIMB", 170, 330, 1.65], ["REV A1", 80, 354, 1], ["CODE FEEAC9F", 80, 375, 1], ["4L / 1.6MM / ENIG BLK", 80, 396, 1], ["SN", 88, 441, 0.7]] as const).map(([t, x, y, mm]) => <Silk t={t} x={x} y={y} mm={mm} />)}
+        <circle cx="158" cy="322" r="2" fill="var(--silk)" />
         <svg x="548" y="350" width="180" height="82" viewBox="-60 -60 880 400" set:html={mark} />
       </svg>
-      <figcaption class="spec-cap">Real silk uses KiCad's stroke font. Plex Mono stands in for it here.</figcaption>
+      <figcaption class="spec-cap">The lettering is vcad's own stroke font at true proportions. That font has no middle dot yet, so the one in the title is added by hand and the last line uses slashes.</figcaption>
     </figure>
   </Section>
   <Section title="What each part says" note="Four materials, and each one has a job.">
@@ -50,7 +50,7 @@ const sizes = Object.entries(silkType.sizesMm);
     </div>
   </Section>
   <Section title="How small can it go" note={`Nothing under ${silkType.minCapHeightMm} mm tall. Below that, ink fills the holes in the letters.`}>
-    <Stage style={`background:${board.mask.hex};color:#fff`} cap="Drawn at ten times real size."><div class="sz">{sizes.map(([k, mm]) => <p><span style={`font-size:${mm * 10 * 3.78 / 0.698}px`}>{k === "title" ? "LIMB" : k === "label" ? "CAN" : k === "legend" ? "1 GND" : "TP 3V3"}</span><code>{mm} mm, {k}</code></p>)}</div></Stage>
+    <Stage style={`background:${board.mask.hex};color:#fff`} cap="About eight times real size."><div class="sz">{sizes.map(([k, mm]) => <p><svg class="silk" height={mm * 32} viewBox={`-1 ${-mm * 10 - 1} ${silkWidth(word[k], mm * 10) + 2} ${mm * 10 + 2}`} role="img" aria-label={word[k]}><path d={silkPath(word[k], mm * 10)} fill="none" stroke="#fff" stroke-width={silkType.lineWidth(mm) * 10} stroke-linecap="round" stroke-linejoin="round" /></svg><code>{mm} mm, {k}</code></p>)}</div></Stage>
   </Section>
   <Spec file="media/pcb.md" />
 </Page>
@@ -61,5 +61,5 @@ const sizes = Object.entries(silkType.sizesMm);
 <style>
   .r-chips { justify-self: start; } .bd { width: 100%; height: auto; }
   .m i { display: block; height: 84px; margin-bottom: 10px; } .m p { font-size: 14.5px; margin-top: 4px; } .m b { font-weight: 500; }
-  .sz { display: flex; flex-wrap: wrap; gap: 20px 36px; align-items: end; } .sz p { display: grid; gap: 10px; } .sz span { font: 500 1em/1 var(--rhym-mono); } .sz code { color: #a08d70; }
+  .sz { display: flex; flex-wrap: wrap; gap: 20px 36px; align-items: end; } .sz p { display: grid; gap: 10px; } .silk { max-width: none; } .sz code { color: #a08d70; }
 </style>

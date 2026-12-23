@@ -55,9 +55,36 @@
 .r-range:focus-visible::-webkit-slider-thumb { background: var(--rhym-sel); }
 .r-range:focus-visible::-moz-range-thumb { background: var(--rhym-sel); }
 
-/* A window: title in tracked caps, rows on the 20px cell. */
-.r-window { background: var(--rhym-surface); border: var(--rhym-hairline) solid var(--rhym-line-hi); color: var(--rhym-text); }
-.r-window > .r-caps { padding: 6px 12px; border-bottom: var(--rhym-hairline) solid var(--rhym-line); }
+/* A window: its title is set into the top edge, rows on the 20px cell.
+   Put it on `surface`, or set --r-ground to whatever is behind it. */
+.r-window { position: relative; margin-top: 8px; padding: 12px 0 6px; border: var(--rhym-hairline) solid var(--rhym-line-hi); color: var(--rhym-text); background: var(--r-ground, var(--rhym-surface)); }
+.r-window > .r-caps { position: absolute; top: -8px; left: 8px; max-width: calc(100% - 16px); overflow: hidden; white-space: nowrap; margin: 0; padding: 0 6px; line-height: 16px; background: var(--r-ground, var(--rhym-surface)); }
+
+/* A panel: facts to look up, under an inverted bar. From kinepedia. */
+.r-panel { border: var(--rhym-hairline) solid var(--rhym-line-hi); background: var(--rhym-surface); color: var(--rhym-text); }
+.r-panel > header { display: flex; justify-content: space-between; gap: 2ch; padding: 0 12px; background: var(--rhym-text); color: var(--rhym-bg); font: 500 13px/28px var(--rhym-mono); }
+.r-panel > dl { margin: 0; padding: 6px 12px; }
+.r-panel > dl > div { display: flex; justify-content: space-between; gap: 2ch; padding: 4px 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-panel dd { margin: 0; font-family: var(--rhym-mono); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.r-panel dd small, .r-stats dd small { margin-left: 0.6ch; font-size: 0.8em; font-weight: 400; color: var(--rhym-label); }
+
+/* A few big readings in a row. From the forgejo landing page. */
+.r-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: 16px 28px; margin: 0; }
+.r-stats dt { font: 400 13px/1.5 var(--rhym-sans); color: var(--rhym-label); }
+.r-stats dd { margin: 2px 0 0; font: 500 32px/1.1 var(--rhym-mono); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* A tag: a short fact in a hairline box. Never a pill. */
+.r-tag { display: inline-block; padding: 0 6px; border: var(--rhym-hairline) solid var(--rhym-line-hi); font: 500 12px/18px var(--rhym-mono); color: var(--rhym-label); white-space: nowrap; }
+
+/* A drafting plate for a render or drawing: fine grid, corner marks. */
+.r-plate { margin: 0; border: var(--rhym-hairline) solid var(--rhym-line-hi); background: var(--rhym-surface); color: var(--rhym-text); }
+.r-plate-field { position: relative; padding: 28px; background: linear-gradient(var(--rhym-line) 1px, transparent 1px) -1px -1px / 28px 28px, linear-gradient(90deg, var(--rhym-line) 1px, transparent 1px) -1px -1px / 28px 28px; }
+.r-plate-field::before, .r-plate-field::after { content: ""; position: absolute; top: 8px; width: 14px; height: 14px; border-top: 2px solid var(--rhym-text); }
+.r-plate-field::before { left: 8px; border-left: 2px solid var(--rhym-text); }
+.r-plate-field::after { right: 8px; border-right: 2px solid var(--rhym-text); }
+.r-plate > figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 2ch; padding: 10px 14px 12px; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-plate > figcaption b { font-weight: 600; }
+.r-plate > figcaption .from { flex-basis: 100%; font: 400 12.5px/1.45 var(--rhym-mono); color: var(--rhym-label); }
 .r-row { display: grid; grid-template-columns: 1fr auto 5ch; gap: 2ch; align-items: center; width: 100%; min-height: 30px; padding: 0 12px; background: none; border: 0; color: inherit; font: 400 var(--rhym-text-body) var(--rhym-sans); text-align: left; }
 .r-row > :last-child { text-align: right; font-family: var(--rhym-mono); }
 button.r-row { cursor: pointer; }

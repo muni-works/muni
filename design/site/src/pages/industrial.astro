@@ -3,6 +3,7 @@ import Page from "../layouts/Page.astro";
 import Section from "../components/Section.astro";
 import Stage from "../components/Stage.astro";
 import Spec from "../components/Spec.astro";
+import Plate from "../components/Plate.astro";
 import Limb from "../components/Limb.astro";
 import { body, cmf, accent } from "../../../tokens/media/industrial";
 const states = [
@@ -17,7 +18,7 @@ const fams = Object.entries(accent.families);
 <Page title="Industrial" lede="Machines you'd leave out when people come over. Two body colors, one lit part, and no screws showing." src={["design/media/industrial.md", "design/dist/cmf.json"]}>
   <Section title="What the light means" note="One light, at the end that moves, because that is where your hands go. Pick a state.">
     <Stage theme="dark" flush><div class="mach" id="mach" data-s="ready">
-      <div class="im"><Limb /></div>
+      <div class="im"><Plate name="Limb" facts="812 mm · 5.0 kg · 6 joints" from="render · example values"><Limb /></Plate></div>
       <div class="ls" role="group" aria-label="Light states">{states.map(([k, n, p, d]) => <button data-k={k} aria-pressed={k === "ready" ? "true" : "false"}><b>{n}</b><span class="mono">{p}</span><span class="dim">{d}</span></button>)}</div>
     </div></Stage>
     <p class="spec-cap">A render. The light at the flange is proposed, not built.</p>
@@ -41,7 +42,7 @@ const fams = Object.entries(accent.families);
   .mach { display: grid; grid-template-columns: 1.35fr 1fr; align-items: stretch; --lamp: var(--rhym-sel); }
   .mach[data-s="off"] { --lamp: transparent; --lamp-blur: 0; } .mach[data-s="attention"] { --lamp: var(--rhym-warn); } .mach[data-s="fault"] { --lamp: var(--rhym-fault); }
   .mach[data-s="ready"] :global(.ring) { animation: ring var(--pilot-breath) var(--pilot-breath-ease) infinite; } @keyframes ring { 50% { filter: drop-shadow(0 0 3px var(--lamp)); } }
-  .im { padding: 28px; align-self: center; }
+  .im { align-self: stretch; } .im :global(.r-plate) { border: 0; height: 100%; display: grid; grid-template-rows: 1fr auto; } .im :global(.r-plate-field) { display: grid; align-items: center; }
   .ls { display: grid; } .ls button { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-content: center; padding: 12px 18px; text-align: left; background: none; border: 0; color: inherit; font: 400 14px/1.45 var(--rhym-sans); cursor: pointer; }
   .ls b { font-weight: 500; font-size: 16px; } .ls .dim { grid-column: 1 / -1; } .ls .mono { color: var(--rhym-label); }
   .ls button[aria-pressed="true"] { background: var(--rhym-text); color: var(--rhym-bg); } .ls button[aria-pressed="true"] span { color: inherit; } .ls button:focus-visible { outline: 2px solid var(--rhym-sel); outline-offset: -2px; }

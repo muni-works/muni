@@ -1,0 +1,9 @@
+---
+// A drafting plate, after kinepedia: fine grid, corner marks, facts on the bottom edge.
+interface Props { name: string; facts?: string; from?: string }
+const { name, facts, from } = Astro.props;
+---
+<figure class="r-plate">
+  <div class="r-plate-field"><slot /></div>
+  <figcaption><b>{name}</b>{facts && <span class="r-value">{facts}</span>}{from && <span class="from">{from}</span>}</figcaption>
+</figure>

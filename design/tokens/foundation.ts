@@ -144,7 +144,7 @@ export const product = {
 export const type = {
   sans: ["IBM Plex Sans", "Inter", "system-ui", "sans-serif"],
   mono: ["IBM Plex Mono", "JetBrains Mono", "ui-monospace", "monospace"],
-  serif: ["IBM Plex Serif", "Georgia", "serif"], // long-form reading only
+  serif: ["IBM Plex Serif", "Georgia", "serif"], // titles of pages people read, and long-form text; never in apps, on machines or below 20px
   weights: { body: 400, value: 500, title: 600 },
   capsTracking: "0.12em", // tracked caps: structure only, mono 600
   // Screen sizes (px), muon desktop / tablet.

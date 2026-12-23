@@ -37,6 +37,13 @@ A coarse pointer selects tablet density automatically. Padding is 1 cell, and gr
 | idle light | `#6b5a44`, or `#8a7a64` on light |
 | main button | one per page may be orange at rest; the rest are outlined |
 
+## Windows, panels, readings
+
+- **Window:** something you work in. Its title is set into the top border in tracked caps, as in muon and the Forgejo landing page.
+- **Panel:** facts you look up. Its title is an inverted bar, as on kinepedia.
+- **Readings:** a small sans label over a large Plex Mono value.
+- **Plate:** a render or drawing on a fine grid with corner marks, its name and facts along the bottom.
+
 ## Controls
 
 On/off is ■/□, never an iOS-style switch. Sliders are a 1px track with a cell-wide thumb. Chip groups are inverted blocks. Overlays sit on a one-color scrim, with the title set into the top border in tracked caps. Toasts slide in over 140ms and never cover a fault.

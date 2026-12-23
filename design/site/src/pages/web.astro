@@ -20,7 +20,7 @@ import { flame } from "../../../tokens/foundation";
           <p class="big" id="pt2">It bolts on, plugs in and does one job over and over without complaint.</p>
           <div class="inline"><button class="r-btn">See what it can do</button><a href="#page">Read the paper</a></div>
         </div>
-        <dl class="facts"><div><dt>Reach</dt><dd>812 mm</dd></div><div><dt>Lifts</dt><dd>5.0 kg</dd></div><div><dt>Joints</dt><dd>6</dd></div></dl>
+        <dl class="r-stats"><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Lifts</dt><dd>5.0<small>kg</small></dd></div><div><dt>Joints</dt><dd>6</dd></div></dl>
       </div>
     </Stage>
     <p class="spec-cap">Example values.</p>
@@ -49,8 +49,7 @@ import { flame } from "../../../tokens/foundation";
   .r-chips { justify-self: start; }
   .pg { padding: clamp(20px, 4vw, 44px); display: grid; gap: clamp(40px, 7vw, 84px); container-type: inline-size; }
   .top { display: flex; justify-content: space-between; align-items: start; gap: 24px; } .lg { width: 84px; }
-  .main { display: grid; gap: 18px; justify-items: start; } .main h3 { font-size: clamp(32px, 6cqw, 56px); line-height: 1.04; letter-spacing: -0.02em; } .big { font-size: 19px; color: var(--rhym-label); max-width: 40ch; }
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); } .facts dt { color: var(--rhym-label); font-size: 14px; } .facts dd { font: 500 clamp(16px, 3.4cqw, 26px) var(--rhym-mono); }
+  .main { display: grid; gap: 18px; justify-items: start; } .main h3 { font: 400 clamp(34px, 7cqw, 64px)/1.04 var(--rhym-serif); letter-spacing: -0.02em; } .big { font-size: 19px; color: var(--rhym-label); max-width: 40ch; }
   .ln { font-size: 20px; max-width: 44ch; }
   .og { background: var(--rhym-bg); outline: 1px solid var(--rhym-line); aspect-ratio: 1200 / 630; padding: 6%; display: flex; flex-direction: column; justify-content: space-between; } .ol { width: 16%; min-width: 70px; } .ot { font-size: clamp(24px, 4.4vw, 54px); font-weight: 600; line-height: 1.06; letter-spacing: -0.02em; max-width: 14ch; margin-top: 10px; }
 </style>

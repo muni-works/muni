@@ -9,6 +9,9 @@ const path = Astro.url.pathname.replace(/\/(index\.html)?$/, "").replace(/\.html
 const i = flat.findIndex((p) => p.href === path);
 const here = flat[i];
 const [prev, next] = [flat[i - 1], flat[i + 1]];
+// The page's own sections, for the sticky strip.
+const body = await Astro.slots.render("default");
+const secs = [...body.matchAll(/<section class="sec" id="([^"]+)"[^>]*>\s*<header[^>]*>\s*<h2[^>]*>(.*?)<\/h2>/gs)].map(([, id, t]) => ({ id, t }));
 const desc = lede?.replace(/<[^>]+>/g, "") ?? "rhym, the Muni design system.";
 ---
 <!doctype html>
@@ -60,7 +63,10 @@ const desc = lede?.replace(/<[^>]+>/g, "") ?? "rhym, the Muni design system.";
               {src.length > 0 && <p class="src">{src.map((s) => <span style="display:block">{s}</span>)}</p>}
             </header>
           )}
-          <slot />
+          {!bare && secs.length > 1 && (
+            <nav class="strip" id="strip" aria-label="On this page"><b>{title}</b><div class="track">{secs.map((s) => <a href={`#${s.id}`} set:html={s.t} />)}</div></nav>
+          )}
+          <Fragment set:html={body} />
           {here && (
             <nav class="foot" aria-label="Previous and next">
               {prev ? <a href={prev.href}><span class="dim">Before</span>{prev.label}</a> : <span />}
@@ -80,6 +86,22 @@ const desc = lede?.replace(/<[^>]+>/g, "") ?? "rhym, the Muni design system.";
         show();
       }));
       show();
+      const strip = document.getElementById("strip");
+      if (strip) {
+        const track = strip.querySelector<HTMLElement>(".track")!;
+        const links = [...track.querySelectorAll("a")], secs = links.map((a) => document.getElementById(a.hash.slice(1))!);
+        let on = -2, queued = false;
+        const mark = () => {
+          queued = false;
+          const line = strip.getBoundingClientRect().bottom + 60, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+          const i = end ? secs.length - 1 : secs.findLastIndex((s) => s.getBoundingClientRect().top <= line);
+          if (i === on) return; on = i;
+          links.forEach((a, j) => (j === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+          const a = links[i]; if (a) track.scrollLeft = a.offsetLeft - track.offsetLeft - (track.clientWidth - a.offsetWidth) / 2;
+        };
+        const queue = () => { if (!queued) { queued = true; requestAnimationFrame(mark); } };
+        addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); mark();
+      }
       const side = document.getElementById("side")!, menu = document.getElementById("menu")!;
       menu.addEventListener("click", () => menu.setAttribute("aria-expanded", String(side.toggleAttribute("data-open"))));
     </script>

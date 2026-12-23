@@ -2,14 +2,16 @@
 import Page from "../layouts/Page.astro";
 import Section from "../components/Section.astro";
 import Stage from "../components/Stage.astro";
+import { STROKES, silkPath } from "../lib/strokefont";
 import { type, glyphs } from "../../../tokens/foundation";
 const screen = [["display", "Machines that make machines", "600"], ["value", "42.5°   0.4 mm   12 V", "mono"], ["body", "The arm holds still while you load it, then carries on.", "400"], ["title", "Shoulder", "600"], ["label", "Limb · J1–J6", "caps"]] as const;
 const printSteps = [["display", "cover title"], ["xl", "part titles"], ["lg", "headings"], ["md", "second headings"], ["body", "text"], ["sm", "tables, captions"], ["xs", "labels, running heads"]] as const;
 const rows = [["Reach", "812.0", "mm"], ["Payload", "5.0", "kg"], ["Repeatability", "0.04", "mm"], ["Mass", "11.6", "kg"]];
 ---
-<Page title="Type" lede="IBM Plex, in two voices. Sans is for words, Mono is for values. Both are open fonts, so they can go anywhere the work goes." src={["design/tokens/foundation.ts"]}>
-  <Section title="Two voices" note="If you would say it, set it in Sans. If you would measure it, set it in Mono.">
-    <div class="joined" style="--min:300px">
+<Page title="Type" lede="IBM Plex does nearly everything: Sans for words, Mono for values, Serif to open a page. They are open fonts, so they go anywhere the work goes." src={["design/tokens/foundation.ts"]}>
+  <Section title="Three voices" note="If you would say it, set it in Sans. If you would measure it, Mono. Serif only opens things people sit down to read.">
+    <div class="cols" style="--min:220px">
+      <div class="stage"><p class="aa s">Aa</p><p class="r-caps">Plex Serif · titles</p><p class="al s">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ</p></div>
       <div class="stage"><p class="aa">Aa</p><p class="r-caps">Plex Sans · words</p><p class="al">abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ</p></div>
       <div class="stage"><p class="aa m">01</p><p class="r-caps">Plex Mono · values</p><p class="al m">0123456789 +−×±·° ,.:;/ 0x3C A1 B2 l1I O0</p></div>
     </div>
@@ -40,6 +42,13 @@ const rows = [["Reach", "812.0", "mm"], ["Payload", "5.0", "kg"], ["Repeatabilit
       <Stage cap="Wrong: proportional figures, ragged, units glued on."><table class="num bad"><tbody>{rows.map(([a, b, c]) => <tr><td>{a}</td><td>{b}{c}</td></tr>)}</tbody></table></Stage>
     </div>
   </Section>
+  <Section title="On circuit boards" note="Factories draw silk with a pen, so letters there are single strokes. This is our own font, from vcad.">
+    <Stage style="--pen:#fff;background:#121316" cap={`All ${Object.keys(STROKES).length} characters, drawn from vcad's own stroke data. Lowercase comes out as capitals.`}>
+      <svg viewBox="-4 -26 760 178" class="pen" role="img" aria-label="Every character in vcad's stroke font">
+        {["ABCDEFGHIJKLMNOPQRS", "TUVWXYZ0123456789", "-.,/:+()°%#*=_<>\"'"].map((l, i) => <path d={silkPath(l, 32)} transform={`translate(0 ${10 + i * 62})`} />)}
+      </svg>
+    </Stage>
+  </Section>
   <Section title="Glyphs" note="The whole icon set. If a font has these, it can draw a rhym screen. No emoji, no icon fonts.">
     <Stage class="gl">
       {[["box", glyphs.box], ["on, off", glyphs.on + glyphs.off], ["trust", Object.values(glyphs.trust).join("")], ["move", glyphs.nav], ["bars", glyphs.bars], ["hazard", glyphs.hazard.repeat(4)], ["marks", glyphs.misc]].map(([k, v]) => <div><span class="dim">{k}</span><span class="g">{v}</span></div>)}
@@ -47,10 +56,12 @@ const rows = [["Reach", "812.0", "mm"], ["Payload", "5.0", "kg"], ["Repeatabilit
   </Section>
 </Page>
 <style>
-  .aa { font-size: clamp(96px, 13vw, 168px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; margin-bottom: 22px; }
+  .aa { font-size: clamp(88px, 9vw, 128px); font-weight: 600; line-height: 1; letter-spacing: -0.04em; margin-bottom: 22px; }
+  .s { font-family: var(--rhym-serif); font-weight: 400; }
   .m { font-family: var(--rhym-mono); font-weight: 500; }
   .al { margin-top: 10px; color: var(--rhym-label); overflow-wrap: anywhere; }
   .w p { font-size: clamp(22px, 3vw, 34px); line-height: 1.45; letter-spacing: -0.01em; }
+  .pen path { fill: none; stroke: var(--pen); stroke-width: 4.6; stroke-linecap: round; stroke-linejoin: round; }
   .ladder { display: grid; gap: 0; }
   .ladder > div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 10px 0; }
   .ladder > div:first-child { padding-top: 0; }

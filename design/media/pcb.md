@@ -20,7 +20,7 @@ Outputs:
 
 ## Silk typography
 
-- **Font:** KiCad stroke font, or the vcad stroke font drawn as lines. Never TrueType.
+- **Font:** KiCad stroke font, or the vcad stroke font drawn as lines. Never TrueType. vcad's font has 54 characters and drops the rest without a warning, including the `·` and `−` this spec asks for; add those two glyphs in vcad.
 - **Cap height:** at least 0.7 mm. Sizes: title 1.65, label 1.0, legend 0.8, fine 0.7 mm. badj has 17 texts below 0.8 mm and some at 0.62; fix them at the next revision.
 - **Line width:** `max(0.15 mm, 0.15 × height)`. Strokes keep 0.35 mm from copper.
 - **Case:** UPPER for the title block and connector labels. Values keep their own case (`0x3C`, `4L · 1.6MM`).
