@@ -69,10 +69,15 @@
 // Type: Plex Sans for words, Plex Mono for values (ship the OTFs in fonts/)
 #let rhym-sans = ("IBM Plex Sans",)
 #let rhym-mono = ("IBM Plex Mono",)
+// Heavier cuts are picked by family: weight alone stays on Regular.
+#let rhym-sans-medium = ("IBM Plex Sans Medm", "IBM Plex Sans")
+#let rhym-sans-strong = ("IBM Plex Sans SmBld", "IBM Plex Sans")
+#let rhym-mono-medium = ("IBM Plex Mono Medm", "IBM Plex Mono")
+#let rhym-mono-strong = ("IBM Plex Mono SmBld", "IBM Plex Mono")
 #let rhym-size = (xs: 6.5pt, sm: 7.5pt, body: 9pt, md: 10.5pt, lg: 13pt, xl: 16pt, display: 44pt)
 #let rhym-caps-tracking = 0.12em
 #let rhym-hairline = 0.5pt
 
 // Helpers
-#let rhym-caps(body, fill: none) = text(font: rhym-mono, weight: 600, tracking: rhym-caps-tracking, size: rhym-size.xs, fill: if fill == none { rhym-dark.label } else { fill }, upper(body))
+#let rhym-caps(body, fill: none) = text(font: rhym-mono-strong, weight: 600, tracking: rhym-caps-tracking, size: rhym-size.xs, fill: if fill == none { rhym-dark.label } else { fill }, upper(body))
 #let rhym-dot(size: 4.5pt, fill: rhym-flame) = box(baseline: -0.15em, circle(radius: size / 2, fill: fill, stroke: none))

@@ -35,6 +35,12 @@ export function buildSystemCSS(): string {
     ...roleVars("dark", "  "),
     "}",
     "",
+    "/* A dark area inside a light page */",
+    '[data-theme="dark"] {',
+    ...roleVars("dark", "  "),
+    `  --rhym-hairline: ${shape.hairline.screen};`,
+    "}",
+    "",
     "/* Light: opt in with data-theme, or follow the OS unless dark is forced */",
     '[data-theme="light"] {',
     ...roleVars("light", "  "),
@@ -101,12 +107,18 @@ export function buildSystemTypst(): string {
   l.push("// Type: Plex Sans for words, Plex Mono for values (ship the OTFs in fonts/)");
   l.push(`#let rhym-sans = ("IBM Plex Sans",)`);
   l.push(`#let rhym-mono = ("IBM Plex Mono",)`);
+  // Typst reads each Plex weight as its own family, so weight: 600 alone never leaves Regular.
+  l.push("// Heavier cuts are picked by family: weight alone stays on Regular.");
+  l.push(`#let rhym-sans-medium = ("IBM Plex Sans Medm", "IBM Plex Sans")`);
+  l.push(`#let rhym-sans-strong = ("IBM Plex Sans SmBld", "IBM Plex Sans")`);
+  l.push(`#let rhym-mono-medium = ("IBM Plex Mono Medm", "IBM Plex Mono")`);
+  l.push(`#let rhym-mono-strong = ("IBM Plex Mono SmBld", "IBM Plex Mono")`);
   l.push(`#let rhym-size = (${Object.entries(type.print).map(([k, v]) => `${k}: ${v}pt`).join(", ")})`);
   l.push(`#let rhym-caps-tracking = ${type.capsTracking}`);
   l.push(`#let rhym-hairline = ${shape.hairline.print}`);
   l.push("");
   l.push("// Helpers");
-  l.push("#let rhym-caps(body, fill: none) = text(font: rhym-mono, weight: 600, tracking: rhym-caps-tracking, size: rhym-size.xs, fill: if fill == none { rhym-dark.label } else { fill }, upper(body))");
+  l.push("#let rhym-caps(body, fill: none) = text(font: rhym-mono-strong, weight: 600, tracking: rhym-caps-tracking, size: rhym-size.xs, fill: if fill == none { rhym-dark.label } else { fill }, upper(body))");
   l.push("#let rhym-dot(size: 4.5pt, fill: rhym-flame) = box(baseline: -0.15em, circle(radius: size / 2, fill: fill, stroke: none))");
   l.push("");
   return l.join("\n");

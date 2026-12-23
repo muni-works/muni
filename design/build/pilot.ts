@@ -17,7 +17,7 @@ import { pilot } from "../tokens/pilot";
 type PilotTheme = keyof typeof pilot.color;
 const cssVar = (indent: string, name: string, value: string) => `${indent}--pilot-${name}: ${value};`;
 
-// The part that differs by theme: colours, and the glows made from them.
+// The part that differs by theme: colors, and the glows made from them.
 export function pilotThemeVars(theme: PilotTheme, indent = "  "): string[] {
   return [
     ...Object.entries(pilot.color[theme]).map(([k, v]) => cssVar(indent, k, v)),
@@ -56,6 +56,10 @@ export function buildPilotCSS(): string {
     ":root {",
     ...pilotVars("dark"),
     "}",
+    "/* A dark area inside a light page */",
+    '[data-theme="dark"] {',
+    ...pilotThemeVars("dark"),
+    "}",
     "",
     "/* On light, a darker flame that clears 3:1. Follows the OS unless the page picks a theme:",
     "   a page that is always dark must set data-theme=\"dark\" (or .dark) on <html>. */",
@@ -65,6 +69,15 @@ export function buildPilotCSS(): string {
     "@media (prefers-color-scheme: light) {",
     "  :root:not([data-theme], .dark) {",
     ...pilotThemeVars("light", "    "),
+    "  }",
+    "}",
+    "/* High contrast: no glow */",
+    '[data-theme="hc"] {',
+    ...pilotThemeVars("hc"),
+    "}",
+    "@media (prefers-contrast: more) {",
+    "  :root:not([data-theme], .dark) {",
+    ...pilotThemeVars("hc", "    "),
     "  }",
     "}",
     "",

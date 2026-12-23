@@ -8,7 +8,7 @@ Covers research papers, the vision, datasheets, manuals, one-pagers, decks, busi
 #import "/design/dist/rhym.typ": *   // rhym-dark, rhym-light, rhym-flame, rhym-neon, rhym-family, rhym-size, rhym-caps, rhym-dot
 ```
 
-Fonts: the 12 IBM Plex OTFs (OFL), passed with `--font-path`. Today each paper carries its own identical copy. The target is one shared `paper/fonts/plex/`.
+Fonts: the 12 IBM Plex OTFs (OFL), passed with `--font-path`. Typst reads each Plex weight as a separate family, so `weight: 600` alone prints Regular. Use `rhym-sans-strong`, `rhym-sans-medium`, `rhym-mono-strong` and `rhym-mono-medium`. Today each paper carries its own identical copy of the fonts. The target is one shared `paper/fonts/plex/`.
 
 ## Two stocks
 
@@ -57,8 +57,9 @@ Math is New Computer Modern Math with Plex letters. Units take a no-break space.
 - **No page may start with a figure or table.** Check with `typst query … --input figpos=1` (y < 110 pt).
 - **Equations inside figures** carry `alt: "in-frame"` so the HTML export keeps them.
 - **One source, two outputs:** `--input target=html` builds the web post. Guard print-only show rules with `if web`.
-- **Product names** are coloured by family with the `brand-names` show rule. The same mapping is `rhym-product` / `rhym-family`.
+- **Product names** are colored by family with the `brand-names` show rule. The same mapping is `rhym-product` / `rhym-family`.
 - **Status chips** use the warm status set (ok/warn/fault/info), not the neon family set (S4). Failed is `#ff5a4a` on dark stock and `#c42020` on light, never vcad's `#ff2052`.
+- **Tables** get one hairline under the heads. Space separates the rows.
 - **Lists** use a small square marker. **Frames** have radius 0. **Asides** have an orange caps title (that's the page's flame, so the page gets no other).
 - **Revisions.** Every document carries `Rev <major>.<minor> · Month YYYY`.
 
@@ -68,7 +69,7 @@ Math is New Computer Modern Math with Plex letters. Units take a no-break space.
 |---|---|
 | business card | 3.5 × 2 in, light stock. Logo in flame on the front; name in Plex Sans 600 9 pt; role and contact in Plex Mono 7.5 pt `label` |
 | equipment label | light stock or matte black vinyl. MUNI · NAME / REV / SN in Plex Mono caps, the same title block as PCB silk. No orange except the logo dot |
-| packaging | matte black or kraft. One flame mark per face, specs in Plex Mono with trust glyphs (■ measured, ● derived, ◐ modelled) |
+| packaging | matte black or kraft. One flame mark per face, specs in Plex Mono with trust glyphs (■ measured, ● derived, ◐ modeled) |
 | email signature | plain text, `-- ` then name / role / muni.works. No images |
 
 ## State and migration

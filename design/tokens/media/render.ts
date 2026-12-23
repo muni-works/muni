@@ -26,7 +26,7 @@ export const renderPalette = {
 
 export const render = {
   background: { light: themes.light.bg, dark: themes.dark.bg },
-  emissive: { pilot: { colour: flame.dark, strength: 4.0, note: "light pipe at full; breath scales 1.0 → 0.4" } },
-  lighting: "neutral studio rig (irys-light): warm key upper-left, cool fill, rim behind. No coloured lights.",
+  emissive: { pilot: { color: flame.dark, strength: 4.0, note: "light pipe at full; breath scales 1.0 → 0.4" } },
+  lighting: "neutral studio rig (irys-light): warm key upper-left, cool fill, rim behind. No colored lights.",
   camera: { hero: "3/4 iso, 30° elevation, FOV 30", detail: "orthographic or FOV 20" },
 } as const;

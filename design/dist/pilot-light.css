@@ -20,6 +20,19 @@
   --pilot-change: 0.2s;
   --pilot-change-ease: ease;
 }
+/* A dark area inside a light page */
+[data-theme="dark"] {
+  --pilot-flame: #ff6600;
+  --pilot-warm: #ff6600aa;
+  --pilot-idle: #6b5a44;
+  --pilot-alert: #ff5a4a;
+  --pilot-off-border: #6b5a44;
+  --pilot-glow-high: 0 0 0 2px #ff660026, 0 0 10px 1px #ff6600aa;
+  --pilot-glow-low: 0 0 0 2px #ff660014, 0 0 6px 0 #ff660066;
+  --pilot-glow-warm: 0 0 6px #ff660066;
+  --pilot-glow-alert: 0 0 0 2px #ff5a4a26, 0 0 10px 1px #ff5a4aaa;
+  --pilot-glow-none: none;
+}
 
 /* On light, a darker flame that clears 3:1. Follows the OS unless the page picks a theme:
    a page that is always dark must set data-theme="dark" (or .dark) on <html>. */
@@ -46,6 +59,33 @@
     --pilot-glow-low: 0 0 0 2px #d4550014, 0 0 6px 0 #d4550066;
     --pilot-glow-warm: 0 0 6px #d4550066;
     --pilot-glow-alert: 0 0 0 2px #c4202026, 0 0 10px 1px #c42020aa;
+    --pilot-glow-none: none;
+  }
+}
+/* High contrast: no glow */
+[data-theme="hc"] {
+  --pilot-flame: #ff781f;
+  --pilot-warm: #ff781faa;
+  --pilot-idle: #ece5d8;
+  --pilot-alert: #ff7070;
+  --pilot-off-border: #a0805e;
+  --pilot-glow-high: none;
+  --pilot-glow-low: none;
+  --pilot-glow-warm: none;
+  --pilot-glow-alert: none;
+  --pilot-glow-none: none;
+}
+@media (prefers-contrast: more) {
+  :root:not([data-theme], .dark) {
+    --pilot-flame: #ff781f;
+    --pilot-warm: #ff781faa;
+    --pilot-idle: #ece5d8;
+    --pilot-alert: #ff7070;
+    --pilot-off-border: #a0805e;
+    --pilot-glow-high: none;
+    --pilot-glow-low: none;
+    --pilot-glow-warm: none;
+    --pilot-glow-alert: none;
     --pilot-glow-none: none;
   }
 }

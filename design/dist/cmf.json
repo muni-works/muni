@@ -3,12 +3,12 @@
     "black": {
       "hex": "#121213",
       "finish": "satin",
-      "note": "default colourway"
+      "note": "default colorway"
     },
     "white": {
       "hex": "#ECECE9",
       "finish": "satin",
-      "note": "white colourway; metal stays black"
+      "note": "white colorway; metal stays black"
     }
   },
   "accent": {
@@ -29,104 +29,104 @@
     {
       "part": "shells, sleeves",
       "material": "PA12",
-      "process": "MJF, dyed, vapour-smoothed",
-      "colour": "body",
+      "process": "MJF, dyed, vapor-smoothed",
+      "color": "body",
       "finish": "satin"
     },
     {
       "part": "shells (MVP / 1k)",
       "material": "PETG → PC/ABS",
       "process": "FDM → injection, MT-11010 texture",
-      "colour": "body",
+      "color": "body",
       "finish": "satin"
     },
     {
       "part": "structural metal",
-      "material": "6061 / 5052 aluminium",
+      "material": "6061 / 5052 aluminum",
       "process": "machined, Type II anodize",
-      "colour": "black",
+      "color": "black",
       "finish": "satin"
     },
     {
       "part": "accent ring / inlay",
       "material": "SLA resin or fluorescent masterbatch",
-      "process": "printed or moulded, bonded flush",
-      "colour": "flame",
+      "process": "printed or molded, bonded flush",
+      "color": "flame",
       "finish": "satin"
     },
     {
       "part": "grip faces",
       "material": "TPU",
       "process": "printed or cast",
-      "colour": "flame",
+      "color": "flame",
       "finish": "matte"
     },
     {
       "part": "gears, racks",
       "material": "POM",
-      "process": "machined / moulded",
-      "colour": "black",
-      "finish": "as-moulded"
+      "process": "machined / molded",
+      "color": "black",
+      "finish": "as-molded"
     },
     {
       "part": "light pipes",
       "material": "PC / PMMA",
-      "process": "moulded",
-      "colour": "clear, frosted",
+      "process": "molded",
+      "color": "clear, frosted",
       "finish": "frosted"
     },
     {
       "part": "screens, windows",
       "material": "glass",
       "process": "dead-front black",
-      "colour": "black",
+      "color": "black",
       "finish": "gloss (the only gloss)"
     },
     {
       "part": "fasteners",
       "material": "steel",
       "process": "black oxide",
-      "colour": "black",
+      "color": "black",
       "finish": "hidden from visible faces"
     }
   ],
   "lights": [
     {
       "state": "off",
-      "colour": "none",
+      "color": "none",
       "pattern": "dark"
     },
     {
       "state": "standby (alive, ready)",
-      "colour": "flame #ff6600",
+      "color": "flame #ff6600",
       "pattern": "breath 3.2 s",
       "note": "the pilot light: lit while the machine sleeps"
     },
     {
       "state": "operating",
-      "colour": "flame #ff6600",
+      "color": "flame #ff6600",
       "pattern": "steady"
     },
     {
       "state": "needs attention",
-      "colour": "warn yellow #e9c84a",
+      "color": "warn yellow #e9c84a",
       "pattern": "steady"
     },
     {
       "state": "fault",
-      "colour": "fault red #ff5a4a",
+      "color": "fault red #ff5a4a",
       "pattern": "steady",
       "note": "never breathes; shown with a word on any screen"
     },
     {
       "state": "e-stop",
-      "colour": "red",
+      "color": "red",
       "pattern": "steady",
       "note": "red mushroom on yellow (ISO 13850)"
     },
     {
       "state": "camera / mic live",
-      "colour": "white",
+      "color": "white",
       "pattern": "steady",
       "note": "hardware-wired, cannot be overridden"
     }

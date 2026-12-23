@@ -1,6 +1,6 @@
 /**
  * Sound — the UI and machine sound library (mote synth, 44.1 kHz mono).
- * Source: v1 design site sound.astro + lib/synth.ts. Character: warm, mechanical,
+ * Playable: design site /sound (lib/sounds.ts, lib/synth.ts). Character: warm, mechanical,
  * never startling (only e-stop is harsh). Off by default on screens; machines speak.
  */
 export const bands = {

@@ -8,10 +8,10 @@ Muni sounds like a competent engineer explaining something real to a smart frien
 
 - **Short and concrete.** Use numbers instead of adjectives ("2.1 kg, 0.4 mm repeatability", not "lightweight and precise").
 - **No hype.** No exclamation marks, no emoji, no "simply", "just", "revolutionary" or "seamless". The only wink allowed is on the 404.
-- **Honest about maturity.** Every spec is *measured*, *derived* or *modelled*, with the source quoted. Nothing is called measured before it is. No ship dates or safety ratings until they exist.
+- **Honest about maturity.** Every spec is *measured*, *derived* or *modeled*, with the source quoted. Nothing is called measured before it is. No ship dates or safety ratings until they exist.
 - **Say what happened, never blame.** Errors explain the failure and the next step. A button is a verb, three words at most.
 - **Section titles are laconic** (vision D18). Far-future stages may be poetic; product copy may not.
-- **People words for people.** Family-facing surfaces say "mum's tablet", not `pika`.
+- **People words for people.** Family-facing surfaces say "mom's tablet", not `pika`.
 - **Rose is never gendered.** Write "Rose" or "it".
 
 ## Case and naming
@@ -30,7 +30,7 @@ Muni sounds like a competent engineer explaining something real to a smart frien
 
 - True minus `−`, times `×` and plus-minus `±`.
 - Thin or no-break space before units (`12 V`, `0.4 mm`). A number never wraps away from its unit.
-- Times as `2h` / `3d`. Dates as `2026-12-22` in data and `22 December 2026` in prose.
+- Times as `2h` / `3d`. Dates as `2026-12-22` in data and `December 22, 2026` in prose.
 - No ellipses in UI: text that doesn't fit clips at the cell edge.
 - No italics in the TUI; emphasis is bold.
 
@@ -44,7 +44,7 @@ Muni sounds like a competent engineer explaining something real to a smart frien
 
 Outputs: `dist/terminal/` contains ghostty, alacritty, kitty and Xresources themes, plus `ansi.json`.
 
-| ANSI | colour | role |
+| ANSI | color | role |
 |---|---|---|
 | 0 | `#0b0907` | bg |
 | 1 | `#ff5a4a` | fault |
@@ -61,7 +61,7 @@ Outputs: `dist/terminal/` contains ghostty, alacritty, kitty and Xresources them
 - **Orange is deliberately not in the 16,** so no third-party program can paint the flame.
 - **Selection** is truecolor `\e[48;2;255;102;0m` (generated from `FLAME`) with black ink. When `COLORTERM` isn't truecolor, fall back to reverse video (`\e[7m`).
 - **CLI output** (Rust crates owo-colors, crossterm, nu-ansi-term): use the role mapping in `tokens/media/terminal.ts` (`cliRoles`).
-  - Healthy output is uncoloured. Only exceptions get colour. Respect `NO_COLOR`.
+  - Healthy output is uncolored. Only exceptions get color. Respect `NO_COLOR`.
   - Progress is cell bars `▁…█`. On/off is `■ □`. The trust glyphs are `■ ● ◐ ○`.
 - **Required glyph set:** `─│┌┐└┘├┤┬┴┼━ ■□ ›‹↑↓↵ ▁…█ ▞ °·`. No Nerd Font icons.
 
@@ -71,6 +71,6 @@ E-ink panels (badj: black/white/red) follow the TUI. The text is the interface, 
 
 ## State
 
-- Muni has no CLI colour convention today: frog, pond, loon and vcad each pick their own. The roles above are the convention to adopt.
+- Muni has no CLI color convention today: frog, pond, loon and vcad each pick their own. The roles above are the convention to adopt.
 - muon's own `muon-tty` theme and its ghostty theme still use pre-Pilot-Light values; these outputs are the corrected set.
 - The repo README still says "pairs"; vision D29 renamed it to "duet".

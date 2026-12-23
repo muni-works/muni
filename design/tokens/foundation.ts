@@ -7,7 +7,7 @@
  *
  * Source: muon's Pilot Light treatment (muon design/agency/treatment/tokens.toml,
  * adopted 2026-10-07 in d5a2993), with Muni overrides marked [muni].
- * Roles, not colours: consumers read role names, never raw hex.
+ * Roles, not colors: consumers read role names, never raw hex.
  */
 
 // ── The flame ────────────────────────────────────────────────────────────────
@@ -24,16 +24,19 @@ const mix = (hex: string, to: 0 | 255, amount: number) =>
     .map((i) => parseInt(hex.slice(i, i + 2), 16))
     .map((c) => Math.round(c + (to - c) * amount).toString(16).padStart(2, "0"))
     .join("");
-const darken = (amount: number) => mix(FLAME, 0, amount);
-const lighten = (amount: number) => mix(FLAME, 255, amount);
+
+// Every shade of a flame. A function so the design site can try other colors.
+export const shades = (hex: string) => ({
+  dark: hex, // on warm black: 7.15:1 against black ink
+  light: mix(hex, 0, 0.167), // #d45500 on paper: 3.6:1 as a shape (WCAG 1.4.11)
+  hc: mix(hex, 255, 0.12),
+  press: { dark: mix(hex, 0, 0.12), light: mix(hex, 0, 0.278), hc: hex },
+  // Orange as text exists only as the caret of the focused input.
+  caret: { dark: mix(hex, 255, 0.2), light: mix(hex, 0, 0.396), hc: mix(hex, 255, 0.3) },
+});
 
 export const flame = {
-  dark: FLAME, // on warm black: 7.15:1 against black ink
-  light: darken(0.167), // #d45500 on paper: 3.6:1 as a shape (WCAG 1.4.11)
-  hc: lighten(0.12),
-  press: { dark: darken(0.12), light: darken(0.278), hc: FLAME },
-  // Orange as text exists only as the caret of the focused input.
-  caret: { dark: lighten(0.2), light: darken(0.396), hc: lighten(0.3) },
+  ...shades(FLAME),
   ink: "#000000", // what sits on the flame
   // Physical references for non-screen media (approximate; proof before use).
   // Set by hand: re-match these if FLAME changes.
@@ -51,7 +54,7 @@ export const themes = {
     "line-hi": "#4a3a2a", // box outlines (non-text)
     text: "#e8e1d2",
     label: "#a08d70", // dim labels, still AA
-    faint: "#6b5a44", // disabled glyphs, and the idle light (OPEN: idle grey, D-PL8)
+    faint: "#6b5a44", // disabled glyphs, and the idle light (OPEN: idle gray, D-PL8)
     sel: flame.dark,
     "sel-press": flame.press.dark,
     "sel-ink": flame.ink,
@@ -107,7 +110,7 @@ export type Role = keyof (typeof themes)["dark"];
 
 // ── Families ─────────────────────────────────────────────────────────────────
 // Product families have a neon each. Neon is identity (names, covers, hero art),
-// never status: a family colour on a readout would read as ok/warn/fault.
+// never status: a family color on a readout would read as ok/warn/fault.
 export const neon = {
   orange: FLAME, // there is one orange, neon or not (S1)
   yellow: "#ffd400",
@@ -126,7 +129,7 @@ export const family = {
   silicon: { neon: themes.dark.label, label: "silicon" },
 } as const;
 
-// Product identity colours as the web landing and the papers use them.
+// Product identity colors as the web landing and the papers use them.
 export const product = {
   tang: neon.yellow,
   vcad: neon.red,
@@ -188,7 +191,7 @@ export const glyphs = {
   box: "─│┌┐└┘├┤┬┴┼━",
   on: "■",
   off: "□",
-  trust: { measured: "■", derived: "●", modelled: "◐", none: "○" },
+  trust: { measured: "■", derived: "●", modeled: "◐", none: "○" },
   nav: "›‹↑↓↵",
   bars: "▁▂▃▄▅▆▇█",
   hazard: "▞",

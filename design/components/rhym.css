@@ -1,0 +1,101 @@
+/* rhym components: plain classes over the --rhym-* roles.
+   Needs dist/rhym.css and dist/pilot-light.css. No framework, no script.
+   Rules: design/media/gui.md and design/media/web.md. */
+
+.r-caps {
+  font: 600 var(--rhym-text-label) / 1.4 var(--rhym-mono);
+  letter-spacing: var(--rhym-caps-tracking);
+  text-transform: uppercase;
+  color: var(--rhym-label);
+}
+.r-value { font-family: var(--rhym-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* Button: outlined at rest, filled only when it is where you are. */
+.r-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 1ch;
+  min-height: 32px; padding: 0 14px;
+  font: 500 var(--rhym-text-body) / 1 var(--rhym-sans);
+  color: var(--rhym-text); background: transparent;
+  border: var(--rhym-hairline) solid var(--rhym-line-hi); border-radius: 0;
+  cursor: pointer; text-decoration: none;
+}
+.r-btn:hover, .r-btn:focus-visible { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease); }
+.r-btn:active { background: var(--rhym-sel-press); border-color: var(--rhym-sel-press); }
+.r-btn:disabled { color: var(--rhym-faint); border-color: var(--rhym-line); background: transparent; cursor: not-allowed; }
+/* OPEN (O1): whether one main button per page may be orange at rest. */
+.r-btn[data-main] { background: var(--rhym-sel); border-color: var(--rhym-sel); color: var(--rhym-sel-ink); }
+.r-btn[data-armed] { background: transparent; border-color: var(--rhym-fault); color: var(--rhym-fault); }
+@media (pointer: coarse) { .r-btn { min-height: 48px; } }
+
+/* On/off is a filled or empty square. Never a sliding switch, never orange. */
+.r-toggle { display: inline-flex; align-items: center; gap: 1ch; padding: 4px 6px; background: none; border: 0; color: var(--rhym-text); font: 400 var(--rhym-text-body) var(--rhym-sans); cursor: pointer; }
+.r-toggle::before { content: "□"; font-family: var(--rhym-mono); color: var(--rhym-label); }
+.r-toggle[aria-pressed="true"]::before, .r-toggle[aria-checked="true"]::before { content: "■"; color: var(--rhym-text); }
+.r-toggle:focus-visible { outline: 0; background: var(--rhym-sel); color: var(--rhym-sel-ink); }
+.r-toggle:focus-visible::before { color: inherit !important; }
+
+/* One of a few: the chosen one is an inverted block. */
+.r-chips { display: inline-flex; flex-wrap: wrap; border: var(--rhym-hairline) solid var(--rhym-line-hi); }
+.r-chips button { min-height: 32px; padding: 0 12px; background: none; border: 0; color: var(--rhym-label); font: 500 13px var(--rhym-mono); cursor: pointer; }
+.r-chips button + button { border-left: var(--rhym-hairline) solid var(--rhym-line); }
+.r-chips button:hover { color: var(--rhym-text); }
+.r-chips button[aria-pressed="true"] { background: var(--rhym-text); color: var(--rhym-bg); }
+.r-chips button:focus-visible { outline: 2px solid var(--rhym-sel); outline-offset: -2px; }
+@media (pointer: coarse) { .r-chips button { min-height: 48px; } }
+
+.r-field { display: grid; gap: 6px; }
+.r-input { height: 32px; padding: 0 10px; background: var(--rhym-raised); color: var(--rhym-text); caret-color: var(--rhym-caret); border: var(--rhym-hairline) solid var(--rhym-line-hi); border-radius: 0; font: 500 var(--rhym-text-value) var(--rhym-mono); }
+.r-input:focus { outline: none; border-color: var(--rhym-sel); }
+.r-input[aria-invalid="true"] { border-color: var(--rhym-fault); }
+
+.r-range { appearance: none; width: 100%; height: 24px; background: linear-gradient(var(--rhym-line-hi), var(--rhym-line-hi)) center / 100% 1px no-repeat; cursor: pointer; }
+.r-range::-webkit-slider-thumb { appearance: none; width: 9px; height: 20px; background: var(--rhym-text); border: 0; border-radius: 0; }
+.r-range::-moz-range-thumb { width: 9px; height: 20px; background: var(--rhym-text); border: 0; border-radius: 0; }
+.r-range:focus-visible { outline: none; }
+.r-range:focus-visible::-webkit-slider-thumb { background: var(--rhym-sel); }
+.r-range:focus-visible::-moz-range-thumb { background: var(--rhym-sel); }
+
+/* A window: title in tracked caps, rows on the 20px cell. */
+.r-window { background: var(--rhym-surface); border: var(--rhym-hairline) solid var(--rhym-line-hi); color: var(--rhym-text); }
+.r-window > .r-caps { padding: 6px 12px; border-bottom: var(--rhym-hairline) solid var(--rhym-line); }
+.r-row { display: grid; grid-template-columns: 1fr auto 5ch; gap: 2ch; align-items: center; width: 100%; min-height: 30px; padding: 0 12px; background: none; border: 0; color: inherit; font: 400 var(--rhym-text-body) var(--rhym-sans); text-align: left; }
+.r-row > :last-child { text-align: right; font-family: var(--rhym-mono); }
+button.r-row { cursor: pointer; }
+.r-row[aria-current="true"], button.r-row:focus-visible { background: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; }
+.r-row[data-fault] { color: var(--rhym-fault); box-shadow: inset 2px 0 0 var(--rhym-fault); }
+.r-row[data-off] { color: var(--rhym-label); }
+
+/* Status: a word, always. Color only when it is not fine. */
+.r-status { display: inline-flex; align-items: center; gap: 1ch; font: 500 13px var(--rhym-mono); }
+.r-status[data-s="ok"] { color: var(--rhym-text); }
+.r-status[data-s="warn"] { color: var(--rhym-warn); }
+.r-status[data-s="fault"] { color: var(--rhym-fault); }
+.r-status[data-s="info"] { color: var(--rhym-info); }
+
+/* Fault: steady, loud, with a next step. Never fades. */
+.r-fault { border: var(--rhym-hairline) solid var(--rhym-fault); background: var(--rhym-surface); color: var(--rhym-text); }
+.r-fault::before { content: ""; display: block; height: 10px; background: repeating-linear-gradient(135deg, var(--rhym-fault) 0 8px, transparent 8px 16px); }
+.r-fault > * { margin: 12px 14px; }
+.r-fault > .r-caps { color: var(--rhym-fault); }
+
+.r-toast { padding: 10px 14px; background: var(--rhym-raised); border: var(--rhym-hairline) solid var(--rhym-line-hi); color: var(--rhym-text); font: 400 var(--rhym-text-body) var(--rhym-sans); }
+
+.r-table { width: 100%; border-collapse: collapse; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-table th { padding: 6px 16px 6px 0; text-align: left; font: 600 var(--rhym-text-label) / 1.4 var(--rhym-mono); letter-spacing: var(--rhym-caps-tracking); text-transform: uppercase; color: var(--rhym-label); }
+/* Space separates the rows. One line under the heads is enough. */
+.r-table thead th { border-bottom: var(--rhym-hairline) solid var(--rhym-line-hi); }
+.r-table td { padding: 6px 16px 6px 0; vertical-align: top; }
+.r-table tbody tr:first-child td { padding-top: 12px; }
+.r-table [data-num] { text-align: right; font-family: var(--rhym-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* The nav menu from muni.works: the pilot light marks the page you are on. */
+.r-menu { display: grid; margin: 0; padding: 0; list-style: none; }
+.r-menu a { display: flex; align-items: center; gap: 12px; padding: 5px 0; color: var(--rhym-label); text-decoration: none; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-menu a:hover, .r-menu a[aria-current] { color: var(--rhym-text); }
+.r-menu a:focus-visible { outline: 1px solid var(--rhym-sel); outline-offset: 2px; }
+
+/* Loader: a light gliding along a hairline. OPEN (O4): where it rests when motion is off. */
+.r-loader { position: relative; height: 1px; background: var(--rhym-line-hi); overflow: hidden; }
+.r-loader::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 25%; background: var(--rhym-sel); animation: r-glide var(--pilot-breath) ease-in-out infinite alternate; }
+@keyframes r-glide { from { transform: translateX(0); } to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .r-loader::after { animation: none; transform: translateX(150%); } }

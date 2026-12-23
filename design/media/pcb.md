@@ -58,17 +58,17 @@ Revision format: `REV <letter><n>`, so `REV A1`, `REV A2`, `REV B1`. This replac
 
 ## Renders
 
-Board renders use the stackup colours: matte black mask, the chosen silk, ENIG `#D9A84C`. vcad's PCB preview defaults to a green mask and white silk; set it to black. Use the hardware loons' `pcb` green only for third-party boards.
+Board renders use the stackup colors: matte black mask, the chosen silk, ENIG `#D9A84C`. vcad's PCB preview defaults to a green mask and white silk; set it to black. Use the hardware loons' `pcb` green only for third-party boards.
 
 ## Migrate
 
 - Restore `electronics/STANDARD.md` (deleted; recoverable with `git show 67474a4:electronics/STANDARD.md` in rose), pointing here.
 - Fix badj's sub-0.7 mm text.
-- Set the A27 torc stackup colours.
-- Normalise revision strings.
+- Set the A27 torc stackup colors.
+- Normalize revision strings.
 - Unify the mask black: badj `#121316`, KiCad `"Black"` and lymb `#121213`.
 
 ## Decisions
 
-- **P1: silk colour.** White as standard with a gold logo (as proposed), or orange `#FF6600` silk for every board (badj, torc)? Orange is a cosmetic request that not every fab offers.
+- **P1: silk color.** White as standard with a gold logo (as proposed), or orange `#FF6600` silk for every board (badj, torc)? Orange is a cosmetic request that not every fab offers.
 - **P2: revision format.** `REV A1`?

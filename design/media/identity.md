@@ -20,21 +20,21 @@ One continuous stroke writes `muni`, and the **i-dot is the flame.** The mark is
   - silk: the 8 mm footprint
   - Below that, use the i-dot alone (favicon).
 
-## Colour
+## Color
 
 | ground | mark | i-dot |
 |---|---|---|
 | dark (`#0b0907`, black, matte black mask) | `#ff6600` (the primary use) | `#ff6600` |
 | paper / light | `#1a140e` | `#d45500`, the flame's light-background shade |
 | orange | `#000000` | `#000000` |
-| one-colour (silk, laser, emboss, fax) | single colour | same colour |
+| one-color (silk, laser, emboss, fax) | single color | same color |
 | copper | bare ENIG, gold footprint | same |
 
 muon's rule "no orange wordmark" applies inside the muon OS, where orange means focus. Everywhere else, the Muni mark is the brand's one licensed use of the flame as identity.
 
 ## Never
 
-- Recolour the mark in a family neon.
+- Recolor the mark in a family neon.
 - Add effects: outline, shadow, glow, gradient.
 - Rotate, stretch or re-letter it.
 - Set it smaller than the minimum.
@@ -45,7 +45,7 @@ muon's rule "no orange wordmark" applies inside the muon OS, where orange means 
 
 - **Wordmark:** lowercase `muni` in Plex Sans 600 at −0.02em (S2; v1 used Berkeley Mono 700). Use it only where the drawn mark can't render, such as plain text or a terminal.
 - **Lockup:** mark + `Municipal Robotics` in Plex Mono 600 tracked caps, `label`, baseline-aligned to the mark's base, separated by one i-dot diameter.
-- **Product lockups:** mark + product name in sentence case (or Title Case for hardware, S6). Never the mark coloured as the product.
+- **Product lockups:** mark + product name in sentence case (or Title Case for hardware, S6). Never the mark colored as the product.
 
 ## Icon and favicon
 
@@ -55,7 +55,7 @@ The i-dot alone: a `#ff6600` circle at 56 % of the tile on a `#0b0907` square (r
 - 180 px `apple-touch-icon`
 - 512 px for the PWA and OG
 
-None exist yet; muni.works has no favicon.
+The SVG exists (`design/site/public/icon.svg`, used by the design site). muni.works has no favicon yet.
 
 ## Sound and motion
 
@@ -64,5 +64,4 @@ The mark draws on as one stroke (2.4 s), then the i-dot lands on the E4 · C4 ·
 ## State
 
 - The web header (`Header.tsx`) uses uppercase "MUNICIPAL ROBOTICS"; it should be tracked caps in Plex Mono, per the lockup.
-- `design/site/src/pages/identity.astro` documents the v1 rules: Berkeley Mono wordmark, 60 px clear space, 48 px minimum. The clear space and minimum carry over; the wordmark face changes with S2.
 - The PCB logo footprints exist (`muni.pretty`); only limb-controller places one, as gold copper.

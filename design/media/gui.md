@@ -34,32 +34,34 @@ A coarse pointer selects tablet density automatically. Padding is 1 cell, and gr
 | disabled | `faint` glyphs plus a reason, in words |
 | destructive | press once to arm (the label changes to say what will happen), press again to commit; disarms after 4s |
 | fault | `fault` edge, ▞▞▞▞ hazard stripe, a FAULT block. Steady: never fades, pulses or auto-dismisses. Takes focus. `#ff5a4a` on dark, `#c42020` on light. |
-| idle light | one warm grey, value **OPEN** (O3; `#6b5a44` for now) |
+| idle light | one warm gray, value **OPEN** (O3; `#6b5a44` for now) |
 | main button | **OPEN** (O1): may one per page be orange at rest? |
 
 ## Controls
 
-On/off is ■/□, never an iOS-style switch. Sliders are a 1px track with a cell-wide thumb. Chip groups are inverted blocks. Overlays sit on a one-colour scrim, with the title set into the top border in tracked caps. Toasts slide in over 140ms and never cover a fault.
+On/off is ■/□, never an iOS-style switch. Sliders are a 1px track with a cell-wide thumb. Chip groups are inverted blocks. Overlays sit on a one-color scrim, with the title set into the top border in tracked caps. Toasts slide in over 140ms and never cover a fault.
 
 ## Data
 
 - **Never render fake data.** If the backend is missing, hide the surface rather than show placeholders.
 - **Readouts.** Plex Mono 500, tabular figures, units after a thin space. Readouts never animate; they update in place.
-- **Trust glyphs:** ■ measured, ● derived, ◐ modelled, ○ unknown. Never colour.
+- **Trust glyphs:** ■ measured, ● derived, ◐ modeled, ○ unknown. Never color.
 - **Charts.**
   - TUI: cell-resolution bars `▁▂▃▄▅▆▇█`.
   - GUI: may draw lines, but on the cell grid, with hairline axes in `line`.
-  - Series: the first series is `text`, then `label`. Status colours appear only to mean status. Product neons are used only when the series *are* products.
+  - Series: the first series is `text`, then `label`. Status colors appear only to mean status. Product neons are used only when the series *are* products.
   - Never orange, unless the series is the one you're focused on.
 - **Robots and arms.** Machine state mirrors the hardware light language in industrial.md: steady = operating, 3.2 s breath = standby, red steady = fault or e-stop. The on-screen machine pilot light uses the same states as the physical one.
 
 ## Accessibility
 
-Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0 and stops every loop; lights stay lit. Where a stopped loader rests is **OPEN** (O4). Status is never shown by colour alone: there is always a word or glyph.
+Every theme meets AA; `npm run check` enforces it. hc mode doubles every edge to 2px and turns labels into values. Reduced motion sets all durations to 0 and stops every loop; lights stay lit. Where a stopped loader rests is **OPEN** (O4). Status is never shown by color alone: there is always a word or glyph.
 
 ## Components
 
-`components/` (React) holds Button, Card, StatusIndicator and PilotLight. These are v1 Tailwind components. New GUI work reads `dist/rhym.css` roles or `dist/tokens.json`. A QML or native app reads `tokens.json` (DTCG).
+`components/rhym.css` holds plain classes for buttons, toggles, chips, inputs, sliders, windows, rows, status, faults, toasts and tables. It needs `dist/rhym.css` and no framework; the design site's `/components` page shows each one live.
+
+`components/` also holds React versions of Button, Card, StatusIndicator and PilotLight. Those are v1 Tailwind components. New GUI work reads `dist/rhym.css` roles or `dist/tokens.json`. A QML or native app reads `tokens.json` (DTCG).
 
 ## State and drift
 

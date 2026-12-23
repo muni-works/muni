@@ -54,6 +54,28 @@
   --rhym-scrim: #0b0907d9;
 }
 
+/* A dark area inside a light page */
+[data-theme="dark"] {
+  --rhym-bg: #0b0907;
+  --rhym-surface: #15110d;
+  --rhym-raised: #1e1813;
+  --rhym-line: #2a2119;
+  --rhym-line-hi: #4a3a2a;
+  --rhym-text: #e8e1d2;
+  --rhym-label: #a08d70;
+  --rhym-faint: #6b5a44;
+  --rhym-sel: #ff6600;
+  --rhym-sel-press: #e05a00;
+  --rhym-sel-ink: #000000;
+  --rhym-caret: #ff8533;
+  --rhym-ok: #4fd88a;
+  --rhym-warn: #e9c84a;
+  --rhym-fault: #ff5a4a;
+  --rhym-info: #4cc8e0;
+  --rhym-scrim: #0b0907d9;
+  --rhym-hairline: 1px;
+}
+
 /* Light: opt in with data-theme, or follow the OS unless dark is forced */
 [data-theme="light"] {
   --rhym-bg: #f3eee4;

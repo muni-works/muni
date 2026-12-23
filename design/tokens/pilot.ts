@@ -7,12 +7,12 @@
  * page you are in. In Muni, orange means "here" or "alive" (SYSTEM.md S3).
  *
  * Geometry and timing come from the muni.works nav (web/src/styles/chrome.css).
- * Colours come from foundation.ts, per theme: nothing here is a literal, so a
+ * Colors come from foundation.ts, per theme: nothing here is a literal, so a
  * change to FLAME reaches every glow. See design/PILOT-LIGHT.md.
  */
 import { flame as flameByTheme, motion, themes } from "./foundation";
 
-type PilotTheme = "dark" | "light";
+type PilotTheme = "dark" | "light" | "hc";
 
 // Alpha suffixes as hex bytes, shared by the flame and the alert.
 const alpha = {
@@ -33,15 +33,18 @@ export const pilotSize = {
 const colorFor = (theme: PilotTheme) => ({
   flame: flameByTheme[theme], // burning: the active dot
   warm: flameByTheme[theme] + alpha.strong, // warming: hover fill
-  // OPEN (D-PL8): the idle grey. `faint` (#6b5a44 on dark) is a suggestion, not a decision.
-  idle: themes[theme].faint,
+  // OPEN (D-PL8): the idle gray. `faint` (#6b5a44 on dark) is a suggestion, not a decision.
+  // hc has no glow to tell them apart, so idle goes pale: its tan `faint` sits too near the flame.
+  idle: theme === "hc" ? themes.hc.label : themes[theme].faint,
   // Steady by rule: faults never fade, pulse or auto-dismiss.
   alert: themes[theme].fault,
   "off-border": themes[theme].faint,
 });
 
 // Complete box-shadow values. "high" and "low" are the two ends of a breath.
+// High contrast has no glow at all: the solid dot carries it.
 const glowFor = (theme: PilotTheme) => {
+  if (theme === "hc") return { high: "none", low: "none", warm: "none", alert: "none", none: "none" };
   const f = flameByTheme[theme];
   const a = themes[theme].fault;
   return {
@@ -53,8 +56,8 @@ const glowFor = (theme: PilotTheme) => {
   };
 };
 
-export const pilotColor = { dark: colorFor("dark"), light: colorFor("light") };
-export const glow = { dark: glowFor("dark"), light: glowFor("light") };
+export const pilotColor = { dark: colorFor("dark"), light: colorFor("light"), hc: colorFor("hc") };
+export const glow = { dark: glowFor("dark"), light: glowFor("light"), hc: glowFor("hc") };
 
 // Motion: one breath every 3.2 s (≈ 19 per minute, a resting human breath),
 // ease-in-out, peaking at the ends and dimming at 50 %. Alert never breathes.
