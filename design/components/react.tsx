@@ -2,7 +2,17 @@
  * React wrappers, only where React has to own the state. Everything else is
  * a class name: <button className="r-btn">. Needs rhym.css, not rhym().
  */
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type DetailedHTMLProps, type HTMLAttributes, type ReactNode } from "react";
+import type { RhymScale } from "./scale";
+import type { RhymLimb } from "./limb/element";
+
+// The two elements work in JSX as they are: <rhym-scale label="wrist" min={-100} max={110} value={v} onInput={…} />
+type El<T, P> = DetailedHTMLProps<HTMLAttributes<T>, T> & P;
+interface ScaleAttributes { label?: string; unit?: string; min?: number; max?: number; from?: number; to?: number; value?: number; at?: number; home?: number; step?: number; marks?: number; disabled?: boolean; lost?: boolean }
+interface LimbAttributes { state?: "ready" | "moving" | "stopped" | "failed"; disabled?: boolean; at?: number[]; to?: number[]; active?: number | null }
+declare module "react" {
+  namespace JSX { interface IntrinsicElements { "rhym-scale": El<RhymScale, ScaleAttributes>; "rhym-limb": El<RhymLimb, LimbAttributes> } }
+}
 
 interface ArmButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
   /** What the button says once armed. Name the consequence: "Delete 3 recordings". */

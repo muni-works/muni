@@ -19,7 +19,7 @@ const d = [["select", "a row or button lights up"], ["overlay", "a menu opens"],
     <div class="inline"><button class="r-btn" id="play">Play at real speed</button><button class="r-btn" id="slow">Play ten times slower</button></div>
   </Section>
   <Section title="Leaving" note="Exits take no time. When you are done with something, it is gone.">
-    <Stage class="ov"><button class="r-btn" id="ov" aria-expanded="false">Open menu</button><div class="menu r-window" id="mn" hidden><div class="r-row"><span>Duplicate</span><span></span><span></span></div><div class="r-row"><span>Export</span><span></span><span></span></div><div class="r-row"><span>Archive</span><span></span><span></span></div></div></Stage>
+    <Stage class="ov"><button class="r-btn" id="ov" aria-expanded="false">Open menu</button><div class="menu" id="mn" hidden><span class="r-item">Duplicate</span><span class="r-item">Export</span><span class="r-item">Archive</span></div></Stage>
   </Section>
   <Section title="The one loop" note="The pilot light breathes. Nothing else in the interface repeats.">
     <Stage><p class="lp"><span class="pilot-light" data-state="on" data-size="lg" /> <span class="dim">{motion.breath.ms / 1000} seconds, in and out</span></p></Stage>
@@ -42,7 +42,7 @@ const d = [["select", "a row or button lights up"], ["overlay", "a menu opens"],
   .race { display: grid; gap: 20px; } .race > div { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; font-size: 15px; } .race b { font-weight: 500; }
   .tr { grid-column: 1 / -1; height: 18px; background: var(--rhym-surface); container-type: inline-size; } .tr i { display: block; width: 18px; height: 18px; background: var(--rhym-text); }
   .race:global(.go) .tr i { animation: go calc(var(--d) * var(--k, 1)) var(--rhym-ease) both; } @keyframes go { from { transform: none; } to { transform: translateX(calc(100cqw - 18px)); } }
-  :global(.ov) { min-height: 200px; } .menu { width: 220px; margin-top: 8px; animation: in var(--rhym-dur-overlay) var(--rhym-ease); } @keyframes in { from { opacity: 0; transform: translateY(-4px); } }
+  :global(.ov) { min-height: 200px; } .menu { width: 220px; padding: 4px 0; font-size: 14px; background: var(--rhym-raised); margin-top: 8px; animation: in var(--rhym-dur-overlay) var(--rhym-ease); } @keyframes in { from { opacity: 0; transform: translateY(-4px); } }
   .lp { display: flex; gap: 14px; align-items: center; }
   .nv { list-style: none; padding: 0; font-size: 22px; line-height: 1.6; }
   @media (prefers-reduced-motion: reduce) { .race:global(.go) .tr i { animation-duration: 1ms; } .menu { animation: none; } }

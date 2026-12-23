@@ -9,15 +9,19 @@
  *   toggle   a button that flips aria-pressed
  *   one      a group of buttons, one pressed
  *   arm      a button that needs two presses; data-arm is the armed label
- *   rows     a list of buttons walked with the arrow keys
+ *   rows     an r-list whose r-pick buttons are walked with the arrow keys
  *   tabs     a role="tablist" whose tabs name their panels in aria-controls
  *   menu     a popover of r-item buttons, opened by popovertarget
  *   palette  a popover with a filter input and a listbox of r-item buttons
  *   hold     fires "rhym:hold" with detail true and false, only while held
  *   strip    the "on this page" links, marked as you scroll
  *   sort     a table whose headings are buttons
+ *   scales   a group of <rhym-scale>, walked with up and down
+ *   stop     the Stop button. Escape presses it when nothing is open, armed or half typed
  * Changes are announced as a bubbling "rhym:change" event.
  */
+
+import "./scale";
 
 const ARM_MS = 4000;
 
@@ -59,8 +63,9 @@ const step = (key: string, i: number, n: number, back: string, on: string) =>
   key === on ? Math.min(n - 1, i + 1) : key === back ? Math.max(0, i - 1) : key === "Home" ? 0 : key === "End" ? n - 1 : -1;
 
 function pickRow(list: HTMLElement, row: HTMLElement) {
-  all(list, ".r-row:is(button, [tabindex])").forEach((r) => {
-    if (r === row) r.setAttribute("aria-current", "true"); else r.removeAttribute("aria-current");
+  all(list, ".r-pick").forEach((r) => {
+    r.setAttribute("aria-pressed", String(r === row));
+    r.closest("li")?.toggleAttribute("data-on", r === row);
     r.tabIndex = r === row ? 0 : -1;
   });
   say(list, "change", { value: row.dataset.value ?? row.textContent?.trim(), row });
@@ -226,7 +231,7 @@ export function rhym() {
     if (toggle) { const on = toggle.getAttribute("aria-pressed") !== "true"; toggle.setAttribute("aria-pressed", String(on)); say(toggle, "change", { value: on }); }
     const chip = hit(e, '[data-r~="one"] button');
     if (chip) pickOne(chip.closest<HTMLElement>('[data-r~="one"]')!, chip);
-    const row = hit(e, '[data-r~="rows"] button.r-row');
+    const row = hit(e, '[data-r~="rows"] .r-pick');
     if (row) pickRow(row.closest<HTMLElement>('[data-r~="rows"]')!, row);
     const tab = hit(e, '[data-r~="tabs"] [role="tab"]');
     if (tab) pickTab(tab);
@@ -260,7 +265,7 @@ export function rhym() {
       go(list[i], box);
       list[i].focus();
     };
-    walk('[data-r~="rows"]', "button.r-row", "ArrowUp", "ArrowDown", (el, box) => pickRow(box, el));
+    walk('[data-r~="rows"]', ".r-pick", "ArrowUp", "ArrowDown", (el, box) => pickRow(box, el));
     walk('[data-r~="tabs"]', '[role="tab"]', "ArrowLeft", "ArrowRight", pickTab);
     walk('[data-r~="menu"]', ".r-item", "ArrowUp", "ArrowDown", () => {});
     if (e.key === "Escape") {
@@ -275,6 +280,13 @@ export function rhym() {
     }
     if ((e.key === " " || e.key === "Enter") && !e.repeat) { const el = hit(e, '[data-r~="hold"]'); if (el) { e.preventDefault(); hold(el); } }
   });
+
+  // Escape closes what is open first. With nothing open it means Stop. This listens
+  // before anything else has had a chance to close, disarm or clear.
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || document.querySelector(":popover-open, dialog[open], [data-armed], [data-typing]")) return;
+    document.querySelector<HTMLButtonElement>('[data-r~="stop"]:not(:disabled)')?.click();
+  }, true);
 
   // toggle events don't bubble, so listen on the way down
   document.addEventListener("toggle", onToggle, true);

@@ -1,0 +1,57 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+---
+<Page title="Lists and tables" lede="Rows without rules. Space keeps them apart, and the one you picked shows what you can do with it." src={["design/components/core.css"]}>
+  <Section title="List" note="Pick a row and its buttons appear. Arrow keys walk it.">
+    <Stage><ul class="r-list w" id="rows" data-r="rows">{[["pick up the cup", "0:42"], ["turn the page", "1:07"], ["fold the towel", "3:18"], ["wipe the table", "2:30"]].map(([n, t], i) => <li data-on={i === 1 ? "" : undefined}><button class="r-pick" aria-pressed={String(i === 1)} tabindex={i === 1 ? 0 : -1}>{n}<small>{t}</small></button><button class="r-btn act" data-quiet>Copy</button><button class="r-btn act play">Play</button></li>)}</ul></Stage>
+    <Code html={`<ul class="r-list" data-r="rows">
+  <li data-on style="--done: 0.4">           <!-- picked, and 40% played -->
+    <button class="r-pick">turn the page<small>1:07</small></button>
+    <button class="r-btn">Play</button>
+  </li>
+</ul>`} qml={`R.Entry {
+    text: "turn the page"; detail: "1:07"
+    picked: true; done: 0.4
+    onPick: choose()
+    R.Button { text: "Play"; onConfirmed: play() }
+}`} />
+  </Section>
+  <Section title="Facts" note="A name and its value. For looking things up.">
+    <Stage cap="Example values."><dl class="r-facts n"><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Weighs</dt><dd>11.6<small>kg</small></dd></div><div><dt>Data</dt><dd><span class="r-tag">CAN</span> <span class="r-tag">USB</span></dd></div></dl></Stage>
+    <Code html={`<dl class="r-facts">
+  <div><dt>Reach</dt><dd>812<small>mm</small></dd></div>
+</dl>`} />
+  </Section>
+  <Section title="Table" note="Words left, numbers right. Press a heading to sort.">
+    <Stage cap="Example values."><div class="scroll"><table class="r-table" data-r="sort" id="tbl"><thead><tr><th aria-sort="ascending"><button>Joint</button></th><th>State</th><th data-num><button>Angle</button></th><th data-num><button>Heat</button></th></tr></thead><tbody>
+      <tr><td>base</td><td>ready</td><td data-num>0.0°</td><td data-num>31 °C</td></tr>
+      <tr><td>shoulder</td><td>ready</td><td data-num>42.5°</td><td data-num>38 °C</td></tr>
+      <tr><td>wrist</td><td><span class="r-status" data-s="warn">warm</span></td><td data-num>−18.0°</td><td data-num>61 °C</td></tr>
+    </tbody></table></div></Stage>
+    <Code html={`<table class="r-table" data-r="sort">
+  <thead><tr><th><button>Joint</button></th><th data-num><button>Heat</button></th></tr></thead>
+  <tbody><tr><td>wrist</td><td data-num>61 °C</td></tr></tbody>
+</table>`} />
+  </Section>
+  <Section title="Nothing yet" note="Say so, and offer the first step. Never draw fake rows.">
+    <Stage><div class="r-empty"><p>No recordings yet. Move the arm by hand and it will remember.</p><button class="r-btn">Record the first one</button></div></Stage>
+    <Code html={`<div class="r-empty">
+  <p>No recordings yet. Move the arm by hand and it will remember.</p>
+  <button class="r-btn">Record the first one</button>
+</div>`} qml={`R.Label { text: "No recordings yet. Move the arm by hand and it will remember."; quiet: true }
+R.Button { text: "Record the first one" }`} />
+  </Section>
+</Page>
+<script>
+  const rows = document.getElementById("rows")!; let run = 0;
+  rows.addEventListener("rhym:change", () => { cancelAnimationFrame(run); rows.querySelectorAll<HTMLElement>("li").forEach((li) => li.style.removeProperty("--done")); });
+  rows.addEventListener("click", (e) => {
+    const b = (e.target as Element).closest(".play"); if (!b) return;
+    const li = b.closest("li")!, t0 = performance.now(); cancelAnimationFrame(run);
+    const step = (t: number) => { const k = Math.min(1, Math.max(0, (t - t0) / 2500)); li.style.setProperty("--done", String(k === 1 ? 0 : k)); if (k < 1) run = requestAnimationFrame(step); }; run = requestAnimationFrame(step);
+  });
+</script>
+<style>.w { max-width: 560px; } .n { max-width: 380px; } li:not([data-on]) .act { display: none; }</style>

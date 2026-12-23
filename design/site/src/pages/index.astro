@@ -6,8 +6,8 @@ import Rhyme from "../components/Rhyme.astro";
 const principles = [
   ["One flame.", "Orange marks where you are, or what is alive. If two things are orange, one is wrong."],
   ["Quiet until it matters.", "Healthy is plain. Color is for exceptions, and faults hold steady."],
-  ["Cells, not pixels.", "An app is a terminal at a higher resolution. If words can’t say it, the picture shouldn’t."],
-  ["Warm, dark, plain.", "Hairlines and square corners. No gradients, no shadows."],
+  ["The thing is the interface.", "Take hold of what you want to change. Controls show their range and push back at the ends."],
+  ["Warm, dark, plain.", "Space before lines, square corners. No gradients, no shadows."],
   ["Honest numbers.", "Every figure is <span class='mono'>■</span> measured, <span class='mono'>●</span> derived or <span class='mono'>◐</span> modeled, and says which."],
   ["Words are for people.", "Sentence case, short, no hype."],
 ];
@@ -65,8 +65,8 @@ npm run check
   .idx { list-style: none; padding: 0; margin: 0 -12px; }
   .idx a { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 8px 12px; text-decoration: none; }
   .idx b { font-weight: 500; } .q { color: var(--rhym-label); }
-  .idx a:hover, .idx a:focus-visible { background: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease); }
-  .idx a:hover .q, .idx a:focus-visible .q { color: inherit; }
+  .idx a:hover, .idx a:focus-visible { background: var(--rhym-raised); outline: none; transition: background var(--rhym-dur-select) var(--rhym-ease); }
+  .idx a:focus-visible { outline: 2px solid var(--rhym-text); }
   .use { font-size: 14px; line-height: 1.6; overflow-x: auto; }
   @media (max-width: 900px) { .hero { padding: 48px 0 36px; } .gap { height: 56px; } .idx a { grid-template-columns: 130px minmax(0, 1fr); } .idx code { display: none; } }
 </style>

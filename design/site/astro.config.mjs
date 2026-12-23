@@ -8,12 +8,15 @@ export default defineConfig({
     "/typography": "/type",
     "/terminal": "/text",
     "/specimen": "/gui",
+    "/pages": "/components/pages",
+    "/consoles": "/components/machine",
   },
   vite: {
     server: {
       allowedHosts: ["mew"],
     },
     resolve: {
+      dedupe: ["three"],
       alias: {
         "@tokens": new URL("../tokens", import.meta.url).pathname,
       },

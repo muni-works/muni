@@ -40,8 +40,8 @@ const fits = [["Two-finger grip", "at the flange", 0.6, 240], ["Table clamp", "a
 
       <section id="size"><h2>Size</h2>
         <div class="cols">
-          <section class="r-panel"><header><span>The arm</span></header><dl><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Lifts</dt><dd>5.0<small>kg</small></dd></div><div><dt>Weighs</dt><dd>11.6<small>kg</small></dd></div><div><dt>Joints</dt><dd>6</dd></div></dl></section>
-          <section class="r-panel"><header><span>Hooking it up</span></header><dl><div><dt>Power</dt><dd>48<small>V</small></dd></div><div><dt>Data</dt><dd><span class="r-tag">CAN</span> <span class="r-tag">USB</span></dd></div><div><dt>Table edge</dt><dd>20–60<small>mm</small></dd></div><div><dt>Lights</dt><dd>1</dd></div></dl></section>
+          <div><h3 class="r-label">The arm</h3><dl class="r-facts"><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Lifts</dt><dd>5.0<small>kg</small></dd></div><div><dt>Weighs</dt><dd>11.6<small>kg</small></dd></div><div><dt>Joints</dt><dd>6</dd></div></dl></div>
+          <div><h3 class="r-label">Hooking it up</h3><dl class="r-facts"><div><dt>Power</dt><dd>48<small>V</small></dd></div><div><dt>Data</dt><dd><span class="r-tag">CAN</span> <span class="r-tag">USB</span></dd></div><div><dt>Table edge</dt><dd>20–60<small>mm</small></dd></div><div><dt>Lights</dt><dd>1</dd></div></dl></div>
         </div>
       </section>
       <section id="fits"><h2>What fits</h2>
@@ -103,7 +103,7 @@ const fits = [["Two-finger grip", "at the flange", 0.6, 240], ["Table clamp", "a
   .r-buy { margin-top: 10px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .two.one { grid-template-columns: 1fr; }
   .help { font-size: 13px; color: var(--rhym-fault); margin-top: -12px; } .help:empty { display: none; }
   main > section { padding: 28px 0 44px; } main > section > h2 { font: 400 30px/1.15 var(--rhym-serif); letter-spacing: -0.015em; margin-bottom: 18px; }
-  .qs { max-width: 640px; } .r-foot { padding: 48px 0 24px; }
+  .qs { max-width: 640px; } #size .cols { gap: 24px 72px; } #size .r-label { margin-bottom: 6px; } .r-foot { padding: 48px 0 24px; }
   .cart { width: min(360px, calc(100vw - 16px)); } .cart .r-empty { padding: 0; } .cart :global(.line), .sum { display: flex; justify-content: space-between; align-items: center; gap: 2ch; } .sum { margin-top: 8px; } .sum[hidden] { display: none; } .cart :global(.line .r-btn) { padding: 0 6px; }
   @media (max-width: 800px) { .lead { grid-template-columns: minmax(0, 1fr); } }
 </style>

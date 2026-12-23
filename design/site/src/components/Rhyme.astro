@@ -31,14 +31,10 @@ import { board } from "../../../tokens/media/pcb";
     </figure>
     <figure class="app" data-theme="dark">
       <div class="pane">
-        <div class="r-window">
-          <p class="r-caps">Limb · J1–J6</p>
-          <div class="r-row"><span>state</span><span class="r-value sc" data-w="gui">ready</span><span class="sc" data-w="mark">■</span></div>
-          <div class="r-row"><span>J2 shoulder</span><span class="r-value">42.5°</span><span>■</span></div>
-          <div class="r-row" data-row="j4"><span>J4 wrist</span><span class="r-value" data-w="j4">−18.0°</span><span data-w="j4m">■</span></div>
-        </div>
+        <h3 class="r-label">Limb</h3>
+        <dl class="r-facts"><div><dt>state</dt><dd class="sc" data-w="gui">ready</dd></div><div><dt>shoulder</dt><dd>42.5°</dd></div><div data-row="j4"><dt>forearm</dt><dd data-w="j4">−18.0°</dd></div></dl>
       </div>
-      <figcaption><b>App</b> a word, a value, a mark</figcaption>
+      <figcaption><b>App</b> a word and a number</figcaption>
     </figure>
     <figure class="term" data-theme="dark">
       <div class="pane"><pre><span class="dim">$</span> muni status limb
@@ -97,6 +93,7 @@ import { board } from "../../../tokens/media/pcb";
   .card h3 { font-size: 24px; letter-spacing: -0.01em; }
   .card .st { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
   .card .more { margin-top: 6px; font-size: 14px; color: var(--rhym-label); }
+  .app .r-facts { margin-top: 6px; } .app .r-facts > div { padding: 7px 0; } .app [data-fault] :is(dt, dd) { color: var(--rhym-fault); }
   .term pre { font: 400 13.5px/1.6 var(--rhym-mono); overflow-x: auto; }
   .ln { color: var(--rhym-line-hi); }
   .paper table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
@@ -114,13 +111,13 @@ import { board } from "../../../tokens/media/pcb";
 
 <script>
   type W = Record<string, string>;
-  const base: W = { webmore: "Six joints, one light at the tip.", mark: "■", j4: "−18.0°", j4m: "■" };
+  const base: W = { webmore: "Six joints, one light at the tip.", j4: "−18.0°" };
   const words: Record<string, W> = {
-    off: { ...base, web: "Switched off", gui: "off", mark: "□", term: "off", hint: "press power to start", paper: "Off", light: "dark" },
+    off: { ...base, web: "Switched off", gui: "off", term: "off", hint: "press power to start", paper: "Off", light: "dark" },
     standby: { ...base, web: "Ready when you are", gui: "ready", term: "ready", hint: "nothing to do", paper: "Ready", light: "breathes, 3.2 s" },
     operating: { ...base, web: "Moving", gui: "moving", term: "moving", hint: "nothing to do", paper: "Moving", light: "steady" },
     attention: { ...base, web: "Needs a look", webmore: "Joint 4 is running warm.", gui: "needs a look", j4: "warm", term: "needs a look: j4 is warm", hint: "let it rest, then retry", paper: "Needs a look", light: "steady, yellow" },
-    fault: { ...base, web: "Stopped", webmore: "Joint 4 lost its encoder. Restart it to continue.", gui: "FAULT", mark: "▞▞", j4: "FAULT", j4m: "▞▞", term: "failed: j4 encoder lost", hint: "run: muni restart j4", paper: "Failed", light: "steady, red" },
+    fault: { ...base, web: "Stopped", webmore: "Joint 4 lost its encoder. Restart it to continue.", gui: "failed", j4: "lost", term: "failed: j4 encoder lost", hint: "run: muni restart j4", paper: "Failed", light: "steady, red" },
   };
   const el = document.querySelector<HTMLElement>(".rhyme")!;
   el.querySelectorAll<HTMLButtonElement>("[data-set]").forEach((b) => b.addEventListener("click", () => {

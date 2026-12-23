@@ -1,5 +1,5 @@
 // The limb in 3D, built from plates and cylinders after the muni.works render.
-// Same joints and lengths as lib/arm.ts, with a longer hand. Millimeters; Y is up.
+// Joint limits are in arm.ts. Millimeters; Y is up.
 import * as THREE from "three";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";

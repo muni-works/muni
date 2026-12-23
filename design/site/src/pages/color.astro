@@ -6,7 +6,7 @@ import { FLAME, themes, family, product, neon } from "../../../tokens/foundation
 import { contrast } from "../lib/contrast";
 const names = ["dark", "light", "hc"] as const;
 const use = {
-  bg: "the ground", surface: "menus, cards", raised: "inputs, pressed rows", line: "hairlines", "line-hi": "windows, panels", edge: "buttons, inputs",
+  bg: "the ground", surface: "menus, cards", raised: "anything you can press", hover: "pointed at", press: "held down", line: "hairlines", "line-hi": "menu outlines", edge: "fields, checkboxes",
   text: "text", label: "quiet text", faint: "disabled marks",
 } as const;
 const status = [["ok", "Done, or healthy when someone asks"], ["warn", "Needs a look"], ["fault", "Failed"], ["info", "Data on the move"]] as const;
@@ -15,12 +15,12 @@ const r = (a: string, b: string) => contrast(a, b).toFixed(1);
 <Page title="Color" lede="A warm dark room, quiet text, and one orange. Everything else is an exception that has to earn it." src={["design/tokens/foundation.ts"]}>
   <Section title="One orange" note="Every orange in every medium is worked out from this one value. Try another and watch what follows.">
     <div class="tune">
-      <label class="r-field"><span class="r-caps">FLAME</span><span class="pick"><input type="color" id="col" value={FLAME} aria-label="Pick a color" /><input class="r-input" id="hex" value={FLAME} maxlength="7" spellcheck="false" aria-label="Hex value" /><button class="r-btn" id="reset">Reset</button></span></label>
+      <label class="r-field"><span class="r-label">FLAME</span><span class="pick"><input type="color" id="col" value={FLAME} aria-label="Pick a color" /><input class="r-input" id="hex" value={FLAME} maxlength="7" spellcheck="false" aria-label="Hex value" /><button class="r-btn" id="reset">Reset</button></span></label>
     </div>
     <div class="joined" style="--min:220px" id="shades">
       {names.map((t) => (
         <div class="stage shade" data-theme={t} data-t={t}>
-          <p class="r-caps">{{ dark: "On dark", light: "On light", hc: "High contrast" }[t]}</p>
+          <p class="r-label">{{ dark: "On dark", light: "On light", hc: "High contrast" }[t]}</p>
           <div class="big"><span class="inkd">Here</span></div>
           <dl>
             <div><dt>rest</dt><dd data-k="rest" /></div>
@@ -39,7 +39,7 @@ const r = (a: string, b: string) => contrast(a, b).toFixed(1);
     <div class="joined" style="--min:230px">
       {names.map((t) => (
         <div class="stage" data-theme={t}>
-          <p class="r-caps">{t === "hc" ? "high contrast" : t}</p>
+          <p class="r-label">{t === "hc" ? "high contrast" : t}</p>
           <ul class="roles">
             {Object.entries(use).map(([k, u]) => {
               const v = themes[t][k as keyof typeof use];

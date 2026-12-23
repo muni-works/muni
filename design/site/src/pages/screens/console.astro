@@ -1,150 +1,140 @@
 ---
 import Screen from "../../layouts/Screen.astro";
-import { joints, home } from "../../lib/arm";
+import { home, joints } from "../../../../components/limb/arm";
 ---
-<Screen title="Left bench" note="A simulated arm. <span class='mono'>◐</span> means modeled, so none of these numbers were measured.">
-  <main class="con">
+<Screen title="Left bench" note="">
+  <main class="desk" id="desk" data-state="ready">
     <h1 class="r-sr">Left bench console</h1>
-    <header class="r-bar">
-      <strong>Left bench</strong>
-      <span class="r-state"><span class="pilot-light" id="lamp" data-state="on" aria-hidden="true" /><span id="state" role="status">ready</span></span>
-      <span class="r-gap" />
-      <button class="r-btn" id="again" hidden>Start again</button>
-      <button class="r-btn" popovertarget="pal">Commands <span class="r-key">Ctrl K</span></button>
-      <button class="r-stop" id="stop" data-dock>Stop <span class="r-key">Esc</span></button>
-    </header>
+    <p class="r-sr">A drawing of the arm. Drag a part to turn that joint, or drag the fingers to move the tip. The scales do the same.</p>
+    <rhym-limb id="arm" state="ready" />
 
-    <div class="r-fault" id="fault" role="alert" tabindex="-1" hidden><p class="r-caps">Fault</p><p>Joint 4 lost its encoder, so the arm stopped where it was.</p><p><button class="r-btn" id="fix">Restart joint 4</button></p></div>
+    <p class="r-machine"><strong>Left bench</strong><span id="state" role="status">ready</span></p>
+    <div class="top"><button class="r-btn" data-quiet popovertarget="pal">Commands <kbd class="r-key">Ctrl K</kbd></button><button class="r-btn" id="again" hidden>Start again</button><button class="r-stop" id="stop" data-dock data-r="stop">Stop</button></div>
 
-    <div class="grid">
-      <section class="r-window" id="jw" aria-labelledby="jt"><h2 class="r-caps" id="jt">Joints</h2>
-        {joints.map((j, i) => <div class="r-joint"><span>{j.name}</span><span class="r-track"><input class="r-range" type="range" min={j.min} max={j.max} step="1" value={home[i]} aria-label={j.name} /></span><span class="r-value" /><span>◐</span></div>)}
-        <div class="jog"><span id="jn">J1 base</span><button class="r-btn" data-r="hold" data-d="-1" aria-label="Hold to turn down">−</button><button class="r-btn" data-r="hold" data-d="1" aria-label="Hold to turn up">+</button><span class="r-gap" /><div class="r-chips" id="pace" data-r="one" role="group" aria-label="Speed"><button data-value="0.35" aria-pressed="false">slow</button><button data-value="1" aria-pressed="true">normal</button></div></div>
-      </section>
+    <section class="ctl" aria-label="Controls">
+      <div class="r-fault" id="fault" role="alert" tabindex="-1" hidden><h2>Joint 4 lost its encoder</h2><p>The arm stopped where it was.</p><button class="r-btn" id="fix">Restart joint 4</button></div>
+      <div id="joints" data-r="scales">{joints.map((j, i) => <rhym-scale label={j.name} min={j.min} max={j.max} from="-180" to="180" marks="90" unit="°" value={home[i]} />)}</div>
+      <div>
+        <div class="r-group"><h2 class="r-label">Recordings</h2><button class="r-btn" data-quiet id="save">Save this pose</button></div>
+        <ul class="r-list recs" id="recs"></ul>
+        <div class="r-empty" id="none" hidden><p>Nothing saved yet. Put the arm somewhere you like and save the pose.</p></div>
+      </div>
+    </section>
 
-      <section class="r-window view" aria-labelledby="vt"><h2 class="r-caps" id="vt">From the side</h2>
-        <svg viewBox="-330 -760 1040 860" role="img" aria-label="Line drawing of the arm in its current pose"><path class="table" d="M-330 0H710" /><path class="ghost" id="ghost" /><path class="arm" id="arm" /><g id="pins">{[0, 1, 2, 3].map(() => <rect width="26" height="26" />)}</g></svg>
-        <dl class="r-stats"><div><dt>Forward</dt><dd id="fx" /></div><div><dt>Height</dt><dd id="fz" /></div><div><dt>Turned</dt><dd id="fj" /></div></dl>
-      </section>
+    <footer><dl class="r-readings"><div><dt>mm forward</dt><dd id="fx" /></div><div><dt>mm up</dt><dd id="fz" /></div></dl><button class="r-last" popovertarget="log" aria-label="What happened"><span id="last" /></button><p>Simulated, so every number is modeled.</p></footer>
 
-      <section class="r-window" aria-labelledby="rt"><h2 class="r-caps" id="rt">Recordings</h2>
-        <div id="recs" data-r="rows"></div>
-        <div class="r-empty" id="norec" hidden><p>No recordings. Put the arm somewhere and save the pose.</p></div>
-        <div class="acts"><button class="r-btn" id="play">Play</button><button class="r-btn" id="save">Save this pose</button><button class="r-btn" id="del" data-r="arm" data-arm="Delete">Delete</button></div>
-        <label class="prog" id="prog" hidden><span id="pt" /><progress class="r-progress" id="pb" max="1" value="0" /></label>
-      </section>
-
-      <section class="r-window" aria-labelledby="lt"><h2 class="r-caps" id="lt">What happened</h2><ol class="r-log" id="log" tabindex="0" aria-labelledby="lt"></ol></section>
-    </div>
-
-    <ul class="r-keys"><li><span class="r-key">↑ ↓</span>joint</li><li><span class="r-key">← →</span>one degree</li><li><span class="r-key">Shift ← →</span>ten</li><li><span class="r-key">Ctrl K</span>commands</li><li><span class="r-key">Esc</span>close, or stop</li></ul>
-
+    <ol class="r-pop r-log" id="log" popover data-text aria-label="What happened"></ol>
     <div class="r-pop r-palette" id="pal" popover data-r="palette"><input class="r-input" role="combobox" aria-expanded="true" aria-controls="pl" aria-label="What do you want to do?" placeholder="What do you want to do?" /><div role="listbox" id="pl" aria-label="Commands"></div><p data-none hidden>Nothing by that name.</p></div>
   </main>
 </Screen>
 <script>
-  import { joints, home, side, advance } from "../../lib/arm";
-  import { toast } from "../../../../components/rhym";
-  type State = "ready" | "moving" | "stopped" | "fault";
-  const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
-  const deg = (n: number) => `${n.toFixed(1).replace("-", "−")}°`;
-  const reading = (el: HTMLElement, v: string, unit: string) => { el.textContent = v; const s = document.createElement("small"); s.textContent = unit; el.append(s); };
+  import "../../../../components/limb/element";
+  import { home, joints } from "../../../../components/limb/arm";
+  import { advance } from "../../lib/arm";
+  type State = "ready" | "moving" | "stopped" | "failed";
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const desk = $("desk"), arm = document.querySelector("rhym-limb")!, scales = [...document.querySelectorAll("rhym-scale")];
+  const num = (n: number) => { const s = Math.abs(n).toFixed(0); return (n < 0 && s !== "0" ? "−" : "") + s; };
+  const el = (tag: string, cls: string, text: string) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 
-  let state: State = "ready", at = [...home], to = [...home], pace = 1, cur = 0, jog = 0, last = 0, running = false;
-  let recs = [{ name: "wave", poses: [[0, 0, 60, 0, -20, 0], [35, 0, 60, 0, 30, 0], [-35, 0, 60, 0, -30, 0], home] }, { name: "reach for the cup", poses: [[40, 60, 45, 0, -10, 0], [40, 78, 38, 90, -20, 0], home] }, { name: "fold up", poses: [[0, -40, 145, 0, 60, 0]] }];
-  let pick = 0, play: { name: string; poses: number[][]; i: number } | null = null;
+  let state: State = "ready", at = [...home], to = [...home], speed = 0, pace = 1, last = 0, running = false, jog = 0, cur = 0;
+  let recs = [{ name: "wave", poses: [[0, 0, 60, 0, -20, 0], [35, 0, 60, 0, 30, 0], [-35, 0, 60, 0, -30, 0], home] }, { name: "reach for the cup", poses: [[40, 60, 45, 0, -10, 0], [40, 74, 34, 90, -20, 0], home] }, { name: "fold up", poses: [[0, -40, 145, 0, 60, 0]] }];
+  let pick = -1, play: { i: number; poses: number[][]; name: string; k: number } | null = null, done = 0;
+  const locked = () => state === "stopped" || state === "failed";
+  const held = () => arm.held || scales.some((s) => s.held);
 
-  const rows = [...document.querySelectorAll<HTMLElement>("#jw .r-joint")], ranges = rows.map((r) => r.querySelector("input")!);
   const log = (text: string, s = "") => {
-    const li = document.createElement("li"), t = document.createElement("time"), m = document.createElement("span");
-    t.textContent = new Date().toTimeString().slice(0, 8); m.textContent = text; if (s) li.dataset.s = s; li.append(t, m); $("log").append(li);
-    while ($("log").childElementCount > 200) $("log").firstElementChild!.remove();
-    $("log").scrollTop = 1e6;
+    const li = el("li", "", ""); li.append(el("time", "", new Date().toTimeString().slice(0, 5)), text); if (s) li.dataset.s = s;
+    $("log").prepend(li); while ($("log").childElementCount > 40) $("log").lastElementChild!.remove(); $("last").textContent = text;
+  };
+  const draw = () => {
+    scales.forEach((s, i) => { s.value = to[i]; s.at = at[i]; });
+    arm.pose(at, to); const tip = arm.tip(at); if (tip) { $("fx").textContent = num(Math.hypot(tip.x, tip.z)); $("fz").textContent = num(tip.y); }
+    document.querySelector<HTMLElement>("#recs [data-on]")?.style.setProperty("--done", play ? String((play.k + done) / play.poses.length) : "0");
   };
   const set = (s: State) => {
-    state = s; const locked = s === "stopped" || s === "fault";
-    $("state").textContent = s === "fault" ? "failed" : s;
-    const lamp = $("lamp"); lamp.dataset.state = s === "fault" ? "alert" : s === "stopped" ? "idle" : "on"; lamp.toggleAttribute("data-static", s === "moving");
-    $("again").hidden = s !== "stopped"; $("fault").hidden = s !== "fault"; rows[3].toggleAttribute("data-fault", s === "fault");
-    ranges.forEach((r) => (r.disabled = locked)); document.querySelectorAll<HTMLButtonElement>('[data-r="hold"]').forEach((b) => (b.disabled = locked)); drawRecs();
+    state = s; desk.dataset.state = $("state").dataset.s = $("state").textContent = s; arm.setAttribute("state", s); arm.toggleAttribute("disabled", locked());
+    $("again").hidden = s !== "stopped"; $("fault").hidden = s !== "failed"; scales.forEach((x, i) => { x.disabled = locked(); x.toggleAttribute("lost", s === "failed" && i === 3); }); list();
   };
-  const path = (q: number[]) => "M" + side(q).map(([x, z]) => `${x.toFixed(1)} ${(-z).toFixed(1)}`).join("L");
-  const draw = () => {
-    rows.forEach((r, i) => { const j = joints[i]; r.style.setProperty("--at", String((at[i] - j.min) / (j.max - j.min))); r.querySelector(".r-value")!.textContent = state === "fault" && i === 3 ? "no signal" : deg(at[i]); r.lastElementChild!.textContent = state === "fault" && i === 3 ? "○" : "◐"; if (document.activeElement !== ranges[i] || play || jog) ranges[i].value = String(to[i]); });
-    const pts = side(at), [x, z] = pts[4];
-    $("arm").setAttribute("d", path(at)); $("ghost").setAttribute("d", state === "moving" ? path(to) : "");
-    [...$("pins").children].forEach((p, i) => { p.setAttribute("x", String(pts[i][0] - 13)); p.setAttribute("y", String(-pts[i][1] - 13)); });
-    reading($("fx"), x.toFixed(0).replace("-", "−"), "mm"); reading($("fz"), z.toFixed(0).replace("-", "−"), "mm"); $("fj").textContent = deg(at[0]);
-    $("prog").hidden = !play; if (play) { $("pt").textContent = `Playing “${play.name}”`; const pb = $<HTMLProgressElement>("pb"); pb.max = play.poses.length; pb.value = play.i; }
+
+  // ── Moving: speeds up, slows down, never jumps ─────────────────────────────
+  let start = [...at];
+  const go = () => { if (locked()) return; start = [...at]; if (state !== "moving") set("moving"); if (!running) { running = true; speed = 0; last = performance.now(); requestAnimationFrame(frame); } };
+  const halt = (why: string, s = "") => { to = [...at]; jog = 0; play = null; running = false; set("stopped"); draw(); log(why, s); };
+  const frame = (t: number) => {
+    if (!running) return;
+    const dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t; if (dt) move(dt); if (running) requestAnimationFrame(frame);
   };
-  const halt = (why: string, s = "") => { to = [...at]; jog = 0; play = null; set("stopped"); draw(); log(why, s); };
-  const tick = (t: number) => {
-    const dt = Math.max(0, Math.min(0.05, (t - last) / 1000)); last = t; // a frame can be stamped before the press that started it
-    if (state !== "moving") { running = false; return; }
-    if (jog) { const j = joints[cur]; to[cur] = Math.max(j.min, Math.min(j.max, at[cur] + jog * j.rate * 0.4 * pace * dt)); }
-    const next = advance(at, to, dt, pace), z = side(next)[4][1];
-    if (z < 0 && z < side(at)[4][1]) { running = false; return halt("The tip reached the table, so the arm stopped", "warn"); }
+  const move = (dt: number) => {
+    if (jog) { const j = joints[cur]; to[cur] = Math.max(j.min, Math.min(j.max, at[cur] + jog * 6)); }
+    const left = Math.max(...at.map((a, i) => Math.abs(to[i] - a) / joints[i].rate));
+    speed = Math.min(jog ? 0.35 : pace, speed + dt * 3, Math.max(0.04, Math.sqrt(6 * left)));
+    const next = advance(at, to, dt, speed), tip = arm.tip(next);
+    if (tip && tip.y < 0 && tip.y < arm.tip(at)!.y) return halt("The fingers reached the table, so the arm stopped", "warn");
     at = next;
-    if (!jog && at.every((a, i) => a === to[i])) {
-      if (play && ++play.i < play.poses.length) to = [...play.poses[play.i]];
-      else { if (play) log(`Played “${play.name}”`); play = null; to = to.map(Math.round); at = [...to]; running = false; set("ready"); return draw(); }
+    if (play) { const all = Math.max(...start.map((a, i) => Math.abs(to[i] - a))), rest = Math.max(...at.map((a, i) => Math.abs(to[i] - a))); done = all ? 1 - rest / all : 1; }
+    if (!jog && !held() && at.every((a, i) => a === to[i])) {
+      if (play && ++play.k < play.poses.length) { to = [...play.poses[play.k]]; start = [...at]; done = 0; }
+      else { if (play) log(`Played ${play.name}`); play = null; running = false; set("ready"); }
     }
-    draw(); requestAnimationFrame(tick);
+    draw();
   };
-  const go = () => { if (state === "stopped" || state === "fault") return; if (state !== "moving") set("moving"); if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); } };
-  const stop = () => { if (state === "fault") return; if (state !== "stopped") halt("Stopped by you"); };
-  const start = () => { if (state !== "stopped") return; set("ready"); draw(); log("Started again"); rows[cur].querySelector("input")!.focus(); };
-  const pose = (q: number[]) => { if (state === "stopped") return toast("It is stopped. Start it again first."); if (state === "fault") return; play = null; to = [...q]; go(); };
-  const playRec = () => { const r = recs[pick]; if (!r) return; if (state === "stopped") return toast("It is stopped. Start it again first."); if (state === "fault") return; play = { ...r, i: 0 }; to = [...r.poses[0]]; go(); };
-  const saveRec = () => { const n = recs.filter((r) => r.name.startsWith("pose")).reduce((a, r) => Math.max(a, Number(r.name.slice(5)) || 0), 0) + 1; recs.push({ name: `pose ${n}`, poses: [at.map(Math.round)] }); pick = recs.length - 1; drawRecs(); log(`Saved “pose ${n}”`); };
-  const setPace = (v: number) => { pace = v; document.querySelectorAll<HTMLElement>("#pace button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.value) === v))); };
-  const fail = () => { to = [...at]; jog = 0; play = null; set("fault"); draw(); log("Joint 4 lost its encoder", "fault"); $("fault").focus(); };
+  const aim = (q: number[]) => { if (locked()) return; play = null; to = [...q]; go(); draw(); };
 
-  function drawRecs() {
-    $("recs").replaceChildren(...recs.map((r, i) => {
-      const b = document.createElement("button"); b.className = "r-row"; b.tabIndex = i === pick ? 0 : -1; if (i === pick) b.setAttribute("aria-current", "true"); b.dataset.i = String(i);
-      const n = document.createElement("span"), m = document.createElement("span"), c = document.createElement("span"); n.textContent = r.name; c.textContent = String(r.poses.length); c.title = "poses"; b.append(n, m, c); return b;
-    }));
-    const none = recs.length === 0, locked = state === "stopped" || state === "fault"; $("norec").hidden = !none; $<HTMLButtonElement>("play").disabled = none || locked; $<HTMLButtonElement>("del").disabled = none; $("del").dataset.arm = none ? "" : `Delete “${recs[pick].name}”`;
-  }
-  $("recs").addEventListener("rhym:change", (e) => { const row = (e as CustomEvent).detail.row as HTMLElement; pick = Number(row.dataset.i); $("del").dataset.arm = `Delete “${recs[pick].name}”`; });
-  $("recs").addEventListener("dblclick", playRec);
-
-  const commands: [string, () => void][] = [["Go home", () => pose(home)], ["Play the picked recording", playRec], ["Save this pose", saveRec], ["Go slow", () => setPace(0.35)], ["Go at normal speed", () => setPace(1)], ["Start again", start], ["Stop", stop], ["Pretend joint 4 fails", fail]];
-  $("pl").append(...commands.map(([name, run]) => { const b = document.createElement("button"); b.className = "r-item"; b.setAttribute("role", "option"); b.tabIndex = -1; b.textContent = name; b.addEventListener("click", run); return b; }));
-
-  ranges.forEach((r, i) => {
-    r.addEventListener("input", () => { play = null; to = [...at]; ranges.forEach((x, k) => (to[k] = Number(x.value))); go(); });
-    r.addEventListener("focus", () => { cur = i; $("jn").textContent = joints[i].name; });
-    r.addEventListener("keydown", (e) => {
-      const next = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : null;
-      if (next !== null) { e.preventDefault(); ranges[Math.max(0, Math.min(5, next))].focus(); }
-      if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); r.value = String(Number(r.value) + (e.key === "ArrowRight" ? 10 : -10)); r.dispatchEvent(new Event("input", { bubbles: true })); }
+  // ── The arm and its scales say the same thing ──────────────────────────────
+  scales.forEach((s, i) => {
+    s.addEventListener("input", () => aim((running ? to : at).map((a, k) => (k === i ? s.value : a))));
+    s.addEventListener("rhym:wake", (e) => { const on = (e as CustomEvent).detail; if (on) { cur = i; scales.forEach((x) => x !== s && x.wake(false)); arm.active = i; } else if (arm.active === i) arm.active = null; });
+    s.addEventListener("rhym:jog", (e) => {
+      e.preventDefault(); const d = (e as CustomEvent).detail as number;
+      if (d) { play = null; cur = i; to = [...at]; jog = d; go(); }
+      else if (jog) { const j = joints[i]; to = [...at]; to[i] = Math.max(j.min, Math.min(j.max, Math.round(at[i] + jog * 0.5))); jog = 0; }
     });
   });
-  document.querySelectorAll<HTMLElement>('[data-r="hold"]').forEach((b) => b.addEventListener("rhym:hold", (e) => { if ((e as CustomEvent).detail) { play = null; to = [...at]; jog = Number(b.dataset.d); go(); } else if (jog) { jog = 0; to = [...at]; to[cur] = Math.round(at[cur]); } }));
-  $("pace").addEventListener("rhym:change", (e) => (pace = Number((e as CustomEvent).detail.value)));
-  $("stop").addEventListener("click", stop); $("again").addEventListener("click", start); $("play").addEventListener("click", playRec); $("save").addEventListener("click", saveRec);
-  $("del").addEventListener("click", () => { const [gone] = recs.splice(pick, 1); pick = Math.max(0, Math.min(pick, recs.length - 1)); drawRecs(); log(`Deleted “${gone.name}”`); });
-  $("fix").addEventListener("click", () => { set("ready"); draw(); log("Restarted joint 4"); ranges[3].focus(); });
-  // Escape closes what is open, or backs out of a delete. With nothing open it stops the arm.
-  let wasOpen = false;
-  addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { wasOpen = document.querySelector(":popover-open, [data-armed]") !== null; if (!wasOpen) stop(); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("pal").togglePopover(); }
-  }, true);
-  set("ready"); draw(); log("Connected to the simulated arm");
+  arm.addEventListener("rhym:aim", (e) => aim((e as CustomEvent).detail));
+  arm.addEventListener("rhym:wake", (e) => { const i = (e as CustomEvent).detail as number | null; scales.forEach((s, k) => s.wake(k === i)); });
+
+  // ── Recordings ─────────────────────────────────────────────────────────────
+  const playRec = (i = pick) => { const r = recs[i]; if (!r || locked()) return; pick = i; to = [...r.poses[0]]; done = 0; play = { i, poses: r.poses, name: r.name, k: 0 }; go(); list(); };
+  const saveRec = () => { const n = recs.reduce((a, r) => Math.max(a, Number(/^pose (\d+)$/.exec(r.name)?.[1] ?? 0)), 0) + 1; recs.push({ name: `pose ${n}`, poses: [at.map((a) => Math.round(a * 10) / 10)] }); pick = recs.length - 1; list(); log(`Saved pose ${n}`); };
+  const drop = (i: number) => { const [r] = recs.splice(i, 1); pick = -1; if (play?.i === i) play = null; arm.path = null; list(); log(`Deleted ${r.name}`); $("save").focus(); };
+  function list() {
+    const had = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("#recs [data-k]")?.dataset.k;
+    $("recs").replaceChildren(...recs.map((r, i) => {
+      const li = el("li", "", ""), b = el("button", "r-pick", r.name); b.dataset.k = "pick"; b.append(el("small", "", r.poses.length === 1 ? "1 pose" : `${r.poses.length} poses`)); b.setAttribute("aria-pressed", String(i === pick));
+      b.addEventListener("click", () => { pick = i; list(); }); b.addEventListener("dblclick", () => playRec(i)); li.append(b);
+      li.addEventListener("pointerenter", () => (arm.path = r.poses)); li.addEventListener("pointerleave", () => (arm.path = null));
+      if (i !== pick) return li;
+      li.dataset.on = ""; const p = el("button", "r-btn", "Play") as HTMLButtonElement, d = el("button", "r-btn", "Delete"); p.dataset.k = "play"; d.dataset.k = "del"; p.disabled = locked(); p.setAttribute("aria-label", `Play ${r.name}`); p.addEventListener("click", () => playRec(i));
+      d.dataset.quiet = ""; d.dataset.r = "arm"; d.dataset.arm = "Delete for good"; d.addEventListener("click", () => drop(i)); li.append(d, p); return li;
+    }));
+    $("none").hidden = recs.length > 0; if (had) document.querySelector<HTMLElement>(`#recs [data-on] [data-k="${had}"]`)?.focus();
+  }
+
+  // ── Commands and Stop ──────────────────────────────────────────────────────
+  const stop = () => { if (!locked()) halt("You stopped the arm"); };
+  const again = () => { if (state !== "stopped") return; set("ready"); draw(); log("Started again"); scales[cur].focus(); };
+  const fail = () => { to = [...at]; jog = 0; play = null; running = false; set("failed"); draw(); log("Joint 4 lost its encoder", "fault"); $("fault").focus(); };
+  const commands: [string, () => void][] = [["Go home", () => aim(home)], ["Save this pose", saveRec], ["Go slow", () => (pace = 0.35)], ["Go at normal speed", () => (pace = 1)], ["Look from the front again", () => arm.reset()], ["Start again", again], ["Stop", stop], ["Pretend joint 4 fails", fail]];
+  $("pl").append(...commands.map(([name, run]) => { const b = el("button", "r-item", name); b.setAttribute("role", "option"); b.tabIndex = -1; b.addEventListener("click", run); return b; }));
+  $("stop").addEventListener("click", stop); $("again").addEventListener("click", again); $("save").addEventListener("click", saveRec);
+  $("fix").addEventListener("click", () => { set("ready"); draw(); log("Restarted joint 4"); scales[3].focus(); });
+  addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("pal").togglePopover(); } });
+  set("ready"); draw(); log("Connected");
 </script>
 <style>
-  .con { max-width: 1180px; margin: 0 auto; padding: 10px clamp(16px, 4vw, 48px) 0; }
-  .r-bar { position: sticky; top: 0; z-index: 6; background: var(--rhym-bg); padding: 6px 0; }
-  .r-fault { margin: 8px 0; } .r-fault:focus { outline: none; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; }
-  .grid .r-window { min-width: 0; }
-  .jog, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 8px; font-size: 14px; } .jog > :first-child { min-width: 11ch; } .jog .r-gap { flex: 1; }
-  .view { display: grid; grid-template-rows: 1fr auto; } .view svg { width: 100%; height: 250px; } .view .r-stats { padding: 4px 12px 8px; } .view .r-stats :global(dd) { font-size: 22px; } .r-stats { grid-template-columns: repeat(3, 1fr); }
-  .table { stroke: var(--rhym-line-hi); stroke-width: 3; } .arm, .ghost { fill: none; stroke-linejoin: miter; } .arm { stroke: var(--rhym-text); stroke-width: 14; } .ghost { stroke: var(--rhym-line-hi); stroke-width: 5; } #pins rect { fill: var(--rhym-surface); stroke: var(--rhym-text); stroke-width: 6; }
-  .prog { display: grid; gap: 6px; padding: 6px 12px 10px; font-size: 14px; } .prog[hidden] { display: none; }
-  .r-row > :global(:last-child) { color: inherit; }
-  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } .view { order: -1; } }
+  /* Only the layout. Every part comes from the library. */
+  .desk { position: relative; display: grid; grid-template: 72px minmax(0, 1fr) 76px / minmax(0, 1fr) minmax(400px, 480px); height: 100vh; min-height: 640px; padding: 0 32px; font-size: 14px; line-height: 20px; overflow: hidden; }
+  rhym-limb { position: absolute; inset: 0 480px 0 0; mask-image: linear-gradient(90deg, #000 90%, transparent); }
+  .r-machine { grid-area: 1 / 1; align-self: center; pointer-events: none; z-index: 1; }
+  .top { grid-area: 1 / 2; align-self: center; justify-self: end; display: flex; align-items: center; gap: 8px; z-index: 1; }
+  .ctl { grid-area: 2 / 2; align-self: center; display: grid; gap: 40px; z-index: 1; }
+  .recs { margin-top: 4px; max-height: 216px; overflow-y: auto; scrollbar-width: thin; }
+  footer { grid-area: 3 / 1 / 4 / 3; align-self: center; display: flex; align-items: baseline; gap: 40px; color: var(--rhym-label); pointer-events: none; z-index: 1; } footer > p { margin-left: auto; } footer .r-readings { color: var(--rhym-text); } footer .r-last { pointer-events: auto; }
+  :global(.screen-note) { display: none; }
+  @media (max-width: 900px) {
+    .desk { height: auto; min-height: 100vh; grid-template: 60px 44vh auto auto / minmax(0, 1fr); padding: 0 16px; overflow: visible; }
+    rhym-limb { inset: 0 0 auto; height: calc(60px + 44vh); } .top { grid-area: 1 / 1; z-index: 2; } .top kbd { display: none; } .ctl { grid-area: 3 / 1; gap: 28px; }
+    footer { grid-area: 4 / 1; flex-wrap: wrap; gap: 8px 28px; padding: 24px 0; } footer > p { margin: 0; flex-basis: 100%; }
+  }
 </style>

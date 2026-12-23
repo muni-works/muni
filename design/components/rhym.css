@@ -1,4 +1,5 @@
-/* All of rhym. Or take core.css plus the one set you need. */
+/* The whole component library. Needs dist/rhym.css and dist/pilot-light.css first. */
 @import "./core.css";
+@import "./scale.css";
 @import "./page.css";
 @import "./console.css";

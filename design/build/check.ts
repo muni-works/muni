@@ -3,6 +3,7 @@
  *   text, label, ok, warn, fault, info, caret on bg and surface  ≥ 4.5
  *   sel-ink on sel                                              ≥ 4.5
  *   sel against bg (a shape, 1.4.11)                            ≥ 3
+ *   text on raised, hover and press; label and fault on raised  ≥ 4.5
  *   edge (control outlines, 1.4.11) on bg, surface and raised   ≥ 3
  * Usage: npm run check   (exits 1 on any failure)
  */
@@ -26,6 +27,8 @@ for (const name of Object.keys(themes) as ThemeName[]) {
     rows.push([role, t[role], "bg", 4.5], [role, t[role], "surface", 4.5]);
   }
   rows.push(["sel-ink", t["sel-ink"], "sel", 4.5], ["sel", t.sel, "bg", 3]);
+  for (const on of ["raised", "hover", "press"]) rows.push(["text", t.text, on, 4.5]);
+  for (const role of ["label", "fault"] as const) rows.push([role, t[role], "raised", 4.5]);
   for (const on of ["bg", "surface", "raised"]) rows.push(["edge", t.edge, on, 3]);
   const out: string[] = [];
   for (const [role, fg, on, min] of rows) {

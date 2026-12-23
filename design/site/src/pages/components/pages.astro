@@ -1,11 +1,11 @@
 ---
-import Page from "../layouts/Page.astro";
-import Section from "../components/Section.astro";
-import Stage from "../components/Stage.astro";
-import Logo from "../components/Logo.astro";
-import Plate from "../components/Plate.astro";
-import Limb from "../components/Limb.astro";
-import Part from "../components/Part.astro";
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Logo from "../../components/Logo.astro";
+import Plate from "../../components/Plate.astro";
+import Limb from "../../components/Limb.astro";
+import Part from "../../components/Part.astro";
 ---
 <Page title="For pages" lede="The parts for things people read or buy. Roomy, with serif titles. See them working in the <a href='/screens/shop'>shop</a> and the <a href='/screens/article'>article</a>." src={["design/components/page.css"]}>
   <Section title="Top of a site" note="The mark, the places, one action. The dot marks where you are.">
@@ -15,7 +15,7 @@ import Part from "../components/Part.astro";
     <Stage cap="Scroll this page to see the real one move."><nav class="r-strip still" aria-label="Example strip"><b>Limb</b><div><a href="#s-on-this-page">Overview</a><a href="#s-on-this-page" aria-current="true">Size</a><a href="#s-on-this-page">Questions</a></div></nav></Stage>
   </Section>
   <Section title="How a page opens" note="One serif line that says it, one plain line that explains it.">
-    <Stage><header class="r-head"><p class="r-caps">Research</p><p class="like-h1">Seeing Is Measuring</p><p class="r-lede">Editable CAD programs from photographs</p><p class="r-by">Cam Pedersen · November 12, 2026</p></header></Stage>
+    <Stage><header class="r-head"><p class="kick">Research</p><p class="like-h1">Seeing Is Measuring</p><p class="r-lede">Editable CAD programs from photographs</p><p class="r-by">Cam Pedersen · November 12, 2026</p></header></Stage>
   </Section>
   <Section title="Reading" note="Serif, 18px, a narrow column. Sources open in place, so nobody loses their spot.">
     <Stage><div class="r-read"><p>It says how well that answer is pinned if the model is right, and nothing about whether the right features were found.<button class="r-cite" popovertarget="c4" aria-label="Source 4">4</button></p><p>A plate 2 mm too short with its hole missed can sit in a basin as narrow as the true one.</p></div><div class="r-pop" id="c4" popover data-text>White, H. Maximum Likelihood Estimation of Misspecified Models. <i>Econometrica</i> 50, 1–25 (1982).</div></Stage>
@@ -23,15 +23,14 @@ import Part from "../components/Part.astro";
   <Section title="Plates" note="A render or a drawing on a fine grid. Its name and facts sit on the bottom edge.">
     <div class="plate" data-theme="dark"><Plate name="Limb" facts="6 joints" from="A render. Example product."><Limb /></Plate></div>
   </Section>
-  <Section title="Cards" note="Point at one: the name lights up and the picture stays put.">
+  <Section title="Cards" note="Point at one: the name brightens and the picture stays put.">
     <Stage flush style="background: none"><ul class="r-cards">{[["gripper", "Two-finger grip", "Opens to 90 mm", "$240"], ["clamp", "Table clamp", "Fits edges to 60 mm", "$60"], ["cable", "One cable", "Power and data, 2 m", "$35"]].map(([k, n, d, p]) => <li><a class="r-card" href="#s-cards"><span><Part kind={k as "clamp"} /></span><span>{n}<span class="r-value">{p}</span><small>{d}</small></span></a></li>)}</ul></Stage>
     <p class="spec-cap">Example products and prices.</p>
   </Section>
   <Section title="Buying" note="The price first, then what you choose, then the page's one main button.">
     <Stage cap="Example price."><form class="r-buy narrow" id="buy"><p class="r-price">$1,950<small>ships in 3 weeks</small></p><fieldset><legend>How it holds on</legend><div class="r-chips"><label><input type="radio" name="mount" checked />clamp</label><label><input type="radio" name="mount" />bolts</label></div></fieldset><button class="r-btn" data-main data-wide type="button">Add to cart</button></form></Stage>
   </Section>
-  <Section title="Panels and readings" note="A panel is for looking things up, so its title is an inverted bar.">
-    <Stage cap="Example values."><section class="r-panel narrow"><header><span>Size and mass</span></header><dl><div><dt>Reach</dt><dd>812<small>mm</small></dd></div><div><dt>Mass</dt><dd>11.6<small>kg</small></dd></div><div><dt>Data</dt><dd><span class="r-tag">CAN</span> <span class="r-tag">USB</span></dd></div></dl></section></Stage>
+  <Section title="Big readings" note="A few numbers worth stopping for.">
     <Stage cap="From “Seeing Is Measuring”."><dl class="r-stats"><div><dt>Wrong answers caught</dt><dd>30<small>of 40</small></dd></div><div><dt>False alarms</dt><dd>2<small>of 23</small></dd></div><div><dt>Fresh parts</dt><dd>63</dd></div></dl></Stage>
   </Section>
   <Section title="Bottom of a site" note="Plain lists of links. No line above it; space is enough.">
@@ -39,6 +38,6 @@ import Part from "../components/Part.astro";
   </Section>
 </Page>
 <style>
-  .still { position: static; background: none; margin: 0; } .narrow { max-width: 380px; } .plate { max-width: 560px; }
+  .kick { color: var(--rhym-label); } .still { position: static; background: none; margin: 0; } .narrow { max-width: 380px; } .plate { max-width: 560px; }
   .like-h1 { margin: 10px 0 18px; font: 400 clamp(38px, 5vw, 60px)/1.02 var(--rhym-serif); letter-spacing: -0.025em; }
 </style>

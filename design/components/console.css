@@ -1,78 +1,45 @@
-/* rhym console set: for running a machine. Dense, on the cell grid, keyboard first.
-   Needs core.css and dist/pilot-light.css. Rules: design/media/gui.md.
-   A console never opens a modal: nothing may cover or block Stop. */
+/* rhym console set: for running a machine. Needs core.css and scale.css.
+   Rules: design/media/gui.md. A console never opens a modal: nothing may
+   cover or block Stop. */
 
-/* A window: its title is set into the top edge, rows on the 20px cell.
-   Put it on `surface`, or set --r-ground to whatever is behind it. */
-.r-window { position: relative; margin-top: 8px; padding: 12px 0 6px; border: var(--rhym-hairline) solid var(--rhym-line-hi); color: var(--rhym-text); background: var(--r-ground, var(--rhym-surface)); }
-.r-window > .r-caps { position: absolute; top: -8px; left: 8px; max-width: calc(100% - 16px); overflow: hidden; white-space: nowrap; margin: 0; padding: 0 6px; line-height: 16px; background: var(--r-ground, var(--rhym-surface)); }
-
-.r-row { display: grid; grid-template-columns: 1fr auto 5ch; gap: 2ch; align-items: center; width: 100%; min-height: 30px; padding: 0 12px; background: none; border: 0; color: inherit; font: 400 var(--rhym-text-body) var(--rhym-sans); text-align: left; }
-.r-row > :last-child { text-align: right; font-family: var(--rhym-mono); }
-button.r-row { cursor: pointer; }
-/* The picked row is a solid block: ink at rest, the flame once you are in its window. */
-.r-row[aria-current="true"] { background: var(--rhym-text); color: var(--rhym-bg); }
-:is(.r-window:focus-within, .r-window[data-focus]) .r-row[aria-current="true"], button.r-row:focus-visible { background: var(--rhym-sel); color: var(--rhym-sel-ink); outline: none; }
-.r-row[data-fault] { color: var(--rhym-fault); box-shadow: inset 2px 0 0 var(--rhym-fault); }
-.r-row[data-off] { color: var(--rhym-label); }
-
-.r-row:is(button, [tabindex]):hover:not([aria-current="true"]) { background: var(--rhym-raised); }
-
-/* The bar on top: which machine, how it is, Stop. */
-.r-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-height: 48px; font: 400 var(--rhym-text-body) / 1.4 var(--rhym-sans); }
-.r-bar > strong { font-weight: 600; }
-.r-bar > .r-state { display: inline-flex; align-items: center; gap: 1.2ch; font: 500 13px var(--rhym-mono); }
-.r-bar > .r-gap { flex: 1; }
+/* Which machine, and how it is. */
+.r-machine { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-machine > strong { font-weight: 500; } .r-machine > span { color: var(--rhym-label); }
+.r-machine > span[data-s="stopped"] { color: var(--rhym-text); } .r-machine > span[data-s="failed"] { color: var(--rhym-fault); }
 
 /* Stop: one press, always there, never armed. It is a software stop; the
    red mushroom on the machine is the real one. */
-.r-stop { min-height: 36px; padding: 0 18px; display: inline-flex; align-items: center; gap: 1.2ch; background: var(--rhym-fault); border: 0; color: #000; font: 600 14px var(--rhym-sans); cursor: pointer; }
+.r-stop { min-width: 96px; min-height: 40px; padding: 0 18px; background: var(--rhym-fault); border: 0; color: #000; font: 600 14px var(--rhym-sans); cursor: pointer; }
+.r-stop:active { opacity: 0.85; }
 [data-theme="light"] .r-stop { color: #fff; }
 @media (prefers-color-scheme: light) { :root:not([data-theme]) .r-stop { color: #fff; } }
-.r-stop .r-key { color: inherit; }
-.r-stop:focus-visible { outline: 2px solid var(--rhym-text); outline-offset: 2px; }
-@media (pointer: coarse) { .r-stop { min-height: 56px; padding: 0 28px; } .r-stop .r-key { display: none; } }
+@media (pointer: coarse) { .r-stop { min-height: 56px; } }
 /* On a phone Stop docks to the bottom edge, under the thumb. */
-@media (max-width: 600px) { .r-stop[data-dock] { position: fixed; z-index: 9; inset: auto 0 0; justify-content: center; min-height: 60px; } body:has(.r-stop[data-dock]) { padding-bottom: 72px; } }
+@media (max-width: 900px) { .r-stop[data-dock] { position: fixed; z-index: 9; inset: auto 0 0; min-height: 60px; } body:has(.r-stop[data-dock]) { padding-bottom: 76px; } }
 
-/* A joint: where it is (the bar), where it is told to go (the thumb), its number. */
-.r-joint { display: grid; grid-template-columns: 11ch minmax(60px, 1fr) 8ch 2ch; align-items: center; gap: 0 1.5ch; min-height: 32px; padding: 0 12px; font: 400 var(--rhym-text-body) var(--rhym-sans); }
-.r-joint > .r-value { justify-self: end; white-space: nowrap; }
-.r-joint > :last-child { text-align: right; font-family: var(--rhym-mono); }
-.r-joint:focus-within { background: var(--rhym-raised); }
-.r-joint[data-fault] { color: var(--rhym-fault); box-shadow: inset 2px 0 0 var(--rhym-fault); }
-.r-joint > .r-track { position: relative; display: block; }
-.r-joint > .r-track::after { content: ""; position: absolute; left: calc(4.5px + (100% - 9px) * var(--at, 0.5)); top: 50%; width: 3px; height: 8px; margin: -4px 0 0 -1.5px; background: var(--rhym-label); pointer-events: none; }
-@media (pointer: coarse) { .r-joint { min-height: 48px; } .r-joint .r-range { height: 48px; } .r-joint .r-range::-webkit-slider-thumb { width: 18px; height: 32px; } }
+/* The name of a group, with one thing to do beside it. */
+.r-group { display: flex; justify-content: space-between; align-items: center; gap: 2ch; min-height: 32px; }
+.r-group > .r-btn[data-quiet] { margin-right: -12px; }
 
-/* A hold button moves the machine only while it is held. */
-.r-btn[data-held] { background: var(--rhym-text); border-color: var(--rhym-text); color: var(--rhym-bg); }
+/* The arm itself. Drag a part to turn that joint, drag the fingers to move the tip. */
+rhym-limb { display: block; position: relative; min-height: 200px; touch-action: none; }
+rhym-limb > canvas { display: block; outline: none; }
+rhym-limb[data-flat]::after { content: "This browser can’t draw the arm. The scales still work."; display: grid; place-items: center; height: 100%; padding: 24px; text-align: center; font: 400 var(--rhym-text-body) / 1.5 var(--rhym-sans); color: var(--rhym-label); }
 
-/* Fault: steady, loud, with a next step. Never fades. */
-.r-fault { border: var(--rhym-hairline) solid var(--rhym-fault); background: var(--rhym-surface); color: var(--rhym-text); }
-.r-fault::before { content: ""; display: block; height: 10px; background: repeating-linear-gradient(135deg, var(--rhym-fault) 0 8px, transparent 8px 16px); }
-.r-fault > * { margin: 12px 14px; }
-.r-fault > .r-caps { color: var(--rhym-fault); }
+/* A reading: the number first, then what it counts. */
+.r-readings { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); font-variant-numeric: tabular-nums; }
+.r-readings > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 8px; }
+.r-readings dt { color: var(--rhym-label); } .r-readings dd { margin: 0; min-width: 3ch; text-align: right; font-size: 22px; line-height: 28px; }
 
-/* What happened, newest at the bottom. */
-.r-log { margin: 0; padding: 4px 12px; max-height: 180px; overflow-y: auto; list-style: none; font: 400 13px/1.6 var(--rhym-mono); scrollbar-width: thin; }
-.r-log li { display: grid; grid-template-columns: 8ch 1fr; gap: 1.5ch; }
-.r-log time { color: var(--rhym-label); }
-.r-log [data-s="warn"] { color: var(--rhym-warn); }
-.r-log [data-s="fault"] { color: var(--rhym-fault); }
-.r-log:focus-visible { outline: 1px solid var(--rhym-sel); }
+/* Fault: steady, plain, with the next step. Never fades, takes the focus. */
+.r-fault { padding: 16px 20px 18px; background: var(--rhym-surface); box-shadow: inset 3px 0 0 var(--rhym-fault); color: var(--rhym-text); outline: none; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-fault > .r-btn { background: var(--rhym-hover); } .r-fault > .r-btn:hover { background: var(--rhym-press); }
+.r-fault > :is(h2, h3) { margin: 0; font: 500 var(--rhym-text-body) / 1.45 var(--rhym-sans); color: var(--rhym-fault); }
+.r-fault > p { margin: 2px 0 12px; }
 
-/* Type what you want to do. A popover, so Stop stays reachable. */
-.r-palette { top: 72px; left: 50%; right: auto; transform: translateX(-50%); width: min(520px, calc(100vw - 24px)); padding: 0; }
-.r-palette > .r-input { height: 44px; border-width: 0; background: var(--rhym-raised); font-size: 16px; }
-.r-palette > [role="listbox"] { max-height: 320px; overflow-y: auto; padding: 4px 0; }
-.r-palette .r-item[hidden] { display: none; }
-.r-palette > p { margin: 0; padding: 10px 12px 14px; color: var(--rhym-label); }
-
-/* The keys that work right now. */
-.r-keys { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 8px 0; list-style: none; font: 400 13px/1.6 var(--rhym-sans); color: var(--rhym-label); }
-.r-keys .r-key { margin-right: 0.8ch; color: var(--rhym-text); }
-@media (pointer: coarse) { .r-keys { display: none; } }
-
-/* Holding must not select text or scroll the page. */
-.r-btn[data-r~="hold"] { touch-action: none; user-select: none; -webkit-user-select: none; }
+/* What happened last, in one line. Press it for the rest. */
+.r-last { padding: 6px 0; background: none; border: 0; color: var(--rhym-label); font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); text-align: left; cursor: pointer; }
+.r-last:hover { color: var(--rhym-text); } .r-last:focus-visible { outline: 2px solid var(--rhym-text); outline-offset: 2px; }
+.r-log { list-style: none; margin: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); font-variant-numeric: tabular-nums; }
+.r-log > li { display: flex; gap: 14px; padding: 3px 0; } .r-log time { color: var(--rhym-label); }
+.r-log [data-s="warn"] { color: var(--rhym-warn); } .r-log [data-s="fault"] { color: var(--rhym-fault); }

@@ -50,6 +50,8 @@ export const themes = {
     bg: "#0b0907", // warm black
     surface: "#15110d", // overlays, raised panels
     raised: "#1e1813", // pressed rows, inputs
+    hover: "#2a2119", // a pressable surface under the pointer
+    press: "#4a3a2a", // and held down
     line: "#2a2119", // hairlines (non-text)
     "line-hi": "#4a3a2a", // box outlines (non-text)
     edge: "#8c7d69", // the outline of anything you can press or type in (≥ 3:1)
@@ -70,6 +72,8 @@ export const themes = {
     bg: "#f3eee4", // paper
     surface: "#fbf8f2",
     raised: "#e9e2d5",
+    hover: "#ddd4c5", // a pressable surface under the pointer
+    press: "#cdc1ae", // and held down
     line: "#d9cfbf",
     "line-hi": "#8a7a64",
     edge: "#857560",
@@ -90,6 +94,8 @@ export const themes = {
     bg: "#000000",
     surface: "#000000",
     raised: "#1a1a1a",
+    hover: "#333333", // a pressable surface under the pointer
+    press: "#4d4d4d", // and held down
     line: "#a0805e",
     "line-hi": "#e8e1d2",
     edge: "#e8e1d2",
@@ -142,7 +148,7 @@ export const product = {
 } as const;
 
 // ── Type ─────────────────────────────────────────────────────────────────────
-// Plex Sans for words, Plex Mono for values. Both OFL 1.1, so they ship in
+// Plex Sans for words and on-screen numbers, Plex Mono for code, silk and print tables. Both OFL 1.1, so they ship in
 // every medium (web, Typst, video, GUI, firmware bitmaps).
 export const type = {
   sans: ["IBM Plex Sans", "Inter", "system-ui", "sans-serif"],
@@ -169,7 +175,7 @@ export const shape = {
 } as const;
 
 // ── Grid ─────────────────────────────────────────────────────────────────────
-// Everything on screen is measured in cells (GUI = TUI at a higher resolution).
+// Terminals and TUIs are measured in cells. App sizes are in media/gui.md.
 export const cell = {
   desktop: { w: 9, h: 20 },
   "desktop-large": { w: 11, h: 24 },

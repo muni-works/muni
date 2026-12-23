@@ -34,7 +34,7 @@ Muni's surfaces cite it directly:
 ## Principles
 
 1. **One flame.** On any screen, page or object, orange marks one thing. If two things are orange, one of them is wrong. The other product hues (tang yellow, vcad red, phyz cyan, frog green, ribt purple) are family names, not flames.
-2. **Lit means "here" or "alive".** The flame marks either where you are (focus, the current page) or the thing that is on and ready (the standby tip, a running service). It never decorates. A solid orange fill is only for the focused or selected thing, and for one main button per page.
+2. **Lit means "here" or "alive".** The flame marks either where you are (focus, the current page) or the thing that is on and ready (the standby tip, a running service). It never decorates. A solid orange fill is only for one main button per page. Focus and selection are shown in ink. (Inside muon, the focus path keeps its orange.)
 3. **Quiet until it matters.** Healthy is plain. Color appears for exceptions. A fault is steady and loud. It never breathes.
 4. **It breathes slowly or not at all.** Only the live flame moves, at the pace of a resting breath. Everything else is still. The vision post's art keeps its slow fade, as artwork.
 

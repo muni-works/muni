@@ -4,7 +4,7 @@ import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { joints } from "./arm";
-import { Limb } from "./limb3d";
+import { Limb } from "./limb";
 
 export type Grab = number | "tip" | null;
 const RADII = [190, 118, 122, 74, 78, 66];
@@ -37,8 +37,8 @@ export function scene(el: HTMLElement) {
 
   let yaw = -0.42, pitch = 0.2, dirty = true, lamp = new THREE.Color(), glow = 1, wash = new THREE.Color();
   const paint = () => {
-    const css = getComputedStyle(document.documentElement), c = (n: string) => new THREE.Color(css.getPropertyValue(`--rhym-${n}`).trim());
-    const light = c("bg").getHSL({ h: 0, s: 0, l: 0 }).l > 0.4, hc = document.documentElement.dataset.theme === "hc";
+    const css = getComputedStyle(el), c = (n: string) => new THREE.Color(css.getPropertyValue(`--rhym-${n}`).trim());
+    const light = c("bg").getHSL({ h: 0, s: 0, l: 0 }).l > 0.4, hc = c("bg").getHex() === 0;
     body.color = hc ? c("bg") : light ? c("line") : c("faint"); ink.color = c("text"); ghostInk.color = c("label"); floorInk.color = c("line"); dropInk.color = c("label");
     rangeInk.color = c("label"); sweepInk.color = c("text"); pathInk.color = c("label"); wash = c("surface"); dirty = true;
   };
@@ -50,9 +50,10 @@ export function scene(el: HTMLElement) {
     cam.position.set(to.x + far * Math.sin(yaw) * Math.cos(pitch), to.y + far * Math.sin(pitch), far * Math.cos(yaw) * Math.cos(pitch));
     cam.lookAt(to); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); dirty = true;
   };
-  new ResizeObserver(aim).observe(el); aim(); paint();
-  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  matchMedia("(prefers-color-scheme: light)").addEventListener("change", paint);
+  const size = new ResizeObserver(aim), theme = new MutationObserver(paint), sun = matchMedia("(prefers-color-scheme: light)");
+  size.observe(el); aim(); paint();
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  sun.addEventListener("change", paint);
 
   // A browser may drop the drawing when it runs short. Hide it until it comes back; the sliders still work.
   renderer.domElement.addEventListener("webglcontextlost", () => (renderer.domElement.style.visibility = "hidden"));
@@ -96,6 +97,7 @@ export function scene(el: HTMLElement) {
       } else { range.visible = false; sweep.visible = false; }
       dirty = true; return tip.clone();
     },
+    dispose() { size.disconnect(); theme.disconnect(); sun.removeEventListener("change", paint); world.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); renderer.dispose(); renderer.domElement.remove(); },
     draw() { if (!dirty) return; dirty = false; ring.color.copy(wash).lerp(lamp, glow); renderer.render(world, cam); },
   };
 }

@@ -1,0 +1,46 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+---
+<Page title="Status" lede="Healthy is plain. When something needs you, it says so in words and stays put until you’ve seen it." src={["design/components/core.css", "design/components/console.css"]}>
+  <Section title="A word" note="Always a word. Color joins in only when something isn’t fine.">
+    <Stage><div class="inline"><span class="r-status">ready</span><span class="r-status" data-s="info">updating</span><span class="r-status" data-s="warn">needs a look</span><span class="r-status" data-s="fault">failed</span></div></Stage>
+    <Code html={`<span class="r-status" data-s="warn">needs a look</span>`} qml={`R.Label { text: "needs a look"; color: R.Theme.warn }`} />
+  </Section>
+  <Section title="The light" note="It breathes when the machine is ready, and holds steady for everything else. One per view.">
+    <Stage><p class="r-machine"><span class="pilot-light" data-state="on" aria-hidden="true" /><strong>Left bench</strong><span>ready</span></p></Stage>
+    <Code html={`<p class="r-machine">
+  <span class="pilot-light" data-state="on"></span><strong>Left bench</strong><span>ready</span>
+</p>`} qml={`R.Light { state: "on" }
+R.Label { text: "Left bench" }`} />
+  </Section>
+  <Section title="Fault" note="Steady, with the next step in the same place. It takes the focus and it doesn’t leave on its own.">
+    <Stage><div class="r-fault n"><h3>Joint 4 lost its encoder</h3><p>The arm stopped where it was.</p><button class="r-btn">Restart joint 4</button></div></Stage>
+    <Code html={`<div class="r-fault" role="alert" tabindex="-1">
+  <h2>Joint 4 lost its encoder</h2>
+  <p>The arm stopped where it was.</p>
+  <button class="r-btn">Restart joint 4</button>
+</div>`} qml={`R.Fault {
+    title: "Joint 4 lost its encoder"; text: "The arm stopped where it was."
+    action: "Restart joint 4"; onFixed: restart(4)
+}`} />
+  </Section>
+  <Section title="Done" note="A toast says one thing that already happened. It never carries bad news.">
+    <Stage><button class="r-btn" id="tb">Save</button></Stage>
+    <Code html={`import { toast } from "design/components/rhym";
+toast("Saved to this computer");`} />
+  </Section>
+  <Section title="Waiting" note="Count when you can. Glide when you can’t.">
+    <Stage><label class="stack"><span>Copying 14 of 20 recordings</span><progress class="r-progress" max="20" value="14">14 of 20</progress></label></Stage>
+    <Stage cap="When someone asks for less motion, the light rests in the middle."><div class="r-loader" role="progressbar" aria-label="Loading"></div></Stage>
+    <Code html={`<progress class="r-progress" max="20" value="14">14 of 20</progress>
+<div class="r-loader" role="progressbar" aria-label="Loading"></div>`} />
+  </Section>
+</Page>
+<script>
+  import { toast } from "../../../../components/rhym";
+  document.getElementById("tb")!.addEventListener("click", () => toast("Saved to this computer"));
+</script>
+<style>.n { max-width: 460px; } .stack { display: grid; gap: 12px; }</style>

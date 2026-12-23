@@ -18,12 +18,11 @@ Themes: dark is the default. Light follows `prefers-color-scheme` unless the pag
 
 - **One flame per view.** On a page, the orange marks where you are or what is live:
   - the nav's current page (pilot light dot)
-  - the focused control
   - the one hero mark (the Earthrise seed)
 
-  Links are text-colored with an underline. Hover can tint the underline orange. Buttons are outlined and get the `sel` fill on hover or focus, as in the shop's title strip. One main button per page may be orange at rest.
-- **Type.** Page and section titles are Plex Serif 400, tightly tracked (−0.02em), as on kinepedia. Body is Plex Sans 14–16px at 1.6 leading. Values, prices, specs and code are Plex Mono 500 with tabular figures. Section labels are tracked caps: mono 600, +0.12em, 11px, in `label`. Sentence case everywhere else.
-- **Surfaces.** `bg`, then `surface` for cards and menus, then `raised` for inputs and pressed rows. Hairlines are `line`. Containers are outlined in `line-hi`. Buttons, inputs and menus are outlined in `edge`, which passes 3:1. No shadows, menus included: `raised` and an outline lift them.
+  Links are text-colored with an underline. Hover can tint the underline orange. Buttons are quiet `raised` surfaces that brighten under the pointer. Focus is a 2px ink outline. One main button per page may be orange.
+- **Type.** Page and section titles are Plex Serif 400, tightly tracked (−0.02em), as on kinepedia. Body is Plex Sans 14–16px at 1.6 leading. Values, prices and specs are Plex Sans too, with tabular figures; Plex Mono is for code. Section labels are Plex Sans 500 in sentence case.
+- **Surfaces.** `bg`, then `surface` for cards and menus, then `raised` for things you can press or type in. Containers have no outline. A text field has one `edge` line to write on. No shadows: a menu is lifted by `surface` and a thin `line-hi` outline.
 - **Sticky headers.** The page's "on this page" strip stays at the top and marks the current section in ink, since the nav holds the one flame. Beside a wide column, section titles stick too. Neither animates.
 - **Radius 0,** except the round pilot light. No pills and no rounded buttons. The shop enforces `* { border-radius: 0 !important }`. That leaves the nav dot round, because `*` does not match `::before`, but it would square a `.pilot-light` element: exempt that class if the shop uses it.
 - **Motion.** `transition: background var(--rhym-dur-select) var(--rhym-ease)` on the way in, nothing on the way out. Page loads don't animate. The only loop on a page is the pilot light's 3.2 s breath, or a hero canvas. Everything stops under reduced motion, loaders included (a stopped loader's light rests in the middle). The vision post's art keeps its slow fade.
@@ -34,13 +33,13 @@ Themes: dark is the default. Light follows `prefers-color-scheme` unless the pag
 
 ## Components
 
-Pages take `components/core.css` and `components/page.css`. The site shows every part on `/pages`, and working together on `/screens/shop` and `/screens/article`.
+Pages take `components/core.css` and `components/page.css`. The site shows every part under `/components`, and working together on `/screens/shop` and `/screens/article`.
 
 - **Top of a site:** mark, places, one action. The pilot light marks the current place.
-- **Product page:** plate, serif title, price, choices as chips, then the one main button. Then panels, a table, folds and cards.
+- **Product page:** plate, serif title, price, choices as chips, then the one main button. Then facts, a table, folds and cards.
 - **Article:** Plex Serif 18px in a 660px column. Sources open in a popover next to the text. Bold is Plex Sans 600: an underline would read as a link.
 - **Dialogs** are for pages only, when an answer is needed before going on.
-- **Cards** light up their name bar and leave the picture alone.
+- **Cards** brighten their name bar and leave the picture alone.
 
 ## State of the sites
 

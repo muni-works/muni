@@ -1,0 +1,44 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+---
+<Page title="Buttons" lede="A button is a surface with a word on it. The word says what will happen." src={["design/components/core.css", "design/components/qml/Button.qml"]}>
+  <Section title="Button" note="It brightens when you point at it. The keyboard gets an ink outline.">
+    <Stage><div class="inline"><button class="r-btn">Save this pose</button><button class="r-btn">Save a copy <span class="r-key">Ctrl S</span></button><button class="r-btn" data-quiet>Not now</button><button class="r-btn" disabled>Send</button><span class="dim">Send is off because nothing has changed.</span></div></Stage>
+    <Code html={`<button class="r-btn">Save this pose</button>
+<button class="r-btn">Save a copy <span class="r-key">Ctrl S</span></button>
+<button class="r-btn" data-quiet>Not now</button>`} qml={`R.Button { text: "Save this pose"; onConfirmed: save() }
+R.Button { text: "Save a copy"; key: "Ctrl S" }
+R.Button { text: "Not now"; quiet: true }`} />
+  </Section>
+  <Section title="Main button" note="Orange before you touch it. One per page, so it means something. A console has none: its orange is the light.">
+    <Stage><button class="r-btn" data-main>Get started</button></Stage>
+    <Code html={`<button class="r-btn" data-main>Get started</button>`} qml={`R.Button { text: "Get started"; main: true }`} />
+  </Section>
+  <Section title="Two presses" note="For anything you can’t undo. The first press says what the second will do, and lets go after four seconds.">
+    <Stage><div class="inline"><button class="r-btn" id="arm" data-r="arm" data-arm="Delete 3 recordings">Delete</button><span class="dim" id="armed" role="status">Three recordings in this folder.</span></div></Stage>
+    <Code html={`<button class="r-btn" data-r="arm" data-arm="Delete 3 recordings">Delete</button>
+// your click handler only hears the second press`} qml={`R.Button { text: "Delete"; arm: "Delete 3 recordings"; onConfirmed: remove() }`} />
+  </Section>
+  <Section title="Hold" note="Runs while you press. Letting go, sliding off, or losing the window all stop it.">
+    <Stage><div class="inline"><button class="r-btn" data-r="hold" data-d="-1" aria-label="Hold to go down">↓</button><button class="r-btn" data-r="hold" data-d="1" aria-label="Hold to go up">↑</button><span class="r-value big" id="hv">120 mm</span></div></Stage>
+    <Code html={`<button class="r-btn" data-r="hold">↑</button>
+button.addEventListener("rhym:hold", (e) => e.detail ? start() : stop());`} qml={`R.Button { text: "↑"; onPressedChanged: pressed ? start() : stop() }`} />
+  </Section>
+  <Section title="Stop" note="One press, always in the same place, never covered. Escape presses it too, once nothing is open.">
+    <Stage cap="This is a software stop. The red mushroom on the machine is the real one."><div class="inline"><button class="r-stop" id="bstop">Stop</button><span class="dim" id="bs" role="status">Running.</span></div></Stage>
+    <Code html={`<button class="r-stop" data-r="stop" data-dock>Stop</button>
+<!-- data-dock: sits under the thumb on a phone -->`} qml={`R.Stop { onStop: arm.halt() }    // acts on the way down`} />
+  </Section>
+</Page>
+<script>
+  const $ = (id: string) => document.getElementById(id)!;
+  $("arm").addEventListener("rhym:change", (e) => { if ((e as CustomEvent).detail.armed) $("armed").textContent = "Press again to delete them for good."; else if (!/^Deleted/.test($("armed").textContent!)) $("armed").textContent = "Three recordings in this folder."; });
+  $("arm").addEventListener("click", () => ($("armed").textContent = "Deleted. (Not really.)"));
+  $("bstop").addEventListener("click", () => ($("bs").textContent = "Stopped."));
+  let h = 120, timer = 0;
+  document.querySelectorAll<HTMLElement>('[data-r="hold"]').forEach((b) => b.addEventListener("rhym:hold", (e) => { clearInterval(timer); if ((e as CustomEvent).detail) timer = window.setInterval(() => { h = Math.max(0, Math.min(400, h + Number(b.dataset.d) * 2)); $("hv").textContent = `${h} mm`; }, 40); }));
+</script>
+<style>.big { font-size: 22px; }</style>

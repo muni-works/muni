@@ -1,0 +1,32 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+import { Image } from "astro:assets";
+import dark from "../../img/native-dark.png";
+import light from "../../img/native-light.png";
+import hc from "../../img/native-hc.png";
+import bench from "../../native/Bench.qml?raw";
+const parts = [["Button", "text, key, main, quiet, arm"], ["Stop", "acts on the way down"], ["Toggle", "on"], ["Chips", "options, current"], ["Field", "label, unit, help, wrong"], ["Scale", "min, max, from, to, value, at"], ["Entry", "text, detail, picked, done"], ["Fault", "title, text, action"], ["Reading", "value, text"], ["Light", "state"], ["Label", "text, quiet"]];
+const none = "Menus, commands, dialogs, tabs, tables, toasts and the 3D arm";
+---
+<Page title="Native" lede="The same parts for Qt Quick, which is what muon’s shell is built with. Same colors, same words, same feel in the hand." src={["design/components/qml/", "design/dist/qml/Rhym/", "design/build/native.ts"]}>
+  <Section title="In Qt" note="A picture of the real thing, drawn by Qt 6.12 from the file below. Nothing here is a web page dressed up.">
+    <div class="shots"><Image src={dark} alt="A native window with joint scales, buttons, a list and fields, in the dark theme" width={620} /><Image src={light} alt="The same window in the light theme" width={620} /></div>
+    <details class="r-more"><summary>High contrast</summary><p><Image src={hc} alt="The same window in high contrast" width={620} /></p></details>
+  </Section>
+  <Section title="What’s in it" note="One import. The colors come from the same tokens as this site, and a drag runs the same code.">
+    <dl class="r-facts w">{parts.map(([n, d]) => <div><dt class="ink">{n}</dt><dd class="dim">{d}</dd></div>)}</dl>
+    <p class="dim">{none} are web only so far.</p>
+  </Section>
+  <Section title="Start" note="Point Qt at the folder. Ship the Plex fonts with your app, or have them installed.">
+    <pre class="stage mono pre">{`npm run build                 # in design/, writes dist/qml/Rhym
+qml -I design/dist/qml App.qml`}</pre>
+    <pre class="stage mono pre">{bench.trim()}</pre>
+  </Section>
+</Page>
+<style>
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; } .shots :global(img), details :global(img) { width: 100%; height: auto; }
+  .w { max-width: 560px; } .ink { color: var(--rhym-text); } .pre { overflow-x: auto; line-height: 1.6; max-height: 520px; }
+</style>

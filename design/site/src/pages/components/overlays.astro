@@ -1,0 +1,65 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+---
+<Page title="Things that open" lede="They open where you pressed, close with Escape, and put you back where you were." src={["design/components/core.css", "design/components/rhym.ts"]}>
+  <Section title="Menu" note="Arrow keys walk it. Delete still asks twice.">
+    <Stage>
+      <div class="inline">
+        <button class="r-btn" id="mb" popovertarget="mm" aria-haspopup="menu" aria-expanded="false">Recording <span aria-hidden="true">↓</span></button>
+        <span class="dim" id="mo" role="status">Pick something.</span>
+        <div class="r-pop" id="mm" popover data-r="menu" role="menu" aria-labelledby="mb"><button class="r-item" role="menuitem">Play</button><button class="r-item" role="menuitem">Play slowly</button><button class="r-item" role="menuitem">Make a copy</button><button class="r-item" role="menuitem" disabled>Share</button><button class="r-item" role="menuitem" data-r="arm" data-arm="Delete for good">Delete</button></div>
+      </div>
+    </Stage>
+    <Code html={`<button class="r-btn" popovertarget="m">Recording ↓</button>
+<div class="r-pop" id="m" popover data-r="menu" role="menu">
+  <button class="r-item" role="menuitem">Play</button>
+</div>`} />
+  </Section>
+  <Section title="Commands" note="Type what you want. It never covers Stop.">
+    <Stage><div class="inline"><button class="r-btn" popovertarget="pal">Commands <span class="r-key">Ctrl K</span></button><span class="dim" id="po" role="status">Try typing “slow”.</span></div>
+      <div class="r-pop r-palette" id="pal" popover data-r="palette"><input class="r-input" role="combobox" aria-expanded="true" aria-controls="pl" aria-label="What do you want to do?" placeholder="What do you want to do?" /><div role="listbox" id="pl" aria-label="Commands">{["Go home", "Play “turn the page”", "Go slow", "Go at normal speed", "Save this pose"].map((c) => <button class="r-item" role="option" tabindex="-1">{c}</button>)}</div><p data-none hidden>Nothing by that name.</p></div>
+    </Stage>
+    <Code html={`<div class="r-pop r-palette" popover data-r="palette">
+  <input class="r-input" placeholder="What do you want to do?" />
+  <div role="listbox"><button class="r-item" role="option">Go home</button></div>
+  <p data-none hidden>Nothing by that name.</p>
+</div>`} />
+  </Section>
+  <Section title="Dialog" note="For pages, when an answer is needed before going on. A console never opens one, because it would cover Stop.">
+    <Stage>
+      <div class="inline"><button class="r-btn" data-dialog="dlg">Rename this arm</button><span class="dim" id="dn">It is called left bench.</span></div>
+      <dialog class="r-dialog" id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">What should we call it?</h2><p>The name shows up on its screen and in the app.</p><label class="r-field"><span>Name</span><input class="r-input" id="di" value="left bench" required maxlength="24" /></label><footer><button class="r-btn" type="button" data-quiet data-close>Cancel</button><button class="r-btn" value="ok">Rename</button></footer></form></dialog>
+    </Stage>
+    <Code html={`<button class="r-btn" data-dialog="rename">Rename this arm</button>
+<dialog class="r-dialog" id="rename">…</dialog>`} />
+  </Section>
+  <Section title="Tabs and folds" note="Tabs for different views of one thing. Folds for questions most people won’t have.">
+    <Stage>
+      <div class="r-tabs" role="tablist" aria-label="About the arm" data-r="tabs"><button role="tab" id="t1" aria-controls="p1" aria-selected="true">Overview</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Wiring</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">History</button></div>
+      <div class="panes"><p id="p1" role="tabpanel" aria-labelledby="t1">Six joints and one light.</p><p id="p2" role="tabpanel" aria-labelledby="t2" hidden>One cable carries power and data.</p><p id="p3" role="tabpanel" aria-labelledby="t3" hidden>Nothing has gone wrong yet.</p></div>
+    </Stage>
+    <Stage><div class="q"><details class="r-more"><summary>Can it work next to a person?</summary><p>It slows down when someone is close, and stops if they touch it.</p></details><details class="r-more"><summary>What if the power goes out?</summary><p>The brakes close, so it holds still.</p></details></div></Stage>
+    <Code html={`<div class="r-tabs" role="tablist" data-r="tabs"><button role="tab" aria-controls="p1">Overview</button></div>
+<details class="r-more"><summary>What if the power goes out?</summary><p>…</p></details>`} />
+  </Section>
+  <Section title="Tip" note="Adds a detail. If someone needs it to go on, it belongs on the page instead.">
+    <Stage><span class="r-tipped"><button class="r-btn" aria-describedby="tip1">Home</button><span class="r-tip" role="tooltip" id="tip1">Folds the arm over its base</span></span></Stage>
+    <Code html={`<span class="r-tipped">
+  <button class="r-btn" aria-describedby="t">Home</button>
+  <span class="r-tip" role="tooltip" id="t">Folds the arm over its base</span>
+</span>`} />
+  </Section>
+</Page>
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  $("mm").addEventListener("click", (e) => { const b = (e.target as Element).closest(".r-item"); if (b) $("mo").textContent = `You picked “${b.textContent}”.`; });
+  const dlg = $<HTMLDialogElement>("dlg");
+  dlg.addEventListener("close", () => { if (dlg.returnValue === "ok") $("dn").textContent = `It is called ${$<HTMLInputElement>("di").value}.`; dlg.returnValue = ""; });
+  const pal = $("pal");
+  pal.addEventListener("click", (e) => { const b = (e.target as Element).closest(".r-item"); if (b) $("po").textContent = `${b.textContent}. (Not really.)`; });
+  addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.togglePopover(); } });
+</script>
+<style>.panes { padding-top: 14px; min-height: 3em; } .q { max-width: 620px; }</style>
