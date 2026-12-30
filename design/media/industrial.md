@@ -1,0 +1,73 @@
+# Industrial design
+
+Covers the machines: Rose, the limbs (lymb), tools (gryp, chuk), Kywy, the cortex heads, nodes and enclosures. This page sets color, material and finish (CMF), the light language, labels and safety. Values are in `tokens/media/industrial.ts`; output is `dist/cmf.json`.
+
+## Rules
+
+1. **Two body tones,** both satin. Black `#121213` is the default; white `#ECECE9` is the white colorway, in which metal stays black.
+2. **One accent per product, at the working end:** the tool flange ring, the grip pad, Kywy's bill tip, the cortex ear panels. The accent is the product's flame and, where it lights, its pilot light.
+3. **One finish family per assembly.** gryp v2 failed with "four finishes in 20 mm". Plastic is satin, metal is black anodized, and glass is the only gloss.
+4. **Hide the mechanism.** No screws on visible faces. No stripes, logos or panels on links. No brown, no gradients, no decorative perforation.
+5. **At most one small logo per product,** and never on the accent.
+
+## Materials
+
+| part | material | process | color | finish |
+|---|---|---|---|---|
+| shells, sleeves | PA12 | MJF, dyed, vapor-smoothed | body | satin |
+| shells (MVP → 1k units) | PETG → PC/ABS | FDM → injection molded, MT-11010 texture | body | satin |
+| structural metal | 6061 / 5052 aluminum | machined, Type II anodize | black | satin |
+| accent ring or inlay | SLA resin or fluorescent masterbatch | printed or molded, bonded flush | flame | satin |
+| grip faces | TPU | printed or cast | flame | matte |
+| gears, racks | POM | machined or molded | black | as molded |
+| light pipes | PC / PMMA | molded | clear | frosted |
+| screens, windows | glass | dead-front black | black | gloss |
+| fasteners | steel | black oxide | black | hidden |
+
+**The accent color.** Target `#ff6600`. Physical media can't hit a hex, so each process carries its own approved sample:
+- a masterbatch or resin chip
+- an anodize panel
+- a TPU swatch
+
+Approve against a printed Pantone 1505 C reference under D50 light. Record the approved sample's supplier code in `cmf.json`. No sample has been approved yet.
+
+**Family colorways** (cortex heads, product variants): the neon goes on the accent part only. Make `#39ff14`, world `#00f0ff`, body `#ff2052`, power `#ffd400`, mind the flame, silicon `#4d4d4f`.
+
+## Light language
+
+Every home and desk machine speaks the same light (shop-floor machines are the exception, below), and every screen mirrors it (gui.md).
+
+| state | color | pattern |
+|---|---|---|
+| off | none | dark |
+| **standby: alive, ready** | flame | **breath 3.2 s ease-in-out.** The pilot light: the tip stays lit while the machine sleeps |
+| operating | flame | steady |
+| needs attention | yellow `#e9c84a` | steady |
+| fault | red `#ff5a4a` (the one alert red) | steady. It never breathes, and any screen shows it as a word |
+| e-stop | red | steady. Physical button: red mushroom on a yellow ground (ISO 13850) |
+| camera or mic live | white | steady, wired in hardware, cannot be overridden by software |
+
+- **One light channel per product** where possible (Kywy's bill is "the robot's single status channel").
+- **Shop-floor machines** (Shop stage and beyond) use IEC 60204-1 indicator colors instead, where green is normal and orange is not used. Flame for operating is for home and desk products.
+- **Arms** carry the light as a flame ring at the flange, not an RGB LED.
+- Light pipes are frosted, never a bare LED.
+- Brightness follows ambient light.
+
+## Labels
+
+- **Rating plate** (where required): matte black vinyl or laser-marked. The title block follows the PCB format, `MUNI · ROSE / REV A1 / SN …`, in Plex Mono caps, plus the regulatory marks.
+- **Safety labels** follow ISO 7010 pictograms and colors. They are exempt from the one-flame rule; safety color wins.
+- **Product name** appears once, small, in Plex Sans 600 sentence case or as the wordmark.
+
+## The BVR rover (archived)
+
+The rover-era look was safety orange or municipal yellow, powder coat, visible fasteners, amber marker lights and retroreflective chevrons. It suited a street vehicle and is kept with the archive. Its LED code made **orange = fault** (`mcu-leds`), which is the opposite of the pilot light. Don't reuse it.
+
+## Migrate
+
+- **lymb, kywy and the gryp renders:** the accent is `#ff6a00`, amber `g_warm` or `1.0 0.416 0` (yellow-shifted). Replace them with `rhym_flame` from `dist/render/materials.loon`.
+- **body `vcad_export.py`:** its `satin_black` drifts from `#121213`.
+- **nerv:** status LED colors are "OPEN". Use the table above.
+- **badj:** the e-ink red pill is the fault color, so badj's only status color is red. It has no flame (no LED); the orange silk is its flame.
+- **nodes:** the status light pipe glows frog green. Make it the flame.
+- **gryp:** put the flame ring at J7.

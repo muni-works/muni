@@ -1,0 +1,10 @@
+---
+// The drawn mark, recolored for its ground. Geometry: assets/logos/*.svg.
+import raw from "../../../assets/logos/muni-logo-dark.svg?raw";
+interface Props { ink: string; dot?: string; guides?: boolean }
+const { ink, dot = ink, guides } = Astro.props;
+let svg = raw.replace(/<!--.*?-->/gs, "").replace(/stroke="#ff6600"/g, `stroke="${ink}"`).replace(/fill="#ff6600"/g, `fill="${dot}"`).replace("<svg ", '<svg role="img" aria-label="muni" ');
+if (guides) svg = svg.replace("</svg>", '<g fill="none" stroke="var(--rhym-label)" stroke-width="1.5"><rect x="0" y="2" width="768" height="298" stroke-dasharray="8 6"/><rect x="-56" y="-54" width="880" height="410"/><circle cx="-28" cy="150" r="28"/><circle cx="796" cy="150" r="28"/><circle cx="384" cy="-26" r="28"/><circle cx="384" cy="328" r="28"/></g></svg>').replace('viewBox="-60 -60 880 400"', 'viewBox="-60 -60 888 420"');
+---
+<div class="logo" set:html={svg} />
+<style>.logo :global(svg) { width: 100%; height: auto; }</style>

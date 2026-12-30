@@ -1,0 +1,9 @@
+---
+// A line of silk inside an <svg>, in vcad's stroke font.
+import { silkPath } from "../lib/strokefont";
+import { silkType } from "../../../tokens/media/pcb";
+/** `mm` is the cap height in millimeters; `u` is SVG units per millimeter. */
+interface Props { t: string; x: number; y: number; mm: number; u?: number }
+const { t, x, y, mm, u = 10 } = Astro.props;
+---
+<path d={silkPath(t, mm * u)} transform={`translate(${x} ${y})`} fill="none" stroke="var(--silk)" stroke-width={silkType.lineWidth(mm) * u} stroke-linecap="round" stroke-linejoin="round" />

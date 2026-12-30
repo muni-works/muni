@@ -1,0 +1,41 @@
+---
+import Page from "../../layouts/Page.astro";
+import Section from "../../components/Section.astro";
+import Stage from "../../components/Stage.astro";
+import Code from "../../components/Code.astro";
+import { home } from "../../../../components/limb/arm";
+---
+<Page title="The arm" lede="The machine is the interface. Take hold of it where you’d take hold of the real one. See it all working on the <a href='/screens/console'>console</a>." src={["design/components/limb/", "design/components/console.css"]}>
+  <Section title="Limb" note="Drag a part to turn that joint. Drag the fingers and the other joints work it out. Drag the empty space to look around.">
+    <Stage cap="Modeled by eye from the render, so it isn’t a drawing to build from."><rhym-limb id="arm" /><dl class="r-readings"><div><dt>mm forward</dt><dd id="fx" /></div><div><dt>mm up</dt><dd id="fz" /></div></dl></Stage>
+    <Code html={`import "design/components/limb/element";    // needs three
+
+<rhym-limb state="ready"></rhym-limb>
+limb.addEventListener("rhym:aim", (e) => robot.goTo(e.detail));  // six angles
+limb.pose(robot.angles, robot.targets);     // the target shows as an outline`} />
+  </Section>
+  <Section title="Its light" note="The ring on the flange is the only orange on a console. Press these to see each state.">
+    <Stage><div class="inline"><div class="r-chips" id="states" data-r="one" role="group" aria-label="State">{["ready", "moving", "stopped", "failed"].map((s, i) => <button aria-pressed={String(i === 0)}>{s}</button>)}</div><span class="dim" id="why" role="status">Breathing: it’s waiting for you.</span></div><rhym-limb id="lit" disabled /></Stage>
+    <Code html={`<rhym-limb state="failed" disabled></rhym-limb>`} />
+  </Section>
+  <Section title="Readings" note="The number first, then what it counts.">
+    <Stage cap="Example values."><dl class="r-readings"><div><dt>mm forward</dt><dd>482</dd></div><div><dt>mm up</dt><dd>−17</dd></div></dl></Stage>
+    <Code html={`<dl class="r-readings"><div><dt>mm forward</dt><dd>482</dd></div></dl>`} qml={`R.Reading { value: "482"; text: "mm forward" }`} />
+  </Section>
+  <Section title="What happened" note="The last thing, in one line. Press it for the rest.">
+    <Stage><button class="r-last" popovertarget="log">The fingers reached the table, so the arm stopped</button><ol class="r-pop r-log" id="log" popover data-text><li data-s="warn"><time>14:03</time>The fingers reached the table, so the arm stopped</li><li><time>14:02</time>Played wave</li><li><time>14:01</time>Connected</li></ol></Stage>
+    <Code html={`<button class="r-last" popovertarget="log">Played wave</button>
+<ol class="r-pop r-log" id="log" popover data-text>
+  <li><time>14:02</time>Played wave</li>
+</ol>`} />
+  </Section>
+</Page>
+<script>
+  import "../../../../components/limb/element";
+  const [arm, lit] = ["arm", "lit"].map((id) => document.getElementById(id) as HTMLElementTagNameMap["rhym-limb"]);
+  const show = () => { const t = arm.tip(); for (const [id, v] of [["fx", t && Math.hypot(t.x, t.z)], ["fz", t && t.y]] as const) document.getElementById(id)!.textContent = t ? Math.abs(Math.round(v as number)).toString().replace(/^/, (v as number) < -0.5 ? "−" : "") : "–"; };
+  arm.addEventListener("rhym:aim", (e) => { const q = (e as CustomEvent).detail; arm.pose(q, q); show(); }); show();
+  const why: Record<string, string> = { ready: "Breathing: it’s waiting for you.", moving: "Steady: it’s busy.", stopped: "Out: someone pressed Stop.", failed: "Red and steady: it needs a person." };
+  document.getElementById("states")!.addEventListener("rhym:change", (e) => { const s = (e as CustomEvent).detail.value; lit.setAttribute("state", s); document.getElementById("why")!.textContent = why[s]; });
+</script>
+<style>rhym-limb { height: 460px; } #lit { height: 340px; margin-top: 12px; }</style>

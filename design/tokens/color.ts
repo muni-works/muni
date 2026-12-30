@@ -8,6 +8,8 @@
  *   hue:       0–360 degrees
  */
 
+import { flame, product, themes } from "./foundation";
+
 // Named hue angles for programmatic palette generation
 export const hue = {
   orange: 47.604,
@@ -31,7 +33,7 @@ export const palette = {
     200: "oklch(0.87 0.09 47.604)",
     300: "oklch(0.80 0.13 47.604)",
     400: "oklch(0.75 0.17 47.604)",
-    500: "oklch(0.705 0.213 47.604)", // #ff6600 — safety orange, brand primary
+    500: flame.dark, // the flame, from foundation.ts
     600: "oklch(0.62 0.19 47.604)",
     700: "oklch(0.54 0.16 47.604)",
     800: "oklch(0.45 0.13 47.604)",
@@ -98,7 +100,7 @@ export const palette = {
 
 // Semantic aliases — use these in components, not raw palette values
 export const semantic = {
-  danger: palette.red[600],
+  danger: "var(--danger)", // the one alert red; differs by theme, below
   warning: palette.orange[500],
   info: palette.blue[600],
   success: palette.green[500],
@@ -114,9 +116,11 @@ export const theme = {
     "surface-raised": palette.white,
     border: palette.stone[300],
     "border-muted": palette.stone[200],
-    primary: palette.orange[500],
+    primary: flame.light,
     "primary-fg": palette.black,
     ring: palette.orange[200],
+    danger: themes.light.fault,
+    "danger-fg": palette.white,
   },
   dark: {
     bg: palette.black,
@@ -129,15 +133,17 @@ export const theme = {
     primary: palette.orange[500],
     "primary-fg": palette.black,
     ring: palette.orange[800],
+    danger: themes.dark.fault,
+    "danger-fg": palette.black,
   },
 } as const;
 
 // Chart palette — 5 visually distinct colors for data visualization
 export const chart = {
-  1: palette.orange[500],      // brand orange — oklch(0.705 0.213 47.604)
+  1: palette.orange[500],      // the flame
   2: "oklch(0.75 0.20 195)",   // electric cyan
   3: "oklch(0.82 0.19 85)",    // hot amber
-  4: "oklch(0.68 0.22 300)",   // vivid purple
+  4: product.ribt,             // the one purple
   5: "oklch(0.72 0.21 25)",    // bright coral
 } as const;
 

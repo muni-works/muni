@@ -1,0 +1,20 @@
+/* <rhym-scale>: a value you can grab. The behavior is in scale.ts.
+   Set a group's shared range with from and to, and every zero lines up. */
+rhym-scale { position: relative; display: grid; grid-template-columns: var(--r-name, 72px) minmax(0, 1fr) var(--r-num, 84px); align-items: center; height: 52px; outline: none; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; font: 400 var(--rhym-text-body) / 20px var(--rhym-sans); font-variant-numeric: tabular-nums; color: var(--rhym-text); }
+rhym-scale:focus-visible::before { content: ""; position: absolute; left: -14px; top: 14px; bottom: 14px; width: 3px; background: var(--rhym-text); }
+.r-s-name { color: var(--rhym-label); } rhym-scale[data-active] .r-s-name { color: var(--rhym-text); }
+.r-s-scale { position: relative; height: 26px; margin: 0 8px; } .r-s-scale svg { display: block; width: 100%; max-width: none; height: 26px; overflow: visible; }
+.r-s-scale path { fill: none; stroke: var(--rhym-line-hi); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.r-s-fine { opacity: 0; transition: opacity var(--rhym-dur-overlay) var(--rhym-ease); } rhym-scale[data-active] .r-s-fine { opacity: 1; }
+.r-s-scale :is(.r-s-home, .r-s-ends) { stroke: var(--rhym-label); } .r-s-scale .r-s-fill { stroke: var(--rhym-text); stroke-width: 3; } .r-s-scale .r-s-goal { stroke: var(--rhym-text); stroke-width: 1.5; }
+rhym-scale[data-held] .r-s-goal { stroke-width: 3; }
+.r-s-scale small { position: absolute; top: 20px; transform: translateX(-50%); font-size: 11px; line-height: 14px; color: var(--rhym-label); opacity: 0; transition: opacity var(--rhym-dur-overlay) var(--rhym-ease); pointer-events: none; } rhym-scale:is([data-active], [data-near]) small { opacity: 1; }
+.r-s-nudge { position: absolute; top: -4px; width: 24px; height: 28px; margin-left: -12px; padding: 0; background: none; border: 0; color: var(--rhym-label); font: 400 18px/28px var(--rhym-sans); cursor: pointer; opacity: 0; touch-action: none; } .r-s-nudge[data-d="-1"] { transform: translateX(-14px); } .r-s-nudge[data-d="1"] { transform: translateX(14px); }
+rhym-scale[data-active] .r-s-nudge { opacity: 1; } .r-s-nudge:is(:hover, [data-held]) { color: var(--rhym-text); }
+.r-s-num { display: flex; justify-content: flex-end; gap: 0.1em; font-size: 22px; line-height: 28px; white-space: nowrap; } .r-s-num i { font-style: normal; color: var(--rhym-label); }
+.r-s-num i[data-word] { align-self: baseline; margin-left: 0.25em; font-size: 14px; }
+rhym-scale[data-typing] .r-s-v { box-shadow: inset 0 -2px 0 var(--rhym-caret); }
+rhym-scale[lost] :is(.r-s-num, .r-s-name) { color: var(--rhym-fault); } rhym-scale[lost] .r-s-num i { display: none; } rhym-scale[lost] :is(.r-s-fill, .r-s-goal, .r-s-nudge) { visibility: hidden; }
+rhym-scale[disabled] { cursor: default; } rhym-scale[disabled] .r-s-goal { opacity: 0; } rhym-scale[disabled] .r-s-nudge { visibility: hidden; }
+@media (pointer: coarse) { rhym-scale { height: 56px; } }
+@media (prefers-reduced-motion: reduce) { .r-s-scale small, .r-s-fine { transition: none; } }

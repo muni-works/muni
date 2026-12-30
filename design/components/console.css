@@ -1,0 +1,45 @@
+/* rhym console set: for running a machine. Needs core.css and scale.css.
+   Rules: design/media/gui.md. A console never opens a modal: nothing may
+   cover or block Stop. */
+
+/* Which machine, and how it is. */
+.r-machine { display: flex; align-items: baseline; gap: 12px; margin: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-machine > strong { font-weight: 500; } .r-machine > span { color: var(--rhym-label); }
+.r-machine > span[data-s="stopped"] { color: var(--rhym-text); } .r-machine > span[data-s="failed"] { color: var(--rhym-fault); }
+
+/* Stop: one press, always there, never armed. It is a software stop; the
+   red mushroom on the machine is the real one. */
+.r-stop { min-width: 96px; min-height: 40px; padding: 0 18px; background: var(--rhym-fault); border: 0; color: #000; font: 600 14px var(--rhym-sans); cursor: pointer; }
+.r-stop:active { opacity: 0.85; }
+[data-theme="light"] .r-stop { color: #fff; }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) .r-stop { color: #fff; } }
+@media (pointer: coarse) { .r-stop { min-height: 56px; } }
+/* On a phone Stop docks to the bottom edge, under the thumb. */
+@media (max-width: 900px) { .r-stop[data-dock] { position: fixed; z-index: 9; inset: auto 0 0; min-height: 60px; } body:has(.r-stop[data-dock]) { padding-bottom: 76px; } }
+
+/* The name of a group, with one thing to do beside it. */
+.r-group { display: flex; justify-content: space-between; align-items: center; gap: 2ch; min-height: 32px; }
+.r-group > .r-btn[data-quiet] { margin-right: -12px; }
+
+/* The arm itself. Drag a part to turn that joint, drag the fingers to move the tip. */
+rhym-limb { display: block; position: relative; min-height: 200px; touch-action: none; }
+rhym-limb > canvas { display: block; outline: none; }
+rhym-limb[data-flat]::after { content: "This browser can’t draw the arm. The scales still work."; display: grid; place-items: center; height: 100%; padding: 24px; text-align: center; font: 400 var(--rhym-text-body) / 1.5 var(--rhym-sans); color: var(--rhym-label); }
+
+/* A reading: the number first, then what it counts. */
+.r-readings { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); font-variant-numeric: tabular-nums; }
+.r-readings > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 8px; }
+.r-readings dt { color: var(--rhym-label); } .r-readings dd { margin: 0; min-width: 3ch; text-align: right; font-size: 22px; line-height: 28px; }
+
+/* Fault: steady, plain, with the next step. Never fades, takes the focus. */
+.r-fault { padding: 16px 20px 18px; background: var(--rhym-surface); box-shadow: inset 3px 0 0 var(--rhym-fault); color: var(--rhym-text); outline: none; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); }
+.r-fault > .r-btn { background: var(--rhym-hover); } .r-fault > .r-btn:hover { background: var(--rhym-press); }
+.r-fault > :is(h2, h3) { margin: 0; font: 500 var(--rhym-text-body) / 1.45 var(--rhym-sans); color: var(--rhym-fault); }
+.r-fault > p { margin: 2px 0 12px; }
+
+/* What happened last, in one line. Press it for the rest. */
+.r-last { padding: 6px 0; background: none; border: 0; color: var(--rhym-label); font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); text-align: left; cursor: pointer; }
+.r-last:hover { color: var(--rhym-text); } .r-last:focus-visible { outline: 2px solid var(--rhym-text); outline-offset: 2px; }
+.r-log { list-style: none; margin: 0; font: 400 var(--rhym-text-body) / 1.45 var(--rhym-sans); font-variant-numeric: tabular-nums; }
+.r-log > li { display: flex; gap: 14px; padding: 3px 0; } .r-log time { color: var(--rhym-label); }
+.r-log [data-s="warn"] { color: var(--rhym-warn); } .r-log [data-s="fault"] { color: var(--rhym-fault); }

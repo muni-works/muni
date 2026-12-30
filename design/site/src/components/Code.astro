@@ -1,0 +1,28 @@
+---
+// How to write the part above, on the web and in a native app. The choice is
+// shared by the whole site, so picking QML once shows QML everywhere.
+interface Props { html: string; qml?: string }
+const { html, qml } = Astro.props;
+---
+<div class="code">
+  <div class="r-chips langs" role="group" aria-label="Show the code for"><button data-lang="web">web</button><button data-lang="native">native</button></div>
+  <pre data-for="web">{html.trim()}</pre>
+  {qml ? <pre data-for="native">{qml.trim()}</pre> : <p class="dim" data-for="native">No native version yet.</p>}
+</div>
+<script>
+  const root = document.documentElement, all = [...document.querySelectorAll<HTMLButtonElement>(".langs button")];
+  const show = (lang: string) => { root.dataset.lang = lang; all.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang))); };
+  let was = "web"; try { was = localStorage.getItem("lang") === "native" ? "native" : "web"; } catch {}
+  show(was);
+  all.forEach((b) => b.addEventListener("click", () => {
+    const y = b.getBoundingClientRect().top; show(b.dataset.lang!); scrollBy(0, b.getBoundingClientRect().top - y); // what you pressed stays put
+    try { localStorage.setItem("lang", b.dataset.lang!); } catch {}
+  }));
+</script>
+<style is:global>
+  .code { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: -16px; }
+  .code pre { padding: 8px 0; overflow-x: auto; font: 400 13.5px/1.6 var(--rhym-mono); color: var(--rhym-label); scrollbar-width: thin; }
+  .code p { padding: 8px 0; font-size: 14px; }
+  .code .langs { justify-self: start; gap: 16px; background: none; outline: none !important; } .code .langs button { min-height: 28px; padding: 0; font-size: 13px; } .code .langs button[aria-pressed="true"] { background: none; color: var(--rhym-text); }
+  html:not([data-lang="native"]) [data-for="native"], html[data-lang="native"] [data-for="web"] { display: none; }
+</style>

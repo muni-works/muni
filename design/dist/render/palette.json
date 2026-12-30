@@ -1,0 +1,106 @@
+{
+  "srgb": {
+    "flame": "#ff6600",
+    "body-black": "#121213",
+    "body-white": "#ECECE9",
+    "mask": "#121316",
+    "silk": "#FFFFFF",
+    "enig": "#D9A84C",
+    "bg-paper": "#f3eee4",
+    "bg-dark": "#0b0907",
+    "neon-orange": "#ff6600",
+    "neon-yellow": "#ffd400",
+    "neon-red": "#ff2052",
+    "neon-cyan": "#00f0ff",
+    "neon-green": "#39ff14",
+    "neon-purple": "#b388ff"
+  },
+  "linear": {
+    "flame": [
+      1,
+      0.1329,
+      0
+    ],
+    "body-black": [
+      0.006,
+      0.006,
+      0.0065
+    ],
+    "body-white": [
+      0.8388,
+      0.8388,
+      0.8148
+    ],
+    "mask": [
+      0.006,
+      0.0065,
+      0.008
+    ],
+    "silk": [
+      1,
+      1,
+      1
+    ],
+    "enig": [
+      0.6939,
+      0.3916,
+      0.0723
+    ],
+    "bg-paper": [
+      0.8963,
+      0.855,
+      0.7758
+    ],
+    "bg-dark": [
+      0.0033,
+      0.0027,
+      0.0021
+    ],
+    "neon-orange": [
+      1,
+      0.1329,
+      0
+    ],
+    "neon-yellow": [
+      1,
+      0.6584,
+      0
+    ],
+    "neon-red": [
+      1,
+      0.0144,
+      0.0844
+    ],
+    "neon-cyan": [
+      0,
+      0.8714,
+      1
+    ],
+    "neon-green": [
+      0.0409,
+      1,
+      0.007
+    ],
+    "neon-purple": [
+      0.4508,
+      0.2462,
+      1
+    ]
+  },
+  "background": {
+    "light": "#f3eee4",
+    "dark": "#0b0907"
+  },
+  "emissive": {
+    "pilot": {
+      "color": "#ff6600",
+      "strength": 4,
+      "note": "light pipe at full; breath scales 1.0 → 0.4"
+    }
+  },
+  "lighting": "neutral studio rig (irys-light): warm key upper-left, cool fill, rim behind. No colored lights.",
+  "camera": {
+    "hero": "3/4 iso, 30° elevation, FOV 30",
+    "detail": "orthographic or FOV 20"
+  }
+}

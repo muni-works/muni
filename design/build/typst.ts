@@ -5,7 +5,7 @@
  * Import in paper/lib/template.typ: #import "../design/dist/tokens.typ": *
  */
 
-import { palette, semantic } from "../tokens/color";
+import { flame, themes } from "../tokens/foundation";
 import { print } from "../tokens/typography";
 import { space } from "../tokens/spacing";
 
@@ -27,7 +27,7 @@ export function buildTypst(): string {
 
   // Brand colors — use direct hex for broad Typst compatibility
   lines.push("// Brand colors");
-  lines.push('#let muni-orange = rgb("#ff6600")');
+  lines.push(`#let muni-orange = rgb("${flame.dark}")`);
   lines.push('#let muni-gray = rgb("#5C5C5C")');
   lines.push('#let muni-light-gray = rgb("#F5F5F5")');
   lines.push('#let muni-bg = rgb("#FAFAFA")');
@@ -35,12 +35,18 @@ export function buildTypst(): string {
   lines.push('#let muni-white = rgb("#FFFFFF")');
   lines.push("");
 
+  // Pilot light: the "on" dot (see design/PILOT-LIGHT.md). Print has no glow or breath.
+  lines.push("// Pilot light");
+  lines.push(`#let muni-pilot = rgb("${flame.dark}")`);
+  lines.push('#let muni-pilot-dot(size: 4.5pt) = box(baseline: -0.15em, circle(radius: size / 2, fill: muni-pilot, stroke: none))');
+  lines.push("");
+
   // Semantic
   lines.push("// Semantic colors");
-  lines.push('#let muni-danger = rgb("#C41E3A")');
+  lines.push(`#let muni-danger = rgb("${themes.light.fault}")`);
   lines.push('#let muni-note = rgb("#2563EB")');
   lines.push('#let muni-success = rgb("#22c55e")');
-  lines.push('#let muni-warning = rgb("#ff6600")');
+  lines.push(`#let muni-warning = rgb("${flame.dark}")`);
   lines.push("");
 
   // Typography
@@ -50,7 +56,9 @@ export function buildTypst(): string {
   lines.push(`#let muni-font-size = ${print.baseFontSize}`);
   lines.push(`#let muni-heading-size = ${print.headingFontSize}`);
   lines.push(`#let muni-leading = ${print.lineHeight}`);
-  lines.push(`#let muni-max-width = ${print.maxWidth}`);
+  // Typst has no `ch` unit: 1ch ≈ 0.6em in a monospace face.
+  const mw = String(print.maxWidth).match(/^([\d.]+)ch$/);
+  lines.push(`#let muni-max-width = ${mw ? `${+mw[1] * 0.6}em` : print.maxWidth}`);
   lines.push("");
 
   // Spacing (convert px to pt: 1px ≈ 0.75pt)

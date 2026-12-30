@@ -4,9 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "npm --prefix .. run build",
+    "prebuild": "npm --prefix .. run build",
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "specimens": "for f in paper sheet card; do typst compile --root ../.. --font-path ../../paper/vision/fonts specimens/$f.typ \"public/specimens/$f-{p}.svg\"; done"
   },
   "dependencies": {
     "astro": "^5.7.0",

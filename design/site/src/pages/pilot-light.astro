@@ -1,0 +1,67 @@
+---
+import Page from "../layouts/Page.astro";
+import Section from "../components/Section.astro";
+import Stage from "../components/Stage.astro";
+import Spec from "../components/Spec.astro";
+const states = [["off", "Not available"], ["idle", "Available, not here"], ["warm", "You are about to go here"], ["on", "You are here, or it is alive"], ["alert", "Needs a person"]];
+// One breath: glow strength over 3.2 s, ease-in-out both ways.
+const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
+const pts = Array.from({ length: 81 }, (_, i) => { const t = i / 80; const v = t < 0.5 ? 1 - 0.6 * ease(t * 2) : 0.4 + 0.6 * ease(t * 2 - 1); return `${(t * 640).toFixed(1)},${(130 - v * 110).toFixed(1)}`; }).join(" ");
+---
+<Page title="Pilot light" lede="The small orange dot that says “here”, or “alive”. It is the only round thing in rhym, and the only thing that moves by itself." src={["design/tokens/pilot.ts", "design/dist/pilot-light.css", "design/components/PilotLight.tsx"]}>
+  <Section title="States" note="Only “on” breathes. An alert holds steady: something has gone wrong and it should not look away.">
+    <div class="joined" style="--min:300px">
+      {(["dark", "light"] as const).map((t) => (
+        <div class="stage" data-theme={t}>
+          <ul class="st">{states.map(([s, d]) => <li><span class="pilot-light" data-state={s} data-size="lg" /><b>{s}</b><span class="dim">{d}</span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+
+  <Section title="Anatomy" note="A dot, a tight ring and a soft glow. Drawn here at 20 times its size.">
+    <Stage theme="dark" class="ana">
+      <svg viewBox="0 0 640 300" role="img" aria-label="The dot is 6 pixels, the ring adds 2, the glow blurs over 10">
+        <defs><filter id="b" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="38" /></filter></defs>
+        <circle cx="190" cy="150" r="84" fill="var(--pilot-flame)" opacity=".67" filter="url(#b)" />
+        <circle cx="190" cy="150" r="100" fill="#0b0907" opacity=".55" /><circle cx="190" cy="150" r="100" fill="var(--pilot-flame)" opacity=".15" />
+        <circle cx="190" cy="150" r="60" fill="var(--pilot-flame)" />
+        <g stroke="var(--rhym-label)" fill="none"><path d="M250 150H400" /><path d="M278 102 L330 70H400" /><path d="M296 200 L330 230H400" /></g>
+        <g fill="var(--rhym-text)" font-family="var(--rhym-sans)" font-size="17"><text x="412" y="76">ring, 2 px</text><text x="412" y="156">dot, 6 px</text><text x="412" y="236">glow, 10 px</text></g>
+      </svg>
+    </Stage>
+    <div class="inline sizes"><span><span class="pilot-light" data-state="on" /> 6 px, menus</span><span><span class="pilot-light" data-state="on" data-size="md" /> 8 px, cards</span><span><span class="pilot-light" data-state="on" data-size="lg" /> 12 px, panels</span></div>
+  </Section>
+
+  <Section title="Breath" note="3.2 seconds, about 19 a minute: a person at rest. Only the glow moves.">
+    <Stage theme="dark" cap="Glow strength over one breath. With reduced motion it stops at full, still lit.">
+      <svg viewBox="0 0 640 160" class="br" role="img" aria-label="Glow falls from full to 40 percent at 1.6 seconds and returns">
+        <path d="M0 130H640" stroke="var(--rhym-line-hi)" /><polyline points={pts} fill="none" stroke="var(--rhym-text)" stroke-width="1.5" />
+        <g class="run"><path d="M0 14V130" stroke="var(--rhym-label)" /></g>
+        <g fill="var(--rhym-label)" font-family="var(--rhym-mono)" font-size="12"><text x="0" y="152">0 s</text><text x="320" y="152" text-anchor="middle">1.6 s</text><text x="640" y="152" text-anchor="end">3.2 s</text></g>
+      </svg>
+      <p class="live"><span class="pilot-light" data-state="on" data-size="lg" /> <span class="dim">the same breath, live</span></p>
+    </Stage>
+  </Section>
+
+  <Section title="Right and wrong" note="One light per view, beside a word.">
+    <div class="cols" style="--min:190px">
+      <Stage cap="One light. You can see where you are at a glance."><ul class="r-menu"><li><a><span class="pilot-light" data-state="idle" />Robots</a></li><li><a aria-current="true"><span class="pilot-light" data-state="on" />Tools</a></li><li><a><span class="pilot-light" data-state="idle" />Electronics</a></li></ul></Stage>
+      <Stage cap="Wrong: three lights, so none of them means anything."><ul class="r-menu"><li><a><span class="pilot-light" data-state="on" />Robots</a></li><li><a><span class="pilot-light" data-state="on" />Tools</a></li><li><a><span class="pilot-light" data-state="on" />Electronics</a></li></ul></Stage>
+      <Stage cap="Wrong: a light with no word. Lit how? Meaning what?"><div class="lone"><span class="pilot-light" data-state="on" data-size="lg" /></div></Stage>
+    </div>
+  </Section>
+
+  <Spec file="PILOT-LIGHT.md" />
+</Page>
+<style>
+  .st { list-style: none; padding: 0; display: grid; gap: 14px; }
+  .st li { display: grid; grid-template-columns: 20px 6ch 1fr; gap: 12px; align-items: center; font-size: 15px; }
+  .st b { font: 500 14px var(--rhym-mono); }
+  .sizes { font-size: 15px; } .sizes > span { display: inline-flex; align-items: center; gap: 12px; }
+  .br { overflow: visible; }
+  .run { animation: run 3.2s linear infinite; } @keyframes run { to { transform: translateX(640px); } }
+  @media (prefers-reduced-motion: reduce) { .run { animation: none; } }
+  .live { margin-top: 26px; display: flex; align-items: center; gap: 14px; font-size: 15px; }
+  .lone { display: grid; place-items: center; min-height: 95px; }
+</style>

@@ -1,0 +1,130 @@
+---
+// One fact, six media. The state buttons change every medium at once.
+import Limb from "./Limb.astro";
+import { board } from "../../../tokens/media/pcb";
+---
+<div class="rhyme" data-state="standby">
+  <div class="ctl">
+    <p id="rh">Pick a state. Every medium says it its own way.</p>
+    <div class="r-chips" role="group" aria-labelledby="rh">
+      <button data-set="off">off</button>
+      <button data-set="standby" aria-pressed="true">ready</button>
+      <button data-set="operating">moving</button>
+      <button data-set="attention">needs a look</button>
+      <button data-set="fault">failed</button>
+    </div>
+  </div>
+  <div class="six">
+    <figure class="machine" data-theme="dark">
+      <div class="pane"><Limb /></div>
+      <figcaption><b>Machine</b> a ring of light at the working end</figcaption>
+    </figure>
+    <figure class="web" data-theme="light">
+      <div class="pane">
+        <div class="card">
+          <h3>Limb</h3>
+          <p class="st"><span class="lamp" /><span data-w="web">Ready when you are</span></p>
+          <p class="more" data-w="webmore">Six joints, one light at the tip.</p>
+        </div>
+      </div>
+      <figcaption><b>Web</b> a light next to a plain sentence</figcaption>
+    </figure>
+    <figure class="app" data-theme="dark">
+      <div class="pane">
+        <h3 class="r-label">Limb</h3>
+        <dl class="r-facts"><div><dt>state</dt><dd class="sc" data-w="gui">ready</dd></div><div><dt>shoulder</dt><dd>42.5°</dd></div><div data-row="j4"><dt>forearm</dt><dd data-w="j4">−18.0°</dd></div></dl>
+      </div>
+      <figcaption><b>App</b> a word and a number</figcaption>
+    </figure>
+    <figure class="term" data-theme="dark">
+      <div class="pane"><pre><span class="dim">$</span> muni status limb
+<span class="ln">┌─</span> <span class="dim">LIMB · REV A1</span>
+<span class="ln">│</span> state   <span class="sc" data-w="term">ready</span>
+<span class="ln">│</span> j2      42.5°
+<span class="ln">└─</span> <span class="dim" data-w="hint">nothing to do</span></pre></div>
+      <figcaption><b>Terminal</b> color only when it is not fine</figcaption>
+    </figure>
+    <figure class="paper" data-theme="light">
+      <div class="pane">
+        <p class="r-caps">Table 2 · Limb, state at a glance</p>
+        <table><tbody>
+          <tr><td>State</td><td class="sc" data-w="paper">Ready</td></tr>
+          <tr><td>J2 shoulder</td><td>42.5°</td></tr>
+          <tr><td>Light at the flange</td><td data-w="light">breathes, 3.2 s</td></tr>
+        </tbody></table>
+      </div>
+      <figcaption><b>Paper</b> no glow, so it writes it down</figcaption>
+    </figure>
+    <figure class="pcb" data-theme="dark" style={`--mask:${board.mask.hex};--silk:${board.silk.standard.hex};--gold:${board.copperArt.hex}`}>
+      <div class="pane">
+        <div class="silk"><b>MUNI · LIMB</b><span>REV A1</span><span>4L · 1.6MM · ENIG / BLK</span></div>
+        <div class="led"><i class="pad" /><span class="lamp" /><i class="pad" /><em>STATE</em></div>
+      </div>
+      <figcaption><b>Board</b> white silk, gold pads, one LED</figcaption>
+    </figure>
+  </div>
+  <p class="spec-cap">Example values. The limb is a render; its flange light is proposed, not built.</p>
+</div>
+
+<style>
+  .ctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 28px; margin-bottom: 18px; }
+  .ctl p { font-size: 17px; }
+  .six { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  figure { display: grid; grid-template-rows: 1fr auto; background: var(--rhym-surface); color: var(--rhym-text); min-width: 0; }
+  .pane { min-height: 250px; padding: 24px; display: grid; align-content: center; min-width: 0; }
+  figcaption { padding: 10px 24px 14px; font-size: 13px; color: var(--rhym-label); }
+  figcaption b { font-weight: 500; color: var(--rhym-text); margin-right: 0.6ch; }
+
+  /* state → light, per medium's own theme */
+  .six > figure { --lamp: var(--rhym-sel); --word: var(--rhym-text); --lamp-blur: 10px; }
+  [data-state="off"] figure { --lamp: var(--rhym-line-hi); --lamp-blur: 0; }
+  [data-state="attention"] figure { --lamp: var(--rhym-warn); --word: var(--rhym-warn); }
+  [data-state="fault"] figure { --lamp: var(--rhym-fault); --word: var(--rhym-fault); }
+  .sc { color: var(--word); }
+  .lamp { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 var(--lamp-blur) color-mix(in srgb, var(--lamp) 65%, transparent); }
+  @keyframes breathe { 50% { box-shadow: 0 0 5px color-mix(in srgb, var(--lamp) 35%, transparent); } }
+  @keyframes ring { 50% { --lamp-blur: 3px; filter: drop-shadow(0 0 3px var(--lamp)); } }
+  [data-state="standby"] .lamp { animation: breathe var(--pilot-breath) var(--pilot-breath-ease) infinite; }
+  [data-state="standby"] :global(.ring) { animation: ring var(--pilot-breath) var(--pilot-breath-ease) infinite; }
+  @media (prefers-reduced-motion: reduce) { .lamp, .six :global(.ring) { animation: none !important; } }
+
+  .machine .pane { padding: 18px 8px 8px 20px; }
+  .card { background: var(--rhym-bg); padding: 20px; }
+  .card h3 { font-size: 24px; letter-spacing: -0.01em; }
+  .card .st { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .card .more { margin-top: 6px; font-size: 14px; color: var(--rhym-label); }
+  .app .r-facts { margin-top: 6px; } .app .r-facts > div { padding: 7px 0; } .app [data-fault] :is(dt, dd) { color: var(--rhym-fault); }
+  .term pre { font: 400 13.5px/1.6 var(--rhym-mono); overflow-x: auto; }
+  .ln { color: var(--rhym-line-hi); }
+  .paper table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  .paper td { padding: 5px 0; }
+  .paper td:last-child { text-align: right; font-family: var(--rhym-mono); font-weight: 500; font-size: 13px; }
+  .pcb .pane { background: var(--mask); color: var(--silk); align-content: space-between; gap: 40px; }
+  .silk { display: grid; gap: 3px; font: 500 12px/1.4 var(--rhym-mono); letter-spacing: 0.06em; }
+  .silk b { font-size: 17px; font-weight: 500; }
+  .led { justify-self: end; display: grid; grid-template-columns: 9px 16px 9px; align-items: center; justify-items: center; gap: 2px; }
+  .led .pad { width: 9px; height: 15px; background: var(--gold); }
+  .led em { grid-column: 1 / -1; font: 500 10px var(--rhym-mono); letter-spacing: 0.08em; margin-top: 6px; }
+  @media (max-width: 1080px) { .six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .ctl .r-chips { display: flex; flex-wrap: nowrap; width: 100%; } .ctl .r-chips button { flex: 1 1 auto; padding: 0 5px; font-size: 12px; white-space: nowrap; } .six { grid-template-columns: minmax(0, 1fr); } .pane { min-height: 200px; } }
+</style>
+
+<script>
+  type W = Record<string, string>;
+  const base: W = { webmore: "Six joints, one light at the tip.", j4: "−18.0°" };
+  const words: Record<string, W> = {
+    off: { ...base, web: "Switched off", gui: "off", term: "off", hint: "press power to start", paper: "Off", light: "dark" },
+    standby: { ...base, web: "Ready when you are", gui: "ready", term: "ready", hint: "nothing to do", paper: "Ready", light: "breathes, 3.2 s" },
+    operating: { ...base, web: "Moving", gui: "moving", term: "moving", hint: "nothing to do", paper: "Moving", light: "steady" },
+    attention: { ...base, web: "Needs a look", webmore: "Joint 4 is running warm.", gui: "needs a look", j4: "warm", term: "needs a look: j4 is warm", hint: "let it rest, then retry", paper: "Needs a look", light: "steady, yellow" },
+    fault: { ...base, web: "Stopped", webmore: "Joint 4 lost its encoder. Restart it to continue.", gui: "failed", j4: "lost", term: "failed: j4 encoder lost", hint: "run: muni restart j4", paper: "Failed", light: "steady, red" },
+  };
+  const el = document.querySelector<HTMLElement>(".rhyme")!;
+  el.querySelectorAll<HTMLButtonElement>("[data-set]").forEach((b) => b.addEventListener("click", () => {
+    const s = b.dataset.set!;
+    el.dataset.state = s;
+    el.querySelectorAll("[data-set]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    el.querySelectorAll<HTMLElement>("[data-w]").forEach((x) => (x.textContent = words[s][x.dataset.w!]));
+    el.querySelector("[data-row=j4]")!.toggleAttribute("data-fault", s === "fault");
+  }));
+</script>

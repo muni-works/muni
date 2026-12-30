@@ -1,0 +1,51 @@
+--- a/web/src/styles/chrome.css
++++ b/web/src/styles/chrome.css
+@@ -2,6 +2,8 @@
+    Plain classes only (no Tailwind) so the Astro shop can import this file as-is.
+    Self-contained: it sets its own type rather than inheriting the page's, so it renders the same on every
+    page of both sites. The values are what the landing, vision and research pages render. */
++@import "./pilot-light.css";
++
+ html {
+   scrollbar-gutter: stable;
+ }
+@@ -183,28 +185,24 @@
+ .site-nav-menu a:hover {
+   background: oklch(1 0 0 / 5%);
+ }
+-/* the light: cold when off, warming on hover, burning (and breathing) on the page you are in */
++/* the light: cold when off, warming on hover, burning (and breathing) on the page you are in.
++   Tokens and the pilot-breathe keyframes come from pilot-light.css (@muni/design, see design/PILOT-LIGHT.md). */
+ .site-nav-menu a::before {
+   content: "";
+-  width: 6px;
+-  height: 6px;
++  width: var(--pilot-size-sm);
++  height: var(--pilot-size-sm);
+   border-radius: 50%;
+-  background: oklch(0.553 0.013 58.071 / 35%);
+-  transition: background 0.2s ease, box-shadow 0.2s ease;
++  background: var(--pilot-idle);
++  transition: background var(--pilot-change) var(--pilot-change-ease), box-shadow var(--pilot-change) var(--pilot-change-ease);
+ }
+ .site-nav-menu a:hover::before {
+-  background: #ff6600aa;
+-  box-shadow: 0 0 6px #ff660066;
++  background: var(--pilot-warm);
++  box-shadow: var(--pilot-glow-warm);
+ }
+ .site-nav-menu a[aria-current]::before {
+-  background: #ff6600;
+-  box-shadow: 0 0 0 2px #ff660026, 0 0 10px 1px #ff6600aa;
+-  animation: site-nav-pilot 3.2s ease-in-out infinite;
+-}
+-@keyframes site-nav-pilot {
+-  50% {
+-    box-shadow: 0 0 0 2px #ff660014, 0 0 6px 0 #ff660066;
+-  }
++  background: var(--pilot-flame);
++  box-shadow: var(--pilot-glow-high);
++  animation: pilot-breathe var(--pilot-breath) var(--pilot-breath-ease) infinite;
+ }
+ @media (prefers-reduced-motion: reduce) {
+   .site-nav-menu,
