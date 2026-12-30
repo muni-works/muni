@@ -1,5 +1,7 @@
 # Motor Configuration & VESC Tuning
 
+> **Archived with the BVR rover. Not a current product: don't build or buy from this page.** See [ARCHIVE.md](../../ARCHIVE.md).
+
 This document covers the drivetrain motor configuration, VESC settings, and troubleshooting.
 
 ## Hardware Specifications
